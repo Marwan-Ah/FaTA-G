@@ -29,13 +29,28 @@ FaTA-G targets combinational circuits. Sequential elements such as DFFs are reje
 | `benchmarks/iscas85/` | BENCH inputs, preserved upstream Verilog, and conversion notes |
 | `reports/benchmarks/iscas85/` | Per-circuit TXT/JSON results and coverage summary |
 | `docs/project-report/` | English course report source, PDF, and figures |
-| `tools/` | Verilog-to-BENCH converter and optional module-report generator |
+| `tools/` | Verilog-to-BENCH converter, GUI launcher, and optional module-report generator |
+| `gui/` | Local browser dashboard and Python standard-library API server |
 
 ## Prerequisites
 
 - A C++17 compiler. The commands below use `g++` (MinGW-w64 on Windows).
 - PowerShell for the documented Windows commands and CLI integration script.
-- Python 3 is needed only for the optional Verilog converter and PDF-generation utility.
+- Python 3.10 or newer for the local GUI server and optional converter/PDF utility.
+
+## Web GUI
+
+The project includes a local dashboard for circuit inspection, input validation, single or batch analysis, and interactive TXT/JSON report review. The GUI uses only Python's standard library and runs on `127.0.0.1`; no cloud service or JavaScript package installation is required.
+
+Start it from PowerShell:
+
+```powershell
+.\tools\run_gui.ps1
+```
+
+The script opens `http://127.0.0.1:8765` in your browser. Keep the PowerShell window open while using the dashboard and press **Ctrl+C** there to stop it. The dashboard can build or refresh both C++ executables with the **Build engine** button. It can validate and analyze the eight included ISCAS85 benchmarks, accept custom `.bench` files, run a configurable batch, monitor/cancel a run, inspect fault statuses and compacted patterns, and download text and JSON reports. GUI-uploaded circuits are stored under `benchmarks/user-circuits/`; new GUI run reports are stored under `reports/gui-runs/`. Those user data directories are ignored by Git.
+
+For troubleshooting and API details, see [`gui/README.md`](gui/README.md).
 
 ## Build
 

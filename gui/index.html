@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102838">
+  <meta name="description" content="Local circuit analysis and report dashboard for FaTA-G.">
+  <title>FaTA-G · Circuit Analysis Workbench</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" aria-label="FaTA-G home">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span><strong>FaTA-G</strong><small>EDA Workbench</small></span>
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">⌂</span><span>Overview</span></button>
+        <button class="nav-item" data-view="circuits"><span class="nav-icon">▦</span><span>Circuit library</span><span class="nav-count" id="nav-circuit-count">—</span></button>
+        <button class="nav-item" data-view="analyze"><span class="nav-icon">⌁</span><span>New analysis</span></button>
+        <button class="nav-item" data-view="reports"><span class="nav-icon">▤</span><span>Reports</span><span class="nav-count" id="nav-report-count">—</span></button>
+        <button class="nav-item" data-view="guide"><span class="nav-icon">ⓘ</span><span>Project guide</span></button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="engine-card">
+        <div class="engine-title"><span class="status-dot" id="engine-dot"></span><span>Analysis engine</span></div>
+        <p id="engine-copy">Checking local tools…</p>
+        <button class="button button-quiet button-small full-width" id="build-engine">Build / refresh engine</button>
+      </div>
+      <div class="sidebar-footer"><span class="privacy-lock">◉</span> Runs locally on this computer</div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="Open navigation">☰</button>
+        <div class="breadcrumbs"><span>FaTA-G</span><span class="crumb-sep">/</span><strong id="page-title">Overview</strong></div>
+        <div class="topbar-actions">
+          <span class="local-badge"><span class="status-dot online"></span> Local workspace</span>
+          <button class="button button-primary button-small" data-navigate="analyze"><span class="plus">＋</span> New analysis</button>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="view active" id="view-overview" aria-labelledby="page-title">
+          <div class="page-heading">
+            <div><p class="eyebrow">CIRCUIT QUALITY & TEST GENERATION</p><h1>Project overview</h1><p class="muted lead">A clear view of your circuits, test coverage, and analysis reports.</p></div>
+            <button class="button button-secondary" id="refresh-overview">↻ <span>Refresh data</span></button>
+          </div>
+          <div class="hero-banner">
+            <div class="hero-copy"><span class="hero-kicker">FAULT ANALYSIS · ATPG · REPORTING</span><h2>From BENCH netlist<br>to test coverage.</h2><p>Validate a circuit, configure the ATPG run, and inspect every fault, pattern, and metric in one place.</p><button class="button button-light" data-navigate="analyze">Start an analysis <span>→</span></button></div>
+            <div class="hero-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-node n1">PI</div><div class="art-node n2">AND</div><div class="art-node n3">XOR</div><div class="art-node n4">PO</div><div class="art-line line-one"></div><div class="art-line line-two"></div><div class="art-line line-three"></div><div class="art-pulse"></div></div>
+          </div>
+          <div class="metric-grid" id="overview-metrics"><div class="metric-card skeleton"></div><div class="metric-card skeleton"></div><div class="metric-card skeleton"></div><div class="metric-card skeleton"></div></div>
+          <div class="dashboard-grid">
+            <section class="panel coverage-panel">
+              <div class="panel-heading"><div><h3>ISCAS85 benchmark coverage</h3><p class="muted">Selected baseline report for each included circuit</p></div><button class="text-button" data-navigate="circuits">Circuit library <span>→</span></button></div>
+              <div id="coverage-list" class="coverage-list"><div class="empty-inline">Loading benchmark results…</div></div>
+            </section>
+            <section class="panel recent-panel">
+              <div class="panel-heading"><div><h3>Recent reports</h3><p class="muted">Saved analysis results</p></div><button class="icon-button" data-navigate="reports" aria-label="View all reports">↗</button></div>
+              <div id="recent-reports" class="recent-list"><div class="empty-inline">Loading reports…</div></div>
+            </section>
+          </div>
+          <div class="module-strip panel"><div><span class="eyebrow">INTEGRATED PIPELINE</span><h3>Eight modules, one complete flow</h3><p class="muted">Each run passes through the project's parser, circuit model, simulation, fault analysis, ATPG, and reporting stages.</p></div><div class="module-chips"><span>01 Parser</span><span>02 Circuit</span><span>03 Simulation</span><span>04 Fault model</span><span>05 Fault simulation</span><span>06 ATPG</span><span>07 Compaction</span><span>08 Reports</span></div></div>
+        </section>
+
+        <section class="view" id="view-circuits">
+          <div class="page-heading"><div><p class="eyebrow">BENCHMARKS & INPUTS</p><h1>Circuit library</h1><p class="muted lead">Inspect the included ISCAS85 circuits or add your own BENCH netlist.</p></div><button class="button button-primary" data-navigate="analyze">＋ Add / analyze circuit</button></div>
+          <div class="library-toolbar"><div class="search-field"><span>⌕</span><input id="circuit-search" type="search" placeholder="Search circuits…" aria-label="Search circuits"></div><div class="library-count" id="library-count"></div></div>
+          <div class="circuit-grid" id="circuit-grid"><div class="empty-state">Loading circuit library…</div></div>
+          <div class="panel library-note"><span class="note-icon">i</span><div><strong>What do these numbers mean?</strong><p><b>PI / PO</b> are primary inputs and outputs. <b>Gates</b> and <b>nets</b> describe circuit size. <b>TC</b> is test coverage among faults not proven undetectable. Review the detected / undetectable / aborted counts before interpreting a percentage.</p></div></div>
+        </section>
+
+        <section class="view" id="view-analyze">
+          <div class="page-heading"><div><p class="eyebrow">RUN THE COMPLETE TOOLCHAIN</p><h1>New analysis</h1><p class="muted lead">Choose a circuit, check it, set the ATPG budgets, and run.</p></div><div class="step-pills"><span class="step-active">1&nbsp; Circuit</span><span>2&nbsp; Settings</span><span>3&nbsp; Results</span></div></div>
+          <div class="analysis-layout">
+            <div class="analysis-main">
+              <section class="panel form-panel">
+                <div class="section-title"><span class="number-badge">01</span><div><h3>Select circuit</h3><p class="muted">Use an included benchmark or upload a local .bench file.</p></div></div>
+                <label class="field-label" for="analysis-circuit">Circuit input</label>
+                <div class="select-row"><select id="analysis-circuit"><option value="">Loading circuits…</option></select><button class="button button-secondary" id="validate-circuit">Validate netlist</button></div>
+                <div id="validation-result" class="validation-result" hidden></div>
+                <div class="upload-box" id="upload-box"><input id="bench-upload" type="file" accept=".bench,text/plain" hidden><div class="upload-symbol">↑</div><div><strong>Drop a .bench file here, or <button type="button" class="inline-link" id="browse-upload">browse</button></strong><p class="muted">Saved in the local circuit library. Maximum 10 MB.</p></div></div>
+                <div class="section-title settings-title"><span class="number-badge">02</span><div><h3>Analysis settings</h3><p class="muted">These options map directly to the FaTA-G engine.</p></div><button class="text-button" id="reset-settings">Reset defaults</button></div>
+                <div class="settings-grid">
+                  <label class="field"><span>Fault collapsing</span><select id="opt-collapse"><option value="structural">Structural equivalence</option><option value="none">No collapsing</option></select><small>Reduce equivalent stuck-at faults.</small></label>
+                  <label class="field"><span>Random pattern budget</span><div class="input-suffix"><input id="opt-random" type="number" min="0" max="1000000" value="4096"><span>patterns</span></div><small>Random patterns before guided ATPG.</small></label>
+                  <label class="field"><span>Backtrack limit</span><div class="input-suffix"><input id="opt-backtrack" type="number" min="0" max="10000000" value="10000"><span>per fault</span></div><small>Search cap for each target fault.</small></label>
+                  <label class="field"><span>ATPG time limit</span><div class="input-suffix"><input id="opt-time" type="number" min="0" max="86400" value="120"><span>seconds</span></div><small>Use 0 to let search expire immediately.</small></label>
+                  <label class="field"><span>Random seed</span><input id="opt-seed" type="number" min="0" max="4294967295" value="7"><small>Reuse a seed to repeat a run.</small></label>
+                  <label class="field"><span>X-fill strategy</span><select id="opt-xfill"><option value="random">Random</option><option value="zero">Zero</option></select><small>How unspecified PI values are completed.</small></label>
+                </div>
+                <label class="check-row"><input id="opt-nodrop" type="checkbox"><span><strong>Disable fault dropping</strong><small>Continue simulating faults after a pattern detects them. This may increase runtime.</small></span></label>
+                <div class="form-actions"><button class="button button-primary button-large" id="run-selected"><span class="button-play">▶</span> Run full analysis</button><button class="button button-secondary button-large" id="run-all">Run all ISCAS85 <span>→</span></button></div>
+              </section>
+              <section class="panel job-panel" id="job-panel" hidden>
+                <div class="job-heading"><div><span class="eyebrow">ANALYSIS SESSION</span><h3 id="job-title">Preparing run…</h3></div><span class="job-status" id="job-status">Queued</span></div>
+                <div class="progress-track"><div id="job-progress-bar"></div></div>
+                <div class="job-meta"><span id="job-progress-copy">Waiting for engine…</span><span id="job-elapsed"></span></div>
+                <div class="job-results" id="job-results"></div>
+                <details class="run-log"><summary>Engine output</summary><pre id="job-log">Waiting for process output…</pre></details>
+                <div class="job-footer"><span class="muted">Reports are saved under <code>reports/gui-runs/</code>.</span><button class="button button-danger button-small" id="cancel-job" hidden>Cancel run</button><button class="button button-secondary button-small" id="open-job-reports" hidden>View reports</button></div>
+              </section>
+            </div>
+            <aside class="analysis-aside">
+              <section class="panel selected-card"><div class="aside-label">SELECTED INPUT</div><div class="selected-circuit-icon">▦</div><h3 id="selected-circuit-name">Choose a circuit</h3><p class="muted" id="selected-circuit-desc">Circuit dimensions and the latest saved coverage will appear here.</p><div class="selected-stats" id="selected-circuit-stats"><span>PI <b>—</b></span><span>PO <b>—</b></span><span>Gates <b>—</b></span></div><div class="selected-coverage" id="selected-coverage" hidden></div></section>
+              <section class="panel flow-card"><div class="aside-label">WHAT HAPPENS NEXT</div><ol class="flow-list"><li><span>1</span><div><b>Parse & validate</b><small>BENCH syntax and circuit connectivity are checked.</small></div></li><li><span>2</span><div><b>Build fault model</b><small>Stuck-at fault sites are created and optionally collapsed.</small></div></li><li><span>3</span><div><b>Generate test patterns</b><small>Simulation, random patterns, and guided ATPG run together.</small></div></li><li><span>4</span><div><b>Review reports</b><small>Inspect patterns, fault status, coverage, and circuit metrics.</small></div></li></ol></section>
+              <section class="tip-card"><span>✦</span><div><b>Start with c17</b><p>The small c17 benchmark finishes quickly and is useful for a first run. Try no collapsing and a fixed seed for a repeatable result.</p><button class="text-button" id="use-c17">Load c17 settings →</button></div></section>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-reports">
+          <div class="page-heading"><div><p class="eyebrow">RUN HISTORY & FAULT DETAILS</p><h1>Reports</h1><p class="muted lead">Search, compare, and open every saved text and JSON report.</p></div><button class="button button-secondary" id="refresh-reports">↻ Refresh</button></div>
+          <div id="report-list-view">
+            <div class="report-toolbar"><div class="search-field"><span>⌕</span><input id="report-search" type="search" placeholder="Search by circuit or file…" aria-label="Search reports"></div><select id="report-filter" aria-label="Filter by fault collapse"><option value="all">All collapse modes</option><option value="structural">Structural</option><option value="none">No collapsing</option></select><span class="library-count" id="report-count"></span></div>
+            <div class="table-wrap panel"><table class="data-table"><thead><tr><th>CIRCUIT / REPORT</th><th>COLLAPSE</th><th>DETECTED</th><th>UNDETECTABLE</th><th>ABORTED</th><th>TEST COVERAGE</th><th>UPDATED</th><th></th></tr></thead><tbody id="report-table-body"><tr><td colspan="8" class="empty-inline">Loading reports…</td></tr></tbody></table></div>
+          </div>
+          <div id="report-detail-view" hidden></div>
+        </section>
+
+        <section class="view" id="view-guide">
+          <div class="page-heading"><div><p class="eyebrow">USAGE & REFERENCE</p><h1>Project guide</h1><p class="muted lead">How to run the workbench and read the results correctly.</p></div><a class="button button-secondary" href="https://github.com/Marwan-Ah/FaTA-G" target="_blank" rel="noreferrer">GitHub repository ↗</a></div>
+          <div class="guide-grid">
+            <section class="panel guide-main"><span class="eyebrow">GETTING STARTED</span><h2>Run an analysis in four steps</h2><div class="guide-step"><b>01</b><div><h3>Pick or upload a circuit</h3><p>Select an ISCAS85 benchmark, or add your own combinational BENCH file from the Analysis screen. Use <b>Validate netlist</b> to check syntax and connectivity before running ATPG.</p></div></div><div class="guide-step"><b>02</b><div><h3>Set search budgets</h3><p>Choose whether to collapse equivalent faults, how many random patterns to try, the per-fault backtrack cap, and the overall ATPG time budget. Lower budgets run faster; larger values may improve detection.</p></div></div><div class="guide-step"><b>03</b><div><h3>Run one circuit or a batch</h3><p>Single runs and batch runs execute the same integrated C++ pipeline. Batch runs process circuits sequentially and can be cancelled from the live progress panel.</p></div></div><div class="guide-step"><b>04</b><div><h3>Inspect and export</h3><p>Open any report to view circuit dimensions, coverage by gate type and level, compacted patterns, and every evaluated fault. Download the companion TXT and JSON files when needed.</p></div></div>
+              <span class="eyebrow guide-eyebrow">READING COVERAGE</span><h2>Detected, undetectable, and aborted</h2><div class="formula-row"><div><strong>FC</strong><code>Detected ÷ Total</code></div><div><strong>TC</strong><code>Detected ÷ (Total − Undetectable)</code></div><div><strong>AE</strong><code>(Detected + Undetectable) ÷ Total</code></div></div><div class="notice"><b>Important:</b> an <code>ABORTED</code> fault is unresolved. It is not a detected fault and is not proven undetectable. Always read the three fault counts next to the percentage.</div>
+            </section>
+            <aside class="guide-side"><section class="panel"><span class="eyebrow">PROJECT SCOPE</span><h3>Supported input</h3><p>Combinational ISCAS BENCH netlists with AND, OR, NOT, NAND, NOR, XOR, XNOR, and BUFF primitives.</p><hr><h3>Fault model</h3><p>Single stuck-at-0 and stuck-at-1 faults on modeled stems, branches, and primary-output branches.</p><hr><h3>ATPG</h3><p>Seeded random vectors followed by guided PI search, vector verification, and pattern compaction.</p></section><section class="panel"><span class="eyebrow">LOCAL FILES</span><ul class="path-list"><li><code>benchmarks/iscas85/</code><small>Included benchmark netlists</small></li><li><code>benchmarks/user-circuits/</code><small>Netlists uploaded from this GUI</small></li><li><code>reports/benchmarks/</code><small>Committed reference runs</small></li><li><code>reports/gui-runs/</code><small>Reports created in this workbench</small></li><li><code>build/bin/</code><small>Compiled C++ engines</small></li></ul></section><section class="tip-card"><span>◉</span><div><b>Private by default</b><p>The GUI binds to this computer only. Circuit files and analysis reports stay in your local project folder.</p></div></section></aside>
+          </div>
+        </section>
+
+        <footer class="app-footer"><span>FaTA-G · Fault Analysis and Test Pattern Generation</span><span>CSE324 · Algorithms for Electronic Design Automation</span></footer>
+      </div>
+    </main>
+  </div>
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

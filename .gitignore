@@ -1,6 +1,9 @@
 /build/
 /tmp/
 /docs/module-reports/
+/benchmarks/user-circuits/
+/reports/gui-runs/
+__pycache__/
 *.aux
 *.log
 *.out
