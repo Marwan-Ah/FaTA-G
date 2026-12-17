@@ -1,46 +1,147 @@
 # FaTA-G
 
-Fault Analysis and Test Pattern Generation (FaTA-G) is a C++ tool for parsing combinational ISCAS bench netlists, simulating circuits, modeling and simulating stuck-at faults, generating test patterns, and writing text and JSON reports.
+FaTA-G (Fault Analysis and Test Pattern Generation) is a C++17 command-line tool for analyzing combinational gate-level circuits in ISCAS BENCH format. It parses and validates a netlist, builds a circuit graph, simulates logic, models and simulates single stuck-at faults, generates test patterns, compacts them, and writes text and JSON reports.
+
+## Project at a glance
+
+- **Course:** CSE324 (UG2023), Algorithms for Electronic Design Automation
+- **Language:** C++17
+- **Supported gate primitives:** AND, OR, NOT, NAND, NOR, XOR, XNOR, and BUFF
+- **Fault model:** single stuck-at-0 and stuck-at-1 faults on modeled stems, branches, and primary-output branches
+- **Included circuits:** c17, c432, c499, c880, c1908, c2670, c6288, and c7552
+- **Regression status:** seven C++ test suites pass 2,265 assertions; CLI integration checks pass
+
+FaTA-G targets combinational circuits. Sequential elements such as DFFs are rejected by the parser.
 
 ## Repository layout
 
-- `src/`: implementation, grouped by module (`parser`, `circuit`, `sim`, `faults`, `faultsim`, `atpg`, `report`, `main`).
-- `tests/`: module unit tests and CLI integration checks.
-- `benchmarks/iscas85/`: c17 plus c432, c499, c880, c1908, c2670, c6288 and c7552 in BENCH format; original Verilog and conversion provenance are retained alongside them.
-- `build/bin/`: compiled executables.
-- `docs/project-report/`: the English course report source, PDF, and assets.
-- `tools/`: optional parser-only command-line entry point.
+| Path | Contents |
+|---|---|
+| `src/parser/` | BENCH syntax and semantic validation |
+| `src/circuit/` | Circuit graph, topology, connectivity, and structural metrics |
+| `src/sim/` | Packed two-, three-, and five-valued logic simulation |
+| `src/faults/` | Stem/branch fault enumeration and structural collapsing |
+| `src/faultsim/` | Fault injection, output comparison, and fault dropping |
+| `src/atpg/` | Seeded random patterns, guided PI search, validation, and compaction |
+| `src/report/` | Consistent text and JSON reports |
+| `src/main/` | Integrated CLI and pipeline orchestration |
+| `tests/` | Module regression tests and CLI integration script |
+| `benchmarks/iscas85/` | BENCH inputs, preserved upstream Verilog, and conversion notes |
+| `reports/benchmarks/iscas85/` | Per-circuit TXT/JSON results and coverage summary |
+| `docs/project-report/` | English course report source, PDF, and figures |
+| `tools/` | Verilog-to-BENCH converter and optional module-report generator |
 
-## Build the integrated CLI
+## Prerequisites
 
-From the repository root in PowerShell:
+- A C++17 compiler. The commands below use `g++` (MinGW-w64 on Windows).
+- PowerShell for the documented Windows commands and CLI integration script.
+- Python 3 is needed only for the optional Verilog converter and PDF-generation utility.
+
+## Build
+
+Run from the repository root in PowerShell:
 
 ```powershell
 New-Item -ItemType Directory -Force build/bin | Out-Null
-g++ -std=c++17 -Wall -Wextra -Wpedantic -Isrc/parser -Isrc/circuit -Isrc/sim -Isrc/faults -Isrc/faultsim -Isrc/atpg -Isrc/report -Isrc/main `
-  src/main/main.cpp src/report/report.cpp src/atpg/atpg.cpp `
-  src/faultsim/faultsim.cpp src/sim/sim.cpp src/faults/faults.cpp `
-  src/parser/parser.cpp src/circuit/circuit.cpp `
-  -o build/bin/fata-g.exe
+$sources = @(
+  'src/main/main.cpp',
+  'src/report/report.cpp',
+  'src/atpg/atpg.cpp',
+  'src/faultsim/faultsim.cpp',
+  'src/sim/sim.cpp',
+  'src/faults/faults.cpp',
+  'src/parser/parser.cpp',
+  'src/circuit/circuit.cpp'
+)
+$includes = @(
+  '-Isrc/parser', '-Isrc/circuit', '-Isrc/sim', '-Isrc/faults',
+  '-Isrc/faultsim', '-Isrc/atpg', '-Isrc/report', '-Isrc/main'
+)
+g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic @includes @sources -o build/bin/fata-g.exe
+if ($LASTEXITCODE -ne 0) { throw 'FaTA-G build failed.' }
 ```
 
-Run deterministic c17 analysis:
+Confirm available options:
 
 ```powershell
-.\build\bin\fata-g.exe --input benchmarks/iscas85/c17.bench --seed 7 --collapse none `
-  --random-patterns 0 --backtrack-limit 5000 --x-fill zero
+.\build\bin\fata-g.exe --help
 ```
 
-ATPG uses a 60-second wall-clock budget by default. Set `--time-limit N` to
-change the budget in seconds (0 requests immediate expiry; maximum 86400).
-The budget covers the ATPG random phase, guided search, vector verification,
-and compaction; parsing and final report serialization are outside the budget.
-If it expires, unresolved faults remain `ABORTED`; they are never reported as
-proven `UNDETECTABLE`. The CLI prints a warning and `AtpgResult` exposes
-`time_limit_reached`. The text report includes a local `Date : YYYY-MM-DD`
-line. Other report fields are deterministic for fixed inputs and seed when the
-time limit is not reached.
+## Run the analysis
 
-By default, text and JSON reports are written next to the input. Use `--text` and `--json` to set explicit output paths. Run `--help` for options. Parser syntax errors return 2, semantic errors return 3, and usage or file errors return 1.
+Run a deterministic, no-collapse c17 analysis and save both report formats:
 
-The CLI integrates all eight modules. The c17 and seven larger ISCAS85 benchmarks are included under `benchmarks/iscas85/`; their latest end-to-end coverage, fault status, run settings, and per-circuit reports are summarized in `reports/benchmarks/iscas85/README.md`. All seven module test suites (2,265 assertions) and the CLI integration checks have passed. Larger circuits can hit the per-fault backtrack limit or configured wall-clock budget; unresolved faults remain `ABORTED`.
+```powershell
+New-Item -ItemType Directory -Force tmp | Out-Null
+.\build\bin\fata-g.exe `
+  --input benchmarks/iscas85/c17.bench `
+  --seed 7 --collapse none --random-patterns 0 `
+  --backtrack-limit 5000 --x-fill zero `
+  --text tmp/c17.txt --json tmp/c17.json
+```
+
+The integrated pipeline is:
+
+1. Parse the BENCH file and report syntax or semantic errors.
+2. Construct the circuit graph, topological order, levels, and fanout indexes.
+3. Simulate logic and build the selected stuck-at fault set.
+4. Generate patterns, fault-simulate and validate them, then compact the set.
+5. Check report accounting and write text and JSON output.
+
+Text and JSON reports default to `<input>.report.txt` and `<input>.report.json`. Set `--text` and `--json` to choose other paths. Syntax errors return exit code 2, semantic errors return 3, and usage or input/output errors return 1.
+
+## CLI options
+
+| Option | Default | Description |
+|---|---:|---|
+| `--input PATH` | Required | Input BENCH netlist |
+| `--seed N` | `1` | Seed for repeatable random pattern generation |
+| `--collapse MODE` | `structural` | Use `structural` equivalence collapsing or `none` |
+| `--random-patterns N` | `256` | Random phase pattern budget |
+| `--backtrack-limit N` | `1000` | Per-fault guided-search limit |
+| `--time-limit N` | `60` seconds | ATPG wall-clock limit; accepted range is 0 through 86400 |
+| `--x-fill MODE` | `random` | Complete unspecified PI values with `random` or `zero` |
+| `--no-drop` | Off | Keep simulating faults already detected by a pattern |
+| `--text PATH` | Beside input | Text report destination |
+| `--json PATH` | Beside input | JSON report destination |
+| `--all-errors` | Off | Print every parser diagnostic |
+| `--help` | Off | Print usage information |
+
+The time budget covers random ATPG, guided search, vector verification, and compaction; parsing and final report serialization are outside the budget. If the limit expires, unresolved faults remain `ABORTED`. An `ABORTED` fault is not considered detected or proven undetectable. When a search exhausts the supported search space, the fault may be classified `UNDETECTABLE`.
+
+Coverage metrics are computed as `FC = D/T`, `TC = D/(T-U)`, and `AE = (D+U)/T`, where D is detected, U is undetectable, and T is the evaluated fault count. The text report includes the local run date; the JSON report contains the fault statuses and generated patterns.
+
+## Build and run the tests
+
+The seven C++ module suites cover 2,265 assertions. Build commands, test scope, and expected results are documented in [`tests/README.md`](tests/README.md). After building the integrated CLI, run its end-to-end checks with:
+
+```powershell
+.\tests\main_cli_tests.ps1
+```
+
+## ISCAS85 benchmarks
+
+The larger primitive-gate circuits were obtained from [LogikBench's ISCAS85 directory](https://github.com/zeroasiccorp/logikbench/tree/main/logikbench/benchmarks/iscas85). Their source Verilog is preserved under `benchmarks/iscas85/source/`, and the conversion process is documented in [`benchmarks/iscas85/README.md`](benchmarks/iscas85/README.md).
+
+Latest measured test coverage:
+
+| Circuit | Selected fault mode | D/U/A | TC |
+|---|---|---:|---:|
+| c17 | None | 34/0/0 of 34 | 100.00% |
+| c432 | Structural | 520/0/4 of 524 | 99.24% |
+| c499 | None | 990/0/8 of 998 | 99.20% |
+| c880 | Structural | 942/0/0 of 942 | 100.00% |
+| c1908 | Structural | 1,864/0/15 of 1,879 | 99.20% |
+| c2670 | Structural | 2,590/3/154 of 2,747 | 94.39% |
+| c6288 | Structural | 7,710/30/4 of 7,744 | 99.95% |
+| c7552 | Structural | 7,160/0/390 of 7,550 | 94.83% |
+
+c499's structural-collapse run reached 98.94%; the selected uncollapsed run reached 99.20%. c2670, c6288, and c7552 still have unresolved faults under the tested budgets. The full configuration, FC/TC/AE metrics, statuses, and reproduction command are in [`reports/benchmarks/iscas85/README.md`](reports/benchmarks/iscas85/README.md).
+
+## Known limitations
+
+- The supported netlist language is a combinational BENCH subset; sequential circuits are out of scope.
+- ATPG uses seeded random patterns and PODEM-style guided PI search. More advanced observability and search heuristics remain future work.
+- Larger circuits can reach a per-fault backtrack cap or the wall-clock limit. Their unresolved faults remain `ABORTED` and should not be reported as covered.
+- c2670's redundancy classification still requires comparison against a trusted project reference.
+- Actual elapsed runtime is not currently included in the JSON report schema.

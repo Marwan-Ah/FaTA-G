@@ -1,120 +1,156 @@
-# Module tests
+# FaTA-G Test Guide
 
-Run from the repository root in PowerShell. Create the executable folder once:
+This document describes how to compile and run each C++ module suite and the integrated CLI checks. Run every command from the repository root in PowerShell.
+
+## Requirements
+
+- C++17 compiler (`g++` in the examples)
+- PowerShell for `main_cli_tests.ps1`
+- The integrated CLI build instructions in the root [`README.md`](../README.md)
+
+Create the output directory once:
 
 ```powershell
 New-Item -ItemType Directory -Force build/bin | Out-Null
 ```
 
-From the repository root, build and run the parser checks with a C++17 compiler:
+## Suite summary
+
+| Suite | Assertions | Main coverage |
+|---|---:|---|
+| Parser | 39 | E01-E10 diagnostics, valid files, aliases, forward references, c17 |
+| Circuit | 39 | Fanin/fanout pins, PO taps, repeated pins, topology, levels, counts |
+| Simulation | 1,809 | Gate truth tables, 2/3/5-valued logic, c17 vectors, packed boundaries |
+| Fault model | 49 | Stem/branch sites, stuck-at pairs, structural equivalence, c17 counts |
+| Fault simulation | 158 | Fault injection, dropping, packed patterns, independent scalar oracle |
+| ATPG | 162 | Detection, redundancy/abort distinction, determinism, X-fill, compaction |
+| Report | 9 | Text/JSON values, escaping, coverage groups, accounting checks |
+| **C++ total** | **2,265** | Seven independently compiled executables |
+| CLI integration | Script checks | Help, exit codes, no partial reports, c17 end-to-end report |
+
+The CLI integration checks are separate from the 2,265 C++ assertions.
+
+## Build and run individual suites
+
+Each command below compiles one test executable, then runs it. A nonzero compiler or test exit code indicates failure.
+
+### Parser
+
+Checks all E01-E10 diagnostics, valid netlists, aliases, forward references, parser error APIs, and c17 structure.
 
 ```powershell
-g++ -std=c++17 -Wall -Wextra -Wpedantic -Isrc/parser -Isrc/circuit `
+g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Isrc/parser -Isrc/circuit `
   tests/parser_tests.cpp src/parser/parser.cpp src/circuit/circuit.cpp `
   -o build/bin/parser_tests.exe
+if ($LASTEXITCODE -ne 0) { throw 'Parser test build failed.' }
 .\build\bin\parser_tests.exe
 ```
 
-The suite covers all E01-E10 diagnostics, representative valid netlists,
-forward references, name and gate aliases, error APIs, and the c17 counts and
-logic depth. A successful run prints `Parser checks passed: ...`.
+Expected summary: `Parser checks passed: 39`.
 
-The Circuit model has separate direct checks for fanin/fanout pin mappings,
-primary-output taps, repeated input pins, topological ordering, levels, branch
-counts, gate-type counts, and summary formatting:
+### Circuit
+
+Checks pin-indexed fanin/fanout, primary-output taps, repeated pins, topological order, levels, branch counts, gate counts, and summary formatting.
 
 ```powershell
-g++ -std=c++17 -Wall -Wextra -Wpedantic -Isrc/parser -Isrc/circuit `
+g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Isrc/parser -Isrc/circuit `
   tests/circuit_tests.cpp src/parser/parser.cpp src/circuit/circuit.cpp `
   -o build/bin/circuit_tests.exe
-.\build\bin\circuit_tests.exe
+if ($LASTEXITCODE -ne 0) { throw 'Circuit test build failed.' }
+.\build\bin/circuit_tests.exe
 ```
 
-A successful run prints `Circuit checks passed: ...`.
+Expected summary: `Circuit checks passed: 39`.
 
-The simulator tests cover packed 0/1 truth tables for all gate kinds, all 32
-c17 input combinations, 0/1/X propagation, all 125 combinations of three
-five-valued inputs over every gate kind, 64-bit word boundaries, and input
-validation. Five-state results are also cross-checked against 2-state c17,
-including a multi-level D/DBar propagation case:
+### Simulation
+
+Checks packed binary gate truth tables, all 32 c17 input assignments, unknown-value propagation, all 125 combinations of three five-valued inputs for each applicable gate, D/DBar behavior, 64-bit boundaries, and input validation.
 
 ```powershell
-g++ -std=c++17 -Wall -Wextra -Wpedantic -Isrc/parser -Isrc/circuit -Isrc/sim `
+g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Isrc/parser -Isrc/circuit -Isrc/sim `
   tests/sim_tests.cpp src/sim/sim.cpp src/parser/parser.cpp src/circuit/circuit.cpp `
   -o build/bin/sim_tests.exe
-.\build\bin\sim_tests.exe
+if ($LASTEXITCODE -ne 0) { throw 'Simulation test build failed.' }
+.\build\bin/sim_tests.exe
 ```
 
-A successful run prints `Simulation checks passed: 1809`.
+Expected summary: `Simulation checks passed: 1809`.
 
-The fault-model suite covers stem and branch line enumeration, PO taps,
-repeated source pins, two stuck-at faults per line, supported structural
-equivalence rules for each gate kind, collapse representatives, and the c17
-reference totals (17 lines, 34 uncollapsed faults, 22 collapsed faults):
+### Fault model
+
+Checks stem and branch enumeration, PO taps, repeated sources, SA0/SA1 pairs, supported structural-equivalence rules, representatives, and c17 reference totals: 17 lines, 34 uncollapsed faults, and 22 collapsed faults.
 
 ```powershell
-g++ -std=c++17 -Wall -Wextra -Wpedantic -Isrc/parser -Isrc/circuit -Isrc/faults `
+g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Isrc/parser -Isrc/circuit -Isrc/faults `
   tests/faults_tests.cpp src/faults/faults.cpp src/parser/parser.cpp src/circuit/circuit.cpp `
   -o build/bin/faults_tests.exe
-.\build\bin\faults_tests.exe
+if ($LASTEXITCODE -ne 0) { throw 'Fault model test build failed.' }
+.\build\bin/faults_tests.exe
 ```
 
-A successful run prints `Fault model checks passed: ...`.
+Expected summary: `Fault model checks passed: 49`.
 
-The fault-simulation suite covers stuck-at injection on stems, gate branches,
-and PO branches; all gate kinds; c17's 34-fault detection table against an
-independent scalar oracle; 64-pattern batches; fault dropping versus no-drop;
-and invalid inputs/model entries:
+### Fault simulation
+
+Checks stem, gate-branch, and PO-branch injection; gate kinds; the c17 34-fault detection table against an independent scalar oracle; 64-pattern batches; dropping/no-drop agreement; and invalid model inputs.
 
 ```powershell
-g++ -std=c++17 -Wall -Wextra -Wpedantic -Isrc/parser -Isrc/circuit -Isrc/sim -Isrc/faults -Isrc/faultsim `
+g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Isrc/parser -Isrc/circuit -Isrc/sim -Isrc/faults -Isrc/faultsim `
   tests/faultsim_tests.cpp src/faultsim/faultsim.cpp src/sim/sim.cpp src/faults/faults.cpp `
   src/parser/parser.cpp src/circuit/circuit.cpp `
   -o build/bin/faultsim_tests.exe
-.\build\bin\faultsim_tests.exe
+if ($LASTEXITCODE -ne 0) { throw 'Fault simulation test build failed.' }
+.\build\bin/faultsim_tests.exe
 ```
 
-A successful run prints the c17 table summary and
-`Fault simulation checks passed: 158`.
+Expected output includes `c17 detection table: detected=34, undetected=0` and `Fault simulation checks passed: 158`.
 
-The ATPG suite checks random/PODEM generation on small circuits, redundant
-fault proof versus an exhausted search, ABORTED behavior at the backtrack
-limit, deterministic c17 generation, X-fill validation, collateral fault
-detection, compaction coverage, and final-vector verification through
-fault simulation:
+### ATPG
+
+Checks a detectable AND circuit, redundant-fault proof versus an aborted search, c17 generation, seeded repeatability, X-fill validation, collateral detections, compaction, and final-vector verification through fault simulation.
 
 ```powershell
-g++ -std=c++17 -Wall -Wextra -Wpedantic -Isrc/parser -Isrc/circuit -Isrc/sim -Isrc/faults -Isrc/faultsim -Isrc/atpg `
+g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Isrc/parser -Isrc/circuit -Isrc/sim -Isrc/faults -Isrc/faultsim -Isrc/atpg `
   tests/atpg_tests.cpp src/atpg/atpg.cpp src/faultsim/faultsim.cpp src/sim/sim.cpp `
   src/faults/faults.cpp src/parser/parser.cpp src/circuit/circuit.cpp `
   -o build/bin/atpg_tests.exe
+if ($LASTEXITCODE -ne 0) { throw 'ATPG test build failed.' }
 .\build\bin\atpg_tests.exe
 ```
 
-A successful run prints `ATPG checks passed: ...`.
+Expected summary: `ATPG checks passed: 162`.
 
-The report tests check metric formatting, JSON escaping, compacted pattern
-serialization, driver-type/level coverage grouping, and rejection of
-inconsistent report data:
+### Report
+
+Checks metric formatting, JSON escaping, compacted-vector serialization, coverage grouped by driver and level, and rejection of inconsistent totals.
 
 ```powershell
-g++ -std=c++17 -Wall -Wextra -Wpedantic -Isrc/parser -Isrc/circuit -Isrc/sim -Isrc/faults -Isrc/faultsim -Isrc/atpg -Isrc/report `
+g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Isrc/parser -Isrc/circuit -Isrc/sim -Isrc/faults -Isrc/faultsim -Isrc/atpg -Isrc/report `
   tests/report_tests.cpp src/report/report.cpp src/atpg/atpg.cpp `
   src/faultsim/faultsim.cpp src/sim/sim.cpp src/faults/faults.cpp `
   src/parser/parser.cpp src/circuit/circuit.cpp `
   -o build/bin/report_tests.exe
-.\build\bin\report_tests.exe
+if ($LASTEXITCODE -ne 0) { throw 'Report test build failed.' }
+.\build\bin/report_tests.exe
 ```
 
-A successful run prints `Report checks passed: 9`. Build and run the full CLI
-using the command documented in the root README; a successful c17 run writes
-both a `.report.txt` file and a `.report.json` file.
+Expected summary: `Report checks passed: 9`.
 
-The CLI integration checks (run after building `build/bin/fata-g.exe`) are:
+## CLI integration checks
+
+Build `build/bin/fata-g.exe` using the root README, then run:
 
 ```powershell
 .\tests\main_cli_tests.ps1
 ```
 
-They check `--help`, syntax/semantic/I/O exit codes, that parse failures do not leave reports, and the c17 text/JSON totals.
-The script creates `tmp/cli-tests` before writing its scratch inputs and reports. The latest verified run passed all checks.
+The script creates its own scratch directory under `tmp/cli-tests`. It checks:
+
+1. `--help` succeeds.
+2. Syntax, semantic, and missing-file errors return exit codes 2, 3, and 1.
+3. A parse failure does not leave partial text or JSON reports.
+4. c17 analysis returns all 34 uncollapsed faults as detected and writes both report formats; the compacted set has seven patterns.
+
+## Latest verified result
+
+All seven module suites passed, totaling 2,265 assertions. CLI integration passed. The integrated executable was also run across c17 and the seven included ISCAS85 circuits; detailed coverage and per-fault statuses are documented in [`reports/benchmarks/iscas85/README.md`](../reports/benchmarks/iscas85/README.md).

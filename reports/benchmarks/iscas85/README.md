@@ -10,6 +10,8 @@ The seven requested ISCAS85 Verilog circuits are preserved unchanged under `benc
 
 `D/U/A` means detected / classified undetectable / aborted. Every generated JSON report passed the accounting check `D + U + A = total`.
 
+The table reports FC, TC, and AE as computed by the report module: `FC = D/T`, `TC = D/(T-U)`, and `AE = (D+U)/T`. A high percentage does not imply that every evaluated fault was detected; check the D/U/A columns as well.
+
 | Circuit | Collapse | PI/PO | Gates | D/U/A (total) | FC | TC | AE |
 |---|---|---:|---:|---:|---:|---:|---:|
 | c17 | none | 5/2 | 6 | 34/0/0 (34) | 100.00% | 100.00% | 100.00% |
@@ -35,6 +37,13 @@ The initial structural-collapse run reached 750/758 = 98.94% (8 faults aborted),
 ## Remaining Work
 
 c2670 has 3 faults classified undetectable and 154 aborted; a reference comparison is still needed for the required redundancy assessment. c6288 has 30 undetectable and 4 aborted. c7552 has 390 aborted. These large-circuit results are measured baselines, not complete coverage claims. `ABORTED` may be caused by the per-fault backtrack cap or global wall-clock deadline. Per-circuit reports contain the full pattern and fault-status details. JSON records configured budgets but not actual elapsed runtime.
+
+## Report file guide
+
+- `<circuit>.txt` is the human-readable summary and includes the compacted PI vectors and coverage grouped by driver and level.
+- `<circuit>.json` is the machine-readable run record, including circuit dimensions, selected budgets, pattern vectors, metric totals, and a status for each evaluated fault.
+- `c499.txt` and `c499.json` are the structural-collapse run (98.94%). The selected 99.20% uncollapsed result is in `c499-nocollapse.txt` and `c499-nocollapse.json`.
+- c17 uses no collapsing and is included as a golden regression case.
 
 ## Reproduction
 
