@@ -1,8 +1,6 @@
 #include "parser.hpp"
 
-#include <cerrno>
-#include <cstring>
-#include <filesystem>
+#include <algorithm>
 #include <fstream>
 #include <iterator>
 #include <unordered_map>
@@ -311,11 +309,8 @@ Circuit parse_text(const std::string& text) {
 }
 
 Circuit parse_file(const std::string& path) {
-    std::error_code ec;
-    if (std::filesystem::is_directory(path, ec))
-        throw IoError("cannot read '" + path + "': Is a directory");
     std::ifstream in(path, std::ios::binary);
-    if (!in) throw IoError("cannot read '" + path + "': " + std::strerror(errno));
+    if (!in) throw IoError("cannot read '" + path + "': open failed");
     std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
     if (in.bad()) throw IoError("cannot read '" + path + "': read error");
     return parse_text(text);

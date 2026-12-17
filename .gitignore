@@ -1,0 +1,8 @@
+/build/
+/tmp/
+/docs/module-reports/
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz

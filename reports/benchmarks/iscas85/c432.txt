@@ -1,0 +1,621 @@
+FaTA-G Fault Analysis and Test Pattern Generation
+Date : 2026-12-17
+Circuit : benchmarks/iscas85/c432.bench
+Primary inputs : 36
+Primary outputs : 7
+Gates : 160
+Gate types : AND:4 OR:0 NOT:40 NAND:79 NOR:19 XOR:18 XNOR:0 BUFF:0
+Nets : 196
+Lines : 432
+Levels (max depth) : 17
+Fault collapse : structural
+Faults evaluated : 524
+Detected : 520
+Undetectable : 0
+Aborted : 4
+Fault coverage (FC) : 99.24%
+Test coverage (TC) : 99.24%
+ATP effectiveness (AE) : 99.24%
+Patterns (before compaction) : 4096
+Patterns (after compaction) : 49
+Random patterns used : 4096
+Seed : 11
+Backtrack limit : 10000
+
+Coverage by driver type and level
+Driver type : AND, Level : 3, Total : 7, Detected : 7, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
+Driver type : AND, Level : 7, Total : 7, Detected : 7, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
+Driver type : AND, Level : 11, Total : 5, Detected : 5, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
+Driver type : INPUT, Level : 0, Total : 175, Detected : 175, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
+Driver type : NAND, Level : 2, Total : 37, Detected : 37, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
+Driver type : NAND, Level : 5, Total : 8, Detected : 8, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
+Driver type : NAND, Level : 6, Total : 46, Detected : 46, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
+Driver type : NAND, Level : 10, Total : 1, Detected : 1, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
+Driver type : NAND, Level : 14, Total : 42, Detected : 41, Undetectable : 0, Aborted : 1, FC : 97.62%, TC : 97.62%, AE : 97.62%
+Driver type : NAND, Level : 16, Total : 6, Detected : 6, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
+Driver type : NAND, Level : 17, Total : 3, Detected : 3, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
+Driver type : NOR, Level : 2, Total : 18, Detected : 18, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
+Driver type : NOR, Level : 16, Total : 1, Detected : 1, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
+Driver type : NOT, Level : 1, Total : 18, Detected : 18, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
+Driver type : NOT, Level : 4, Total : 35, Detected : 34, Undetectable : 0, Aborted : 1, FC : 97.14%, TC : 97.14%, AE : 97.14%
+Driver type : NOT, Level : 8, Total : 35, Detected : 34, Undetectable : 0, Aborted : 1, FC : 97.14%, TC : 97.14%, AE : 97.14%
+Driver type : NOT, Level : 12, Total : 17, Detected : 16, Undetectable : 0, Aborted : 1, FC : 94.12%, TC : 94.12%, AE : 94.12%
+Driver type : XOR, Level : 5, Total : 45, Detected : 45, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
+Driver type : XOR, Level : 9, Total : 18, Detected : 18, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
+
+Fault detection table
+Fault 1 : line=0 stuck=SA0 status=DETECTED backtracks=0
+Fault 2 : line=0 stuck=SA1 status=DETECTED backtracks=0
+Fault 3 : line=1 stuck=SA0 status=DETECTED backtracks=0
+Fault 4 : line=1 stuck=SA1 status=DETECTED backtracks=0
+Fault 5 : line=2 stuck=SA0 status=DETECTED backtracks=0
+Fault 6 : line=2 stuck=SA1 status=DETECTED backtracks=0
+Fault 7 : line=3 stuck=SA0 status=DETECTED backtracks=0
+Fault 8 : line=3 stuck=SA1 status=DETECTED backtracks=0
+Fault 9 : line=4 stuck=SA0 status=DETECTED backtracks=0
+Fault 10 : line=4 stuck=SA1 status=DETECTED backtracks=0
+Fault 11 : line=5 stuck=SA0 status=DETECTED backtracks=0
+Fault 12 : line=5 stuck=SA1 status=DETECTED backtracks=0
+Fault 13 : line=6 stuck=SA0 status=DETECTED backtracks=0
+Fault 14 : line=6 stuck=SA1 status=DETECTED backtracks=0
+Fault 15 : line=7 stuck=SA0 status=DETECTED backtracks=0
+Fault 16 : line=7 stuck=SA1 status=DETECTED backtracks=0
+Fault 17 : line=8 stuck=SA0 status=DETECTED backtracks=0
+Fault 18 : line=8 stuck=SA1 status=DETECTED backtracks=0
+Fault 19 : line=9 stuck=SA0 status=DETECTED backtracks=0
+Fault 20 : line=9 stuck=SA1 status=DETECTED backtracks=0
+Fault 21 : line=10 stuck=SA0 status=DETECTED backtracks=0
+Fault 22 : line=10 stuck=SA1 status=DETECTED backtracks=0
+Fault 23 : line=11 stuck=SA0 status=DETECTED backtracks=0
+Fault 24 : line=11 stuck=SA1 status=DETECTED backtracks=0
+Fault 25 : line=12 stuck=SA0 status=DETECTED backtracks=0
+Fault 26 : line=12 stuck=SA1 status=DETECTED backtracks=0
+Fault 27 : line=13 stuck=SA0 status=DETECTED backtracks=0
+Fault 28 : line=13 stuck=SA1 status=DETECTED backtracks=0
+Fault 29 : line=14 stuck=SA0 status=DETECTED backtracks=0
+Fault 30 : line=14 stuck=SA1 status=DETECTED backtracks=0
+Fault 31 : line=15 stuck=SA0 status=DETECTED backtracks=0
+Fault 32 : line=15 stuck=SA1 status=DETECTED backtracks=0
+Fault 33 : line=16 stuck=SA0 status=DETECTED backtracks=0
+Fault 34 : line=16 stuck=SA1 status=DETECTED backtracks=0
+Fault 35 : line=17 stuck=SA0 status=DETECTED backtracks=0
+Fault 36 : line=17 stuck=SA1 status=DETECTED backtracks=0
+Fault 37 : line=18 stuck=SA0 status=DETECTED backtracks=0
+Fault 38 : line=18 stuck=SA1 status=DETECTED backtracks=0
+Fault 39 : line=19 stuck=SA0 status=DETECTED backtracks=0
+Fault 40 : line=19 stuck=SA1 status=DETECTED backtracks=0
+Fault 41 : line=20 stuck=SA0 status=DETECTED backtracks=0
+Fault 42 : line=20 stuck=SA1 status=DETECTED backtracks=0
+Fault 43 : line=21 stuck=SA0 status=DETECTED backtracks=0
+Fault 44 : line=21 stuck=SA1 status=DETECTED backtracks=0
+Fault 45 : line=22 stuck=SA0 status=DETECTED backtracks=0
+Fault 46 : line=22 stuck=SA1 status=DETECTED backtracks=0
+Fault 47 : line=23 stuck=SA0 status=DETECTED backtracks=0
+Fault 48 : line=23 stuck=SA1 status=DETECTED backtracks=0
+Fault 49 : line=24 stuck=SA0 status=DETECTED backtracks=0
+Fault 50 : line=24 stuck=SA1 status=DETECTED backtracks=0
+Fault 51 : line=25 stuck=SA0 status=DETECTED backtracks=0
+Fault 52 : line=25 stuck=SA1 status=DETECTED backtracks=0
+Fault 53 : line=26 stuck=SA0 status=DETECTED backtracks=0
+Fault 54 : line=26 stuck=SA1 status=DETECTED backtracks=0
+Fault 55 : line=27 stuck=SA0 status=DETECTED backtracks=0
+Fault 56 : line=27 stuck=SA1 status=DETECTED backtracks=0
+Fault 57 : line=28 stuck=SA0 status=DETECTED backtracks=0
+Fault 58 : line=28 stuck=SA1 status=DETECTED backtracks=0
+Fault 59 : line=29 stuck=SA0 status=DETECTED backtracks=0
+Fault 60 : line=29 stuck=SA1 status=DETECTED backtracks=0
+Fault 61 : line=30 stuck=SA0 status=DETECTED backtracks=0
+Fault 62 : line=30 stuck=SA1 status=DETECTED backtracks=0
+Fault 63 : line=31 stuck=SA0 status=DETECTED backtracks=0
+Fault 64 : line=31 stuck=SA1 status=DETECTED backtracks=0
+Fault 65 : line=32 stuck=SA0 status=DETECTED backtracks=0
+Fault 66 : line=32 stuck=SA1 status=DETECTED backtracks=0
+Fault 67 : line=33 stuck=SA0 status=DETECTED backtracks=0
+Fault 68 : line=33 stuck=SA1 status=DETECTED backtracks=0
+Fault 69 : line=34 stuck=SA0 status=DETECTED backtracks=0
+Fault 70 : line=34 stuck=SA1 status=DETECTED backtracks=0
+Fault 71 : line=35 stuck=SA0 status=DETECTED backtracks=0
+Fault 72 : line=35 stuck=SA1 status=DETECTED backtracks=0
+Fault 73 : line=196 stuck=SA1 status=DETECTED backtracks=0
+Fault 74 : line=196 stuck=SA0 status=DETECTED backtracks=0
+Fault 75 : line=198 stuck=SA1 status=DETECTED backtracks=0
+Fault 76 : line=198 stuck=SA0 status=DETECTED backtracks=0
+Fault 77 : line=203 stuck=SA1 status=DETECTED backtracks=0
+Fault 78 : line=203 stuck=SA0 status=DETECTED backtracks=0
+Fault 79 : line=207 stuck=SA1 status=DETECTED backtracks=0
+Fault 80 : line=207 stuck=SA0 status=DETECTED backtracks=0
+Fault 81 : line=212 stuck=SA1 status=DETECTED backtracks=0
+Fault 82 : line=212 stuck=SA0 status=DETECTED backtracks=0
+Fault 83 : line=216 stuck=SA1 status=DETECTED backtracks=0
+Fault 84 : line=216 stuck=SA0 status=DETECTED backtracks=0
+Fault 85 : line=221 stuck=SA1 status=DETECTED backtracks=0
+Fault 86 : line=221 stuck=SA0 status=DETECTED backtracks=0
+Fault 87 : line=225 stuck=SA1 status=DETECTED backtracks=0
+Fault 88 : line=225 stuck=SA0 status=DETECTED backtracks=0
+Fault 89 : line=230 stuck=SA1 status=DETECTED backtracks=0
+Fault 90 : line=230 stuck=SA0 status=DETECTED backtracks=0
+Fault 91 : line=234 stuck=SA1 status=DETECTED backtracks=0
+Fault 92 : line=234 stuck=SA0 status=DETECTED backtracks=0
+Fault 93 : line=239 stuck=SA1 status=DETECTED backtracks=0
+Fault 94 : line=239 stuck=SA0 status=DETECTED backtracks=0
+Fault 95 : line=243 stuck=SA1 status=DETECTED backtracks=0
+Fault 96 : line=243 stuck=SA0 status=DETECTED backtracks=0
+Fault 97 : line=248 stuck=SA1 status=DETECTED backtracks=0
+Fault 98 : line=248 stuck=SA0 status=DETECTED backtracks=0
+Fault 99 : line=252 stuck=SA1 status=DETECTED backtracks=0
+Fault 100 : line=252 stuck=SA0 status=DETECTED backtracks=0
+Fault 101 : line=257 stuck=SA1 status=DETECTED backtracks=0
+Fault 102 : line=257 stuck=SA0 status=DETECTED backtracks=0
+Fault 103 : line=261 stuck=SA1 status=DETECTED backtracks=0
+Fault 104 : line=261 stuck=SA0 status=DETECTED backtracks=0
+Fault 105 : line=266 stuck=SA1 status=DETECTED backtracks=0
+Fault 106 : line=266 stuck=SA0 status=DETECTED backtracks=0
+Fault 107 : line=270 stuck=SA1 status=DETECTED backtracks=0
+Fault 108 : line=270 stuck=SA0 status=DETECTED backtracks=0
+Fault 109 : line=54 stuck=SA0 status=DETECTED backtracks=0
+Fault 110 : line=334 stuck=SA0 status=DETECTED backtracks=0
+Fault 111 : line=55 stuck=SA1 status=DETECTED backtracks=0
+Fault 112 : line=134 stuck=SA0 status=DETECTED backtracks=0
+Fault 113 : line=56 stuck=SA1 status=DETECTED backtracks=0
+Fault 114 : line=57 stuck=SA0 status=DETECTED backtracks=0
+Fault 115 : line=58 stuck=SA0 status=DETECTED backtracks=0
+Fault 116 : line=59 stuck=SA0 status=DETECTED backtracks=0
+Fault 117 : line=60 stuck=SA0 status=DETECTED backtracks=0
+Fault 118 : line=61 stuck=SA0 status=DETECTED backtracks=0
+Fault 119 : line=62 stuck=SA0 status=DETECTED backtracks=0
+Fault 120 : line=63 stuck=SA0 status=DETECTED backtracks=0
+Fault 121 : line=64 stuck=SA0 status=DETECTED backtracks=0
+Fault 122 : line=336 stuck=SA0 status=DETECTED backtracks=0
+Fault 123 : line=65 stuck=SA1 status=DETECTED backtracks=0
+Fault 124 : line=135 stuck=SA0 status=DETECTED backtracks=0
+Fault 125 : line=66 stuck=SA1 status=DETECTED backtracks=0
+Fault 126 : line=338 stuck=SA0 status=DETECTED backtracks=0
+Fault 127 : line=67 stuck=SA1 status=DETECTED backtracks=0
+Fault 128 : line=136 stuck=SA0 status=DETECTED backtracks=0
+Fault 129 : line=68 stuck=SA1 status=DETECTED backtracks=0
+Fault 130 : line=340 stuck=SA0 status=DETECTED backtracks=0
+Fault 131 : line=69 stuck=SA1 status=DETECTED backtracks=0
+Fault 132 : line=137 stuck=SA0 status=DETECTED backtracks=0
+Fault 133 : line=70 stuck=SA1 status=DETECTED backtracks=0
+Fault 134 : line=342 stuck=SA0 status=DETECTED backtracks=0
+Fault 135 : line=71 stuck=SA1 status=DETECTED backtracks=0
+Fault 136 : line=139 stuck=SA0 status=DETECTED backtracks=0
+Fault 137 : line=72 stuck=SA1 status=DETECTED backtracks=0
+Fault 138 : line=344 stuck=SA0 status=DETECTED backtracks=0
+Fault 139 : line=73 stuck=SA1 status=DETECTED backtracks=0
+Fault 140 : line=141 stuck=SA0 status=DETECTED backtracks=0
+Fault 141 : line=74 stuck=SA1 status=DETECTED backtracks=0
+Fault 142 : line=346 stuck=SA0 status=DETECTED backtracks=0
+Fault 143 : line=75 stuck=SA1 status=DETECTED backtracks=0
+Fault 144 : line=143 stuck=SA0 status=DETECTED backtracks=0
+Fault 145 : line=76 stuck=SA1 status=DETECTED backtracks=0
+Fault 146 : line=348 stuck=SA0 status=DETECTED backtracks=0
+Fault 147 : line=77 stuck=SA1 status=DETECTED backtracks=0
+Fault 148 : line=145 stuck=SA0 status=DETECTED backtracks=0
+Fault 149 : line=78 stuck=SA1 status=DETECTED backtracks=0
+Fault 150 : line=350 stuck=SA0 status=DETECTED backtracks=0
+Fault 151 : line=79 stuck=SA1 status=DETECTED backtracks=0
+Fault 152 : line=147 stuck=SA0 status=DETECTED backtracks=0
+Fault 153 : line=80 stuck=SA1 status=DETECTED backtracks=0
+Fault 154 : line=295 stuck=SA0 status=DETECTED backtracks=0
+Fault 155 : line=81 stuck=SA1 status=DETECTED backtracks=0
+Fault 156 : line=313 stuck=SA1 status=DETECTED backtracks=0
+Fault 157 : line=313 stuck=SA0 status=DETECTED backtracks=0
+Fault 158 : line=314 stuck=SA1 status=DETECTED backtracks=0
+Fault 159 : line=314 stuck=SA0 status=DETECTED backtracks=0
+Fault 160 : line=315 stuck=SA1 status=DETECTED backtracks=0
+Fault 161 : line=315 stuck=SA0 status=DETECTED backtracks=0
+Fault 162 : line=85 stuck=SA0 status=DETECTED backtracks=0
+Fault 163 : line=85 stuck=SA1 status=DETECTED backtracks=0
+Fault 164 : line=86 stuck=SA0 status=DETECTED backtracks=0
+Fault 165 : line=86 stuck=SA1 status=DETECTED backtracks=0
+Fault 166 : line=87 stuck=SA0 status=DETECTED backtracks=0
+Fault 167 : line=87 stuck=SA1 status=DETECTED backtracks=0
+Fault 168 : line=88 stuck=SA0 status=DETECTED backtracks=0
+Fault 169 : line=88 stuck=SA1 status=DETECTED backtracks=0
+Fault 170 : line=89 stuck=SA0 status=DETECTED backtracks=0
+Fault 171 : line=89 stuck=SA1 status=DETECTED backtracks=0
+Fault 172 : line=90 stuck=SA0 status=DETECTED backtracks=0
+Fault 173 : line=90 stuck=SA1 status=DETECTED backtracks=0
+Fault 174 : line=200 stuck=SA0 status=DETECTED backtracks=0
+Fault 175 : line=197 stuck=SA0 status=DETECTED backtracks=0
+Fault 176 : line=92 stuck=SA0 status=DETECTED backtracks=0
+Fault 177 : line=92 stuck=SA1 status=DETECTED backtracks=0
+Fault 178 : line=93 stuck=SA0 status=DETECTED backtracks=0
+Fault 179 : line=326 stuck=SA0 status=DETECTED backtracks=0
+Fault 180 : line=94 stuck=SA0 status=DETECTED backtracks=0
+Fault 181 : line=94 stuck=SA1 status=DETECTED backtracks=0
+Fault 182 : line=95 stuck=SA0 status=DETECTED backtracks=0
+Fault 183 : line=327 stuck=SA0 status=DETECTED backtracks=0
+Fault 184 : line=96 stuck=SA0 status=DETECTED backtracks=0
+Fault 185 : line=96 stuck=SA1 status=DETECTED backtracks=0
+Fault 186 : line=97 stuck=SA0 status=DETECTED backtracks=0
+Fault 187 : line=328 stuck=SA0 status=DETECTED backtracks=0
+Fault 188 : line=98 stuck=SA0 status=DETECTED backtracks=0
+Fault 189 : line=329 stuck=SA0 status=DETECTED backtracks=0
+Fault 190 : line=99 stuck=SA0 status=DETECTED backtracks=0
+Fault 191 : line=330 stuck=SA0 status=DETECTED backtracks=0
+Fault 192 : line=100 stuck=SA0 status=DETECTED backtracks=0
+Fault 193 : line=331 stuck=SA0 status=DETECTED backtracks=0
+Fault 194 : line=101 stuck=SA0 status=DETECTED backtracks=0
+Fault 195 : line=332 stuck=SA0 status=DETECTED backtracks=0
+Fault 196 : line=102 stuck=SA0 status=DETECTED backtracks=0
+Fault 197 : line=333 stuck=SA0 status=ABORTED backtracks=10001
+Fault 198 : line=103 stuck=SA0 status=DETECTED backtracks=0
+Fault 199 : line=104 stuck=SA0 status=DETECTED backtracks=0
+Fault 200 : line=105 stuck=SA0 status=DETECTED backtracks=0
+Fault 201 : line=106 stuck=SA0 status=DETECTED backtracks=0
+Fault 202 : line=107 stuck=SA0 status=DETECTED backtracks=0
+Fault 203 : line=108 stuck=SA0 status=DETECTED backtracks=0
+Fault 204 : line=109 stuck=SA0 status=DETECTED backtracks=0
+Fault 205 : line=110 stuck=SA0 status=DETECTED backtracks=0
+Fault 206 : line=111 stuck=SA0 status=DETECTED backtracks=0
+Fault 207 : line=112 stuck=SA0 status=DETECTED backtracks=0
+Fault 208 : line=113 stuck=SA0 status=DETECTED backtracks=0
+Fault 209 : line=114 stuck=SA0 status=DETECTED backtracks=0
+Fault 210 : line=115 stuck=SA0 status=DETECTED backtracks=0
+Fault 211 : line=116 stuck=SA0 status=DETECTED backtracks=0
+Fault 212 : line=117 stuck=SA0 status=DETECTED backtracks=0
+Fault 213 : line=118 stuck=SA0 status=DETECTED backtracks=0
+Fault 214 : line=119 stuck=SA0 status=DETECTED backtracks=0
+Fault 215 : line=120 stuck=SA0 status=DETECTED backtracks=0
+Fault 216 : line=352 stuck=SA0 status=DETECTED backtracks=0
+Fault 217 : line=121 stuck=SA1 status=DETECTED backtracks=0
+Fault 218 : line=370 stuck=SA1 status=DETECTED backtracks=0
+Fault 219 : line=370 stuck=SA0 status=DETECTED backtracks=0
+Fault 220 : line=371 stuck=SA1 status=DETECTED backtracks=0
+Fault 221 : line=371 stuck=SA0 status=DETECTED backtracks=0
+Fault 222 : line=372 stuck=SA1 status=DETECTED backtracks=0
+Fault 223 : line=372 stuck=SA0 status=DETECTED backtracks=0
+Fault 224 : line=134 stuck=SA1 status=DETECTED backtracks=0
+Fault 225 : line=135 stuck=SA1 status=DETECTED backtracks=0
+Fault 226 : line=136 stuck=SA1 status=DETECTED backtracks=0
+Fault 227 : line=137 stuck=SA1 status=DETECTED backtracks=0
+Fault 228 : line=202 stuck=SA0 status=DETECTED backtracks=0
+Fault 229 : line=139 stuck=SA1 status=DETECTED backtracks=0
+Fault 230 : line=383 stuck=SA0 status=DETECTED backtracks=0
+Fault 231 : line=141 stuck=SA1 status=DETECTED backtracks=0
+Fault 232 : line=384 stuck=SA0 status=DETECTED backtracks=0
+Fault 233 : line=143 stuck=SA1 status=DETECTED backtracks=0
+Fault 234 : line=385 stuck=SA0 status=DETECTED backtracks=0
+Fault 235 : line=145 stuck=SA1 status=DETECTED backtracks=0
+Fault 236 : line=386 stuck=SA0 status=DETECTED backtracks=0
+Fault 237 : line=147 stuck=SA1 status=DETECTED backtracks=0
+Fault 238 : line=387 stuck=SA0 status=DETECTED backtracks=0
+Fault 239 : line=388 stuck=SA0 status=DETECTED backtracks=0
+Fault 240 : line=389 stuck=SA0 status=DETECTED backtracks=0
+Fault 241 : line=390 stuck=SA0 status=ABORTED backtracks=10001
+Fault 242 : line=152 stuck=SA0 status=DETECTED backtracks=0
+Fault 243 : line=161 stuck=SA1 status=DETECTED backtracks=0
+Fault 244 : line=391 stuck=SA1 status=DETECTED backtracks=0
+Fault 245 : line=391 stuck=SA0 status=DETECTED backtracks=0
+Fault 246 : line=392 stuck=SA1 status=DETECTED backtracks=0
+Fault 247 : line=392 stuck=SA0 status=DETECTED backtracks=0
+Fault 248 : line=206 stuck=SA0 status=DETECTED backtracks=0
+Fault 249 : line=394 stuck=SA0 status=DETECTED backtracks=0
+Fault 250 : line=395 stuck=SA0 status=DETECTED backtracks=0
+Fault 251 : line=396 stuck=SA0 status=DETECTED backtracks=0
+Fault 252 : line=397 stuck=SA0 status=DETECTED backtracks=0
+Fault 253 : line=398 stuck=SA0 status=DETECTED backtracks=0
+Fault 254 : line=399 stuck=SA0 status=DETECTED backtracks=0
+Fault 255 : line=400 stuck=SA0 status=DETECTED backtracks=0
+Fault 256 : line=401 stuck=SA0 status=ABORTED backtracks=10001
+Fault 257 : line=173 stuck=SA0 status=DETECTED backtracks=0
+Fault 258 : line=174 stuck=SA0 status=DETECTED backtracks=0
+Fault 259 : line=175 stuck=SA0 status=DETECTED backtracks=0
+Fault 260 : line=176 stuck=SA0 status=DETECTED backtracks=0
+Fault 261 : line=177 stuck=SA0 status=DETECTED backtracks=0
+Fault 262 : line=178 stuck=SA0 status=DETECTED backtracks=0
+Fault 263 : line=179 stuck=SA0 status=DETECTED backtracks=0
+Fault 264 : line=180 stuck=SA0 status=DETECTED backtracks=0
+Fault 265 : line=402 stuck=SA0 status=DETECTED backtracks=0
+Fault 266 : line=407 stuck=SA0 status=DETECTED backtracks=0
+Fault 267 : line=413 stuck=SA0 status=DETECTED backtracks=0
+Fault 268 : line=408 stuck=SA0 status=DETECTED backtracks=0
+Fault 269 : line=422 stuck=SA0 status=DETECTED backtracks=0
+Fault 270 : line=419 stuck=SA0 status=DETECTED backtracks=0
+Fault 271 : line=424 stuck=SA0 status=DETECTED backtracks=0
+Fault 272 : line=409 stuck=SA0 status=DETECTED backtracks=0
+Fault 273 : line=427 stuck=SA0 status=DETECTED backtracks=0
+Fault 274 : line=188 stuck=SA1 status=DETECTED backtracks=0
+Fault 275 : line=189 stuck=SA0 status=DETECTED backtracks=0
+Fault 276 : line=190 stuck=SA0 status=DETECTED backtracks=0
+Fault 277 : line=404 stuck=SA0 status=DETECTED backtracks=0
+Fault 278 : line=405 stuck=SA0 status=DETECTED backtracks=0
+Fault 279 : line=193 stuck=SA0 status=DETECTED backtracks=0
+Fault 280 : line=403 stuck=SA0 status=DETECTED backtracks=0
+Fault 281 : line=194 stuck=SA0 status=DETECTED backtracks=0
+Fault 282 : line=195 stuck=SA0 status=DETECTED backtracks=0
+Fault 283 : line=197 stuck=SA1 status=DETECTED backtracks=0
+Fault 284 : line=199 stuck=SA1 status=DETECTED backtracks=0
+Fault 285 : line=200 stuck=SA1 status=DETECTED backtracks=0
+Fault 286 : line=201 stuck=SA0 status=DETECTED backtracks=0
+Fault 287 : line=202 stuck=SA1 status=DETECTED backtracks=0
+Fault 288 : line=204 stuck=SA1 status=DETECTED backtracks=0
+Fault 289 : line=205 stuck=SA0 status=DETECTED backtracks=0
+Fault 290 : line=206 stuck=SA1 status=DETECTED backtracks=0
+Fault 291 : line=208 stuck=SA1 status=DETECTED backtracks=0
+Fault 292 : line=209 stuck=SA1 status=DETECTED backtracks=0
+Fault 293 : line=210 stuck=SA0 status=DETECTED backtracks=0
+Fault 294 : line=211 stuck=SA1 status=DETECTED backtracks=0
+Fault 295 : line=213 stuck=SA1 status=DETECTED backtracks=0
+Fault 296 : line=214 stuck=SA0 status=DETECTED backtracks=0
+Fault 297 : line=215 stuck=SA1 status=DETECTED backtracks=0
+Fault 298 : line=217 stuck=SA1 status=DETECTED backtracks=0
+Fault 299 : line=218 stuck=SA1 status=DETECTED backtracks=0
+Fault 300 : line=219 stuck=SA0 status=DETECTED backtracks=0
+Fault 301 : line=220 stuck=SA1 status=DETECTED backtracks=0
+Fault 302 : line=222 stuck=SA1 status=DETECTED backtracks=0
+Fault 303 : line=223 stuck=SA0 status=DETECTED backtracks=0
+Fault 304 : line=224 stuck=SA1 status=DETECTED backtracks=0
+Fault 305 : line=226 stuck=SA1 status=DETECTED backtracks=0
+Fault 306 : line=227 stuck=SA1 status=DETECTED backtracks=0
+Fault 307 : line=228 stuck=SA0 status=DETECTED backtracks=0
+Fault 308 : line=229 stuck=SA1 status=DETECTED backtracks=0
+Fault 309 : line=231 stuck=SA1 status=DETECTED backtracks=0
+Fault 310 : line=232 stuck=SA0 status=DETECTED backtracks=0
+Fault 311 : line=233 stuck=SA1 status=DETECTED backtracks=0
+Fault 312 : line=235 stuck=SA1 status=DETECTED backtracks=0
+Fault 313 : line=236 stuck=SA1 status=DETECTED backtracks=0
+Fault 314 : line=237 stuck=SA0 status=DETECTED backtracks=0
+Fault 315 : line=238 stuck=SA1 status=DETECTED backtracks=0
+Fault 316 : line=240 stuck=SA1 status=DETECTED backtracks=0
+Fault 317 : line=241 stuck=SA0 status=DETECTED backtracks=0
+Fault 318 : line=242 stuck=SA1 status=DETECTED backtracks=0
+Fault 319 : line=244 stuck=SA1 status=DETECTED backtracks=0
+Fault 320 : line=245 stuck=SA1 status=DETECTED backtracks=0
+Fault 321 : line=246 stuck=SA0 status=DETECTED backtracks=0
+Fault 322 : line=247 stuck=SA1 status=DETECTED backtracks=0
+Fault 323 : line=249 stuck=SA1 status=DETECTED backtracks=0
+Fault 324 : line=250 stuck=SA0 status=DETECTED backtracks=0
+Fault 325 : line=251 stuck=SA1 status=DETECTED backtracks=0
+Fault 326 : line=253 stuck=SA1 status=DETECTED backtracks=0
+Fault 327 : line=254 stuck=SA1 status=DETECTED backtracks=0
+Fault 328 : line=255 stuck=SA0 status=DETECTED backtracks=0
+Fault 329 : line=256 stuck=SA1 status=DETECTED backtracks=0
+Fault 330 : line=258 stuck=SA1 status=DETECTED backtracks=0
+Fault 331 : line=259 stuck=SA0 status=DETECTED backtracks=0
+Fault 332 : line=260 stuck=SA1 status=DETECTED backtracks=0
+Fault 333 : line=262 stuck=SA1 status=DETECTED backtracks=0
+Fault 334 : line=263 stuck=SA1 status=DETECTED backtracks=0
+Fault 335 : line=264 stuck=SA0 status=DETECTED backtracks=0
+Fault 336 : line=265 stuck=SA1 status=DETECTED backtracks=0
+Fault 337 : line=267 stuck=SA1 status=DETECTED backtracks=0
+Fault 338 : line=268 stuck=SA0 status=DETECTED backtracks=0
+Fault 339 : line=269 stuck=SA1 status=DETECTED backtracks=0
+Fault 340 : line=271 stuck=SA1 status=DETECTED backtracks=0
+Fault 341 : line=272 stuck=SA1 status=DETECTED backtracks=0
+Fault 342 : line=273 stuck=SA0 status=DETECTED backtracks=0
+Fault 343 : line=274 stuck=SA1 status=DETECTED backtracks=0
+Fault 344 : line=275 stuck=SA0 status=DETECTED backtracks=0
+Fault 345 : line=276 stuck=SA1 status=DETECTED backtracks=0
+Fault 346 : line=277 stuck=SA0 status=DETECTED backtracks=0
+Fault 347 : line=278 stuck=SA0 status=DETECTED backtracks=0
+Fault 348 : line=279 stuck=SA0 status=DETECTED backtracks=0
+Fault 349 : line=280 stuck=SA0 status=DETECTED backtracks=0
+Fault 350 : line=281 stuck=SA0 status=DETECTED backtracks=0
+Fault 351 : line=282 stuck=SA0 status=DETECTED backtracks=0
+Fault 352 : line=283 stuck=SA0 status=DETECTED backtracks=0
+Fault 353 : line=284 stuck=SA0 status=DETECTED backtracks=0
+Fault 354 : line=285 stuck=SA0 status=DETECTED backtracks=0
+Fault 355 : line=286 stuck=SA0 status=DETECTED backtracks=0
+Fault 356 : line=287 stuck=SA0 status=DETECTED backtracks=0
+Fault 357 : line=288 stuck=SA0 status=DETECTED backtracks=0
+Fault 358 : line=289 stuck=SA0 status=DETECTED backtracks=0
+Fault 359 : line=290 stuck=SA0 status=DETECTED backtracks=0
+Fault 360 : line=291 stuck=SA0 status=DETECTED backtracks=0
+Fault 361 : line=292 stuck=SA0 status=DETECTED backtracks=0
+Fault 362 : line=293 stuck=SA0 status=DETECTED backtracks=0
+Fault 363 : line=294 stuck=SA0 status=DETECTED backtracks=0
+Fault 364 : line=295 stuck=SA1 status=DETECTED backtracks=0
+Fault 365 : line=296 stuck=SA0 status=DETECTED backtracks=0
+Fault 366 : line=296 stuck=SA1 status=DETECTED backtracks=0
+Fault 367 : line=297 stuck=SA1 status=DETECTED backtracks=0
+Fault 368 : line=298 stuck=SA0 status=DETECTED backtracks=0
+Fault 369 : line=298 stuck=SA1 status=DETECTED backtracks=0
+Fault 370 : line=299 stuck=SA1 status=DETECTED backtracks=0
+Fault 371 : line=300 stuck=SA0 status=DETECTED backtracks=0
+Fault 372 : line=300 stuck=SA1 status=DETECTED backtracks=0
+Fault 373 : line=301 stuck=SA1 status=DETECTED backtracks=0
+Fault 374 : line=302 stuck=SA0 status=DETECTED backtracks=0
+Fault 375 : line=302 stuck=SA1 status=DETECTED backtracks=0
+Fault 376 : line=303 stuck=SA1 status=DETECTED backtracks=0
+Fault 377 : line=304 stuck=SA0 status=DETECTED backtracks=0
+Fault 378 : line=304 stuck=SA1 status=DETECTED backtracks=0
+Fault 379 : line=305 stuck=SA1 status=DETECTED backtracks=0
+Fault 380 : line=306 stuck=SA0 status=DETECTED backtracks=0
+Fault 381 : line=306 stuck=SA1 status=DETECTED backtracks=0
+Fault 382 : line=307 stuck=SA1 status=DETECTED backtracks=0
+Fault 383 : line=308 stuck=SA0 status=DETECTED backtracks=0
+Fault 384 : line=308 stuck=SA1 status=DETECTED backtracks=0
+Fault 385 : line=309 stuck=SA1 status=DETECTED backtracks=0
+Fault 386 : line=310 stuck=SA0 status=DETECTED backtracks=0
+Fault 387 : line=310 stuck=SA1 status=DETECTED backtracks=0
+Fault 388 : line=311 stuck=SA1 status=DETECTED backtracks=0
+Fault 389 : line=312 stuck=SA0 status=DETECTED backtracks=0
+Fault 390 : line=312 stuck=SA1 status=DETECTED backtracks=0
+Fault 391 : line=316 stuck=SA0 status=DETECTED backtracks=0
+Fault 392 : line=316 stuck=SA1 status=DETECTED backtracks=0
+Fault 393 : line=317 stuck=SA0 status=DETECTED backtracks=0
+Fault 394 : line=317 stuck=SA1 status=DETECTED backtracks=0
+Fault 395 : line=318 stuck=SA0 status=DETECTED backtracks=0
+Fault 396 : line=318 stuck=SA1 status=DETECTED backtracks=0
+Fault 397 : line=319 stuck=SA0 status=DETECTED backtracks=0
+Fault 398 : line=319 stuck=SA1 status=DETECTED backtracks=0
+Fault 399 : line=320 stuck=SA0 status=DETECTED backtracks=0
+Fault 400 : line=320 stuck=SA1 status=DETECTED backtracks=0
+Fault 401 : line=321 stuck=SA0 status=DETECTED backtracks=0
+Fault 402 : line=321 stuck=SA1 status=DETECTED backtracks=0
+Fault 403 : line=322 stuck=SA0 status=DETECTED backtracks=0
+Fault 404 : line=322 stuck=SA1 status=DETECTED backtracks=0
+Fault 405 : line=323 stuck=SA0 status=DETECTED backtracks=0
+Fault 406 : line=323 stuck=SA1 status=DETECTED backtracks=0
+Fault 407 : line=324 stuck=SA0 status=DETECTED backtracks=0
+Fault 408 : line=324 stuck=SA1 status=DETECTED backtracks=0
+Fault 409 : line=325 stuck=SA1 status=DETECTED backtracks=0
+Fault 410 : line=326 stuck=SA1 status=DETECTED backtracks=0
+Fault 411 : line=327 stuck=SA1 status=DETECTED backtracks=0
+Fault 412 : line=328 stuck=SA1 status=DETECTED backtracks=0
+Fault 413 : line=329 stuck=SA1 status=DETECTED backtracks=0
+Fault 414 : line=330 stuck=SA1 status=DETECTED backtracks=0
+Fault 415 : line=331 stuck=SA1 status=DETECTED backtracks=0
+Fault 416 : line=332 stuck=SA1 status=DETECTED backtracks=0
+Fault 417 : line=333 stuck=SA1 status=DETECTED backtracks=0
+Fault 418 : line=334 stuck=SA1 status=DETECTED backtracks=0
+Fault 419 : line=335 stuck=SA1 status=DETECTED backtracks=0
+Fault 420 : line=336 stuck=SA1 status=DETECTED backtracks=0
+Fault 421 : line=337 stuck=SA1 status=DETECTED backtracks=0
+Fault 422 : line=338 stuck=SA1 status=DETECTED backtracks=0
+Fault 423 : line=339 stuck=SA1 status=DETECTED backtracks=0
+Fault 424 : line=340 stuck=SA1 status=DETECTED backtracks=0
+Fault 425 : line=341 stuck=SA1 status=DETECTED backtracks=0
+Fault 426 : line=342 stuck=SA1 status=DETECTED backtracks=0
+Fault 427 : line=343 stuck=SA1 status=DETECTED backtracks=0
+Fault 428 : line=344 stuck=SA1 status=DETECTED backtracks=0
+Fault 429 : line=345 stuck=SA1 status=DETECTED backtracks=0
+Fault 430 : line=346 stuck=SA1 status=DETECTED backtracks=0
+Fault 431 : line=347 stuck=SA1 status=DETECTED backtracks=0
+Fault 432 : line=348 stuck=SA1 status=DETECTED backtracks=0
+Fault 433 : line=349 stuck=SA1 status=DETECTED backtracks=0
+Fault 434 : line=350 stuck=SA1 status=DETECTED backtracks=0
+Fault 435 : line=351 stuck=SA1 status=DETECTED backtracks=0
+Fault 436 : line=352 stuck=SA1 status=DETECTED backtracks=0
+Fault 437 : line=353 stuck=SA0 status=DETECTED backtracks=0
+Fault 438 : line=353 stuck=SA1 status=DETECTED backtracks=0
+Fault 439 : line=354 stuck=SA1 status=DETECTED backtracks=0
+Fault 440 : line=355 stuck=SA0 status=DETECTED backtracks=0
+Fault 441 : line=355 stuck=SA1 status=DETECTED backtracks=0
+Fault 442 : line=356 stuck=SA1 status=DETECTED backtracks=0
+Fault 443 : line=357 stuck=SA0 status=DETECTED backtracks=0
+Fault 444 : line=357 stuck=SA1 status=DETECTED backtracks=0
+Fault 445 : line=358 stuck=SA1 status=DETECTED backtracks=0
+Fault 446 : line=359 stuck=SA0 status=DETECTED backtracks=0
+Fault 447 : line=359 stuck=SA1 status=DETECTED backtracks=0
+Fault 448 : line=360 stuck=SA1 status=DETECTED backtracks=0
+Fault 449 : line=361 stuck=SA0 status=DETECTED backtracks=0
+Fault 450 : line=361 stuck=SA1 status=DETECTED backtracks=0
+Fault 451 : line=362 stuck=SA1 status=DETECTED backtracks=0
+Fault 452 : line=363 stuck=SA0 status=DETECTED backtracks=0
+Fault 453 : line=363 stuck=SA1 status=DETECTED backtracks=0
+Fault 454 : line=364 stuck=SA1 status=DETECTED backtracks=0
+Fault 455 : line=365 stuck=SA0 status=DETECTED backtracks=0
+Fault 456 : line=365 stuck=SA1 status=DETECTED backtracks=0
+Fault 457 : line=366 stuck=SA1 status=DETECTED backtracks=0
+Fault 458 : line=367 stuck=SA0 status=DETECTED backtracks=0
+Fault 459 : line=367 stuck=SA1 status=DETECTED backtracks=0
+Fault 460 : line=368 stuck=SA1 status=DETECTED backtracks=0
+Fault 461 : line=369 stuck=SA0 status=DETECTED backtracks=0
+Fault 462 : line=369 stuck=SA1 status=DETECTED backtracks=0
+Fault 463 : line=373 stuck=SA0 status=DETECTED backtracks=0
+Fault 464 : line=373 stuck=SA1 status=DETECTED backtracks=0
+Fault 465 : line=374 stuck=SA0 status=DETECTED backtracks=0
+Fault 466 : line=374 stuck=SA1 status=DETECTED backtracks=0
+Fault 467 : line=375 stuck=SA0 status=DETECTED backtracks=0
+Fault 468 : line=375 stuck=SA1 status=DETECTED backtracks=0
+Fault 469 : line=376 stuck=SA0 status=DETECTED backtracks=0
+Fault 470 : line=376 stuck=SA1 status=DETECTED backtracks=0
+Fault 471 : line=377 stuck=SA0 status=DETECTED backtracks=0
+Fault 472 : line=377 stuck=SA1 status=DETECTED backtracks=0
+Fault 473 : line=378 stuck=SA0 status=DETECTED backtracks=0
+Fault 474 : line=378 stuck=SA1 status=DETECTED backtracks=0
+Fault 475 : line=379 stuck=SA0 status=DETECTED backtracks=0
+Fault 476 : line=379 stuck=SA1 status=DETECTED backtracks=0
+Fault 477 : line=380 stuck=SA0 status=DETECTED backtracks=0
+Fault 478 : line=380 stuck=SA1 status=DETECTED backtracks=0
+Fault 479 : line=381 stuck=SA0 status=DETECTED backtracks=0
+Fault 480 : line=381 stuck=SA1 status=DETECTED backtracks=0
+Fault 481 : line=382 stuck=SA1 status=DETECTED backtracks=0
+Fault 482 : line=383 stuck=SA1 status=DETECTED backtracks=0
+Fault 483 : line=384 stuck=SA1 status=DETECTED backtracks=0
+Fault 484 : line=385 stuck=SA1 status=DETECTED backtracks=0
+Fault 485 : line=386 stuck=SA1 status=DETECTED backtracks=0
+Fault 486 : line=387 stuck=SA1 status=DETECTED backtracks=0
+Fault 487 : line=388 stuck=SA1 status=DETECTED backtracks=0
+Fault 488 : line=389 stuck=SA1 status=DETECTED backtracks=0
+Fault 489 : line=390 stuck=SA1 status=DETECTED backtracks=0
+Fault 490 : line=393 stuck=SA1 status=DETECTED backtracks=0
+Fault 491 : line=394 stuck=SA1 status=DETECTED backtracks=0
+Fault 492 : line=395 stuck=SA1 status=DETECTED backtracks=0
+Fault 493 : line=396 stuck=SA1 status=DETECTED backtracks=0
+Fault 494 : line=397 stuck=SA1 status=DETECTED backtracks=0
+Fault 495 : line=398 stuck=SA1 status=DETECTED backtracks=0
+Fault 496 : line=399 stuck=SA1 status=DETECTED backtracks=0
+Fault 497 : line=400 stuck=SA1 status=DETECTED backtracks=0
+Fault 498 : line=401 stuck=SA1 status=DETECTED backtracks=0
+Fault 499 : line=402 stuck=SA1 status=DETECTED backtracks=0
+Fault 500 : line=403 stuck=SA1 status=DETECTED backtracks=0
+Fault 501 : line=404 stuck=SA1 status=DETECTED backtracks=0
+Fault 502 : line=405 stuck=SA1 status=DETECTED backtracks=0
+Fault 503 : line=406 stuck=SA1 status=DETECTED backtracks=0
+Fault 504 : line=407 stuck=SA1 status=DETECTED backtracks=0
+Fault 505 : line=408 stuck=SA1 status=DETECTED backtracks=0
+Fault 506 : line=409 stuck=SA1 status=DETECTED backtracks=0
+Fault 507 : line=410 stuck=SA1 status=DETECTED backtracks=0
+Fault 508 : line=411 stuck=SA1 status=DETECTED backtracks=0
+Fault 509 : line=412 stuck=SA1 status=DETECTED backtracks=0
+Fault 510 : line=414 stuck=SA1 status=DETECTED backtracks=0
+Fault 511 : line=415 stuck=SA1 status=DETECTED backtracks=0
+Fault 512 : line=416 stuck=SA1 status=ABORTED backtracks=10001
+Fault 513 : line=417 stuck=SA1 status=DETECTED backtracks=0
+Fault 514 : line=418 stuck=SA1 status=DETECTED backtracks=0
+Fault 515 : line=419 stuck=SA1 status=DETECTED backtracks=0
+Fault 516 : line=420 stuck=SA1 status=DETECTED backtracks=0
+Fault 517 : line=421 stuck=SA1 status=DETECTED backtracks=0
+Fault 518 : line=423 stuck=SA1 status=DETECTED backtracks=0
+Fault 519 : line=425 stuck=SA1 status=DETECTED backtracks=0
+Fault 520 : line=426 stuck=SA1 status=DETECTED backtracks=0
+Fault 521 : line=428 stuck=SA1 status=DETECTED backtracks=0
+Fault 522 : line=429 stuck=SA1 status=DETECTED backtracks=0
+Fault 523 : line=430 stuck=SA1 status=DETECTED backtracks=0
+Fault 524 : line=431 stuck=SA1 status=DETECTED backtracks=0
+
+Test patterns (PI order)
+Pattern 1 : 110111101100100101010001011101100110
+Pattern 2 : 000111101110001100110011001110111001
+Pattern 3 : 011101000110011111000111010101011011
+Pattern 4 : 010111100000111010100111010101110011
+Pattern 5 : 001111000101011110100000111001011011
+Pattern 6 : 010001001100101000000100010111000001
+Pattern 7 : 001100101001010010010001111000110111
+Pattern 8 : 001010101111001010110110111011001100
+Pattern 9 : 001101100000111010011110000010110001
+Pattern 10 : 101100010000000011000001111100010001
+Pattern 11 : 101011111110011010011000101000010101
+Pattern 12 : 100111001011000010101111100110000011
+Pattern 13 : 010101011001100000110110000110000111
+Pattern 14 : 101111010111110011110001110101111000
+Pattern 15 : 000000011110100001011111110001000110
+Pattern 16 : 011110100110100101110011010111110000
+Pattern 17 : 011111010111101101011100110110111001
+Pattern 18 : 100110101010110101010011011101101110
+Pattern 19 : 110010011100101001110100011000110001
+Pattern 20 : 110100111100001010111101101111010100
+Pattern 21 : 011110011111110001100100110001000000
+Pattern 22 : 011111000010111011101101011100000000
+Pattern 23 : 000110111101010110111001010001110000
+Pattern 24 : 001101100000111100001111011111011101
+Pattern 25 : 101101110101100100000001001010010111
+Pattern 26 : 000111110111110111010001001111110101
+Pattern 27 : 111000011111011101011100101111110001
+Pattern 28 : 010010001010001110111000111001010100
+Pattern 29 : 000001100001011100111111101110010000
+Pattern 30 : 110000100010001001111001111111001010
+Pattern 31 : 000000110001000111110011000111010111
+Pattern 32 : 101100010011111001111111111100001010
+Pattern 33 : 010110111001001100111111010010000000
+Pattern 34 : 111010111111111010000010101010111001
+Pattern 35 : 001110111011010010001011010010110010
+Pattern 36 : 001111011000001100001001100001101101
+Pattern 37 : 100000110010011100111010100100110011
+Pattern 38 : 100110011011011100000000111000000000
+Pattern 39 : 111111000000001111101010101110100011
+Pattern 40 : 011100111111100110001000111110111001
+Pattern 41 : 001011101111101010001011101101011100
+Pattern 42 : 000000011011100000001010001111110100
+Pattern 43 : 110111010011001110111010100110000110
+Pattern 44 : 001110000001001000111000101101111000
+Pattern 45 : 001110010001000110111110001100110000
+Pattern 46 : 001010101000000100000001110101111101
+Pattern 47 : 110010110000100101100010000100010010
+Pattern 48 : 100100100011101110101011000100011010
+Pattern 49 : 111110110010100000100001101110100000

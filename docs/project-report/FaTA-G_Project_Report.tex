@@ -1,0 +1,212 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=.82in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}\usepackage{lmodern,microtype}
+\usepackage{graphicx,xcolor,booktabs,tabularx,longtable,array,enumitem,fancyhdr,hyperref,listings}
+\definecolor{Navy}{HTML}{103A5C}\definecolor{Teal}{HTML}{138A9E}\definecolor{Pale}{HTML}{EDF5F7}
+\hypersetup{colorlinks=true,linkcolor=Navy,urlcolor=Teal,pdftitle={FaTA-G Project Report},pdfauthor={Team 4}}
+\pagestyle{fancy}\fancyhf{}\lhead{FaTA-G | CSE324 Project Report}\rhead{Team 4}\cfoot{\thepage}
+\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}\setlength{\tabcolsep}{3pt}\setlist[itemize]{leftmargin=18pt,itemsep=2pt}
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{Pale},frame=single,breaklines=true,columns=fullflexible}
+\begin{document}
+\thispagestyle{empty}\begin{center}
+\vspace*{.1in}\includegraphics[width=2in]{assets/asu_logo.png}\\[.2in]
+{\Large\bfseries Ain Shams University}\\[3pt]{\large Faculty of Engineering}\\[.35in]
+{\Large\bfseries CSE324 (UG2023)}\\[4pt]{\large Algorithms for Electronic Design Automation}\\[.4in]
+\color{Teal}\rule{.82\textwidth}{1.4pt}\\[.2in]
+{\Huge\bfseries\color{Navy}FaTA-G}\\[.12in]
+{\LARGE Fault Analysis and Test Pattern Generation}\\[.2in]
+{\large Course Project Report}\\[.18in]\color{Teal}\rule{.82\textwidth}{1.4pt}
+\end{center}\vspace{.25in}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{1.55in}X}
+Course Instructor & Dr Haytham Azmi Mahmoud Elmiligi \\
+Teaching Assistant & Eng Ahmed Khaled Mohamed \\
+Team & Team 4 \\
+\end{tabularx}
+\vspace{.15in}\begin{center}\textbf{Project Team}\end{center}
+\begin{tabularx}{\textwidth}{X>{\centering\arraybackslash}p{1.45in}}
+\toprule\textbf{Student}&\textbf{University ID}\\\midrule
+Bassam Hussam Mashaly&2200084\\Abdelrhman Mohammed Mahmoud Salah&23p0370\\Marwan Ahmed Abdelaziz&23P0242\\\bottomrule
+\end{tabularx}\vfill\begin{center}\small Prepared for CSE324 (UG2023)\end{center}
+\clearpage
+\section*{Abstract}
+FaTA-G is a modular C++ tool for fault analysis and automatic test-pattern generation on combinational circuits in ISCAS bench format. It parses netlists, constructs a levelized circuit graph, simulates logic, enumerates and structurally collapses single stuck-at faults, simulates faults using packed patterns, and generates tests through seeded random patterns and guided PI search. Text/JSON reporting and a command-line driver connect the implemented stages.
+
+All eight planned modules are implemented and integrated. Final regression verified 2,265 assertions across seven module suites, and CLI integration checks passed. The integrated executable completed the full flow on c17 and seven larger ISCAS85 circuits. c17 achieved 34/34 uncollapsed faults and compacted eight candidate vectors to seven. c499 reached 99.20% in an uncollapsed run; its structural-collapse run reached 98.94%. c432, c880, and c1908 reached or exceeded their recorded targets. c2670, c6288, and c7552 still have aborted or undetectable faults under the tested budgets, so these results are measured baselines rather than claims of complete coverage.
+
+\textbf{Keywords:} EDA, stuck-at faults, ATPG, fault simulation, ISCAS bench, test compaction.
+\clearpage\tableofcontents\clearpage
+
+\section{Introduction}
+Manufacturing defects can alter a circuit signal. The single stuck-at model represents a line fixed at logic 0 (SA0) or logic 1 (SA1). A test must activate the fault and propagate its effect to a primary output. FaTA-G implements a modular command-line flow for combinational gate-level circuits.
+\subsection{Objectives}
+\begin{itemize}
+\item Parse and validate bench netlists with line-numbered diagnostics.
+\item Construct a graph with PI/PO lists, fanin/fanout, topology, and levels.
+\item Support two-state, three-state, and five-state logic simulation.
+\item Enumerate/collapse faults and simulate stuck-at behavior.
+\item Generate, validate, and compact test vectors; distinguish detected, undetectable, and aborted faults.
+\item Produce deterministic text and JSON output through an integrated CLI.
+\end{itemize}
+
+\section{Requirements and Scope}
+The project plan requires eight modules, deterministic output for a fixed seed, one status per evaluated fault, report metrics, and c17 golden checks. It identifies larger ISCAS85 coverage and runtime targets.
+\begin{table}[h]\centering\small\begin{tabularx}{\textwidth}{p{1.45in}X}
+\toprule\textbf{Requirement}&\textbf{Implementation / evidence}\\\midrule
+Bench parsing&E01--E10, forward references, aliases, parser regression tests.\\
+Simulation&Packed 2/3/5-valued logic and c17 checks.\\
+Fault model&Stem/branch sites, SA0/SA1, structural equivalence; c17: 17/34/22.\\
+Fault simulation&Pattern-parallel injection, dropping, scalar-oracle comparison.\\
+ATPG&Seeded random phase, guided PI search, X-fill, vector validation, compaction.\\
+Output&Text/JSON reports, consistency checks, driver/level coverage.\\
+Large benchmarks&All seven requested circuits converted and run end-to-end; coverage and unresolved-fault status are reported in Section 7.\\\bottomrule
+\end{tabularx}\end{table}
+Verified scope is combinational single stuck-at analysis; scan behavior and multiple simultaneous faults are outside the local validation.
+\clearpage
+
+\section{System Architecture}
+\begin{center}\fbox{\parbox{.95\textwidth}{\centering Bench file $\rightarrow$ Parser $\rightarrow$ Circuit graph $\rightarrow$ Simulation/Fault model $\rightarrow$ Fault simulation $\rightarrow$ ATPG $\rightarrow$ Report $\rightarrow$ CLI}}
+\end{center}
+\begin{enumerate}
+\item Parser validates syntax and semantics and creates the graph.
+\item Circuit stores net IDs, gate pins, fanout, PIs/POs, topology, and levels.
+\item Simulation evaluates binary, ternary, and five-valued logic.
+\item Faults creates line sites and stuck-at pairs; structural mode chooses representatives.
+\item Faultsim compares good/faulty outputs and can drop detected faults.
+\item ATPG searches remaining faults, fills X, validates and compacts patterns.
+\item Report checks accounting and generates text/JSON metrics.
+\item Main parses options, invokes the pipeline, and writes reports.
+\end{enumerate}
+The CLI provides input, seed, collapse mode, random budget, backtrack limit, X-fill, fault dropping, output paths, all-parser-errors mode, and help. Syntax and semantic parser errors map to exit codes 2 and 3; usage and I/O failures map to 1.
+
+\section{Module Design}
+\subsection{Parser and circuit}
+The parser separates line checks from whole-netlist checks and reports E01--E10 with source lines. It supports forward references and aliases. The circuit graph records fanin pins, fanout edges, PO taps, source lines, topological order, and levels; Kahn levelization detects cycles.
+
+\subsection{Simulation and faults}
+Binary simulation packs up to 64 patterns per word. Three-valued simulation carries value and X masks; five-valued simulation represents 0, 1, X, D, and D-bar with good/faulty rails. Fault modeling creates stems and destination-specific branches, including PO taps, with SA0/SA1 pairs. c17 has 17 lines, 34 uncollapsed faults, and 22 collapsed faults.
+
+\subsection{Faultsim and ATPG}
+Faultsim injects at the selected site and compares outputs; the c17 suite matches an independent scalar oracle for 34/34 faults. ATPG runs seeded random patterns, then guided PI search. A search limit returns ABORTED; only exhausted search returns UNDETECTABLE. X-fill supports zero or random. Fault simulation verifies concrete patterns before reverse-order compaction. The current search is PODEM-style guided PI search with output-path pruning; it does not implement SCOAP or a fully optimized D-frontier. Backtrack and wall-clock budgets are independent limits, and unresolved faults remain ABORTED.
+
+\subsection{Report and main}
+The report module generates text and JSON from one evaluated-fault list. It checks status totals, grouped totals, pattern counts, PI widths, and binary vectors. FC=$D/T$, TC=$D/(T-U)$, AE=$(D+U)/T$, with two-decimal half-up rounding and N/A for zero denominators. Grouped coverage uses driver type and logic level. The text report carries a local ISO date line; its other data remains deterministic when a run completes within the time limit. The CLI supports \texttt{--input}, \texttt{--seed}, \texttt{--collapse}, \texttt{--random-patterns}, \texttt{--backtrack-limit}, \texttt{--time-limit}, \texttt{--x-fill}, \texttt{--no-drop}, \texttt{--text}, \texttt{--json}, \texttt{--all-errors}, and \texttt{--help}.
+
+\section{Core Algorithms}
+Packed words let each bit represent a pattern and evaluate many vectors per gate operation. A stem fault forces a source for all consumers; a gate-branch fault changes one sink pin; a PO-branch fault affects only the observed PO copy.
+
+For an unresolved target, ATPG implies the good and faulty rails from partial PI assignments. It first chooses an unassigned PI in the target's fanin cone to activate the fault, then recursively tries PI values and backtracks. A known output difference signals detection. Exhausted search and limit termination have distinct statuses.
+
+The found cube is completed by zero or random X-fill. Fault simulation confirms the target and detects collateral faults. Reverse-order compaction removes vectors only when every detected fault remains covered. The report validates $D+U+A=T$ and computes global and grouped metrics.
+
+\clearpage
+\section{Verification and Testing}
+Each suite is a C++17 executable with assertions. ATPG tests include a detectable AND circuit, a redundant branch fault, a zero-backtrack abort, c17, seed reproducibility, compaction, and final fault-simulation validation. The complete suite was rebuilt and run after the latest changes. Wall-clock termination was also exercised end-to-end on large benchmarks; unresolved faults remained ABORTED.
+\small\begin{longtable}{p{1.25in}p{.65in}p{4.4in}}\toprule
+\textbf{Suite}&\textbf{Checks}&\textbf{Coverage}\\\midrule
+Parser&39&E01--E10, valid netlists, aliases, references, c17.\\
+Circuit&39&Fanin/fanout, PO taps, topology, levels, gate counts.\\
+Simulation&1,809&Truth tables, c17 vectors, X/D propagation, packed boundaries.\\
+Fault model&49&Stem/branch enumeration, stuck-at pairs, collapse, c17 totals.\\
+Fault simulation&158&Injection sites, dropping, word boundaries, scalar oracle.\\
+ATPG&162&Detection, redundancy/abort distinction, c17, determinism, compaction.\\
+Report&9&Metrics, JSON escaping, pattern serialization, groupings, consistency.\\
+Main/CLI&Integration script&Help, exit codes, no reports on parse errors, and c17 text/JSON generation; all integration checks passed.\\
+\bottomrule\end{longtable}
+The six suites through ATPG total 2,256 assertions; report tests bring the total to 2,265. CLI integration checks are separate.
+\clearpage
+\subsection{Test Inputs and Observable Outcomes}
+The regression results are based on these concrete inputs and assertions:
+\small\begin{longtable}{p{1.15in}p{1.65in}p{2.55in}p{.55in}}\toprule
+\textbf{Module}&\textbf{Input}&\textbf{Observed output / assertion}&\textbf{Result}\\\midrule
+Parser&Valid c17 and small bench files; mutated syntax/semantic cases for E01--E10.&Correct graph or expected error code and source line; no partial circuit on parse failure.&PASS\\
+Circuit&Small netlists with fanout, PO taps, repeated pins, and c17.&Expected pin maps, topological order, gate counts, branches, and depth 3 for c17.&PASS\\
+Simulation&Gate truth-table inputs, all 32 c17 PI combinations, ternary/five-valued cases, word boundaries.&Expected gate values, X/D propagation, and correct packed lanes; 1,809 assertions.&PASS\\
+Faults&Small branch/PO examples and c17; both stuck values per line.&c17 totals: 17 lines, 34 uncollapsed, 22 collapsed; deterministic representative checks.&PASS\\
+Faultsim&Stem/branch/PO injections, all gate kinds, 34 c17 faults over 32 patterns.&Detection table matches scalar oracle; dropping/no-drop agree; 34/34 c17 detectable.&PASS\\
+ATPG AND&INPUT(a,b); OUTPUT(y); y=AND(a,b); six no-collapse faults; random phase off.&All six DETECTED; final PI vectors 11, 01, 10; fault simulation confirms all six.&PASS\\
+ATPG redundant&x=AND(a,b); y=OR(a,x); target branch b-to-x SA0.&Limit 100 gives UNDETECTABLE after search; limit 0 gives ABORTED.&PASS\\
+ATPG c17&Five PI, two PO; 34 uncollapsed faults; random phase off; limit 5,000.&34/34 detected; eight candidates reduced to seven; final set passes fault simulation.&PASS\\
+ATPG timeout&c2670, c6288, c7552; 120-second CLI budget.&Deadline warning observed; remaining targets preserved as ABORTED and report accounting stayed consistent.&PASS\\
+ATPG random&c17; seed 7; budget 256.&15 random vectors detect all 34; compaction leaves seven; repeated seed reproduces vectors.&PASS\\
+Report&Two-input AND example and deliberately inconsistent result objects.&FC=100.00\%, three compacted vectors, JSON escaping/grouping valid; mismatched counts rejected.&PASS\\
+Main/CLI&Help, syntax error, semantic error, missing input, c17 text/JSON run.&Expected exit mapping and no reports after parse errors; c17 report totals match expected values.&PASS\\
+\bottomrule\end{longtable}
+\clearpage
+
+\pagestyle{fancy}
+\section{Experimental Results}
+The complete executable flow was run on all eight included circuits. The seven ISCAS85 files were converted from the preserved upstream Verilog sources. Each run parsed the BENCH netlist, constructed the circuit graph and fault model, executed simulation and ATPG, then wrote text and JSON reports. All reports passed the accounting invariant $D+U+A=T$, where $D$ is detected, $U$ is classified undetectable, $A$ is aborted, and $T$ is evaluated.
+
+c17 used no collapsing, random generation disabled, seed 7, and a backtrack limit of 5,000. The base runs for the seven larger circuits, including the structural c499 comparison, used structural collapse, 4,096 seeded random patterns, a per-fault backtrack limit of 10,000, and a 120-second ATPG budget. Seeds were c432=11, c499=12, c880=13, c1908=14, c2670=15, c6288=16, and c7552=17. The selected c499 improvement used no collapsing, 4,096 random patterns, a backtrack limit of 50,000, seed 12, and a 120-second budget. This mode difference is shown explicitly in Table~\ref{tab:benchmarks}.
+
+\begin{table}[ht]
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{End-to-end ISCAS85 coverage and fault status.}
+\label{tab:benchmarks}
+\begin{tabular}{p{.52in}p{.62in}p{.58in}r r p{.8in}r r r}
+\toprule
+\textbf{Circuit}&\textbf{Collapse}&\textbf{PI/PO}&\textbf{Gates}&$T$&\textbf{D/U/A}&\textbf{FC}&\textbf{TC}&\textbf{AE}\\
+\midrule
+c17&None&5/2&6&34&34/0/0&100.00\%&100.00\%&100.00\%\\
+c432&Structural&36/7&160&524&520/0/4&99.24\%&99.24\%&99.24\%\\
+c499&None&41/32&202&998&990/0/8&99.20\%&99.20\%&99.20\%\\
+c880&Structural&60/26&383&942&942/0/0&100.00\%&100.00\%&100.00\%\\
+c1908&Structural&33/25&880&1,879&1,864/0/15&99.20\%&99.20\%&99.20\%\\
+c2670&Structural&233/140&1,269&2,747&2,590/3/154&94.28\%&94.39\%&94.39\%\\
+c6288&Structural&32/32&2,416&7,744&7,710/30/4&99.56\%&99.95\%&99.95\%\\
+c7552&Structural&207/108&3,513&7,550&7,160/0/390&94.83\%&94.83\%&94.83\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+FC is $D/T$, TC is $D/(T-U)$, and AE is $(D+U)/T$. The recorded project targets for c432, c499, c880, and c1908 are at least 99\%, 99\%, 99\%, and 98\%, respectively. c432, c880, and c1908 met their targets in the structural run. c499's structural run reached 750/758 (98.94\%), just below 99\%. The selected uncollapsed run reached 990/998 (99.20\%), meeting the target while retaining eight aborted faults.
+
+\begin{figure}[ht]\centering\includegraphics[width=.93\textwidth]{assets/iscas85_coverage.png}\caption{Test coverage from the selected full-flow runs. c499 uses the uncollapsed result; other large circuits use structural collapse.}\end{figure}
+
+Additional c499 experiments included 100,000-pattern structural runs with seeds 2026 and 2027; both remained at 98.94\%. A guided-only run with no random phase reached 744/758 (98.15\%), so it was not selected. The uncollapsed run changed the evaluated fault set from 758 to 998 and improved the reported coverage to 99.20\%. The eight remaining faults are explicitly ABORTED, not counted as detected.
+
+c2670 reached the global time limit with three faults classified undetectable and 154 aborted. c6288 reached the time limit with 30 undetectable and four aborted. c7552 reached the time limit with 390 aborted. These results are useful measured baselines, but they do not establish complete coverage. The c2670 redundancy classification still requires comparison with a trusted reference. Actual elapsed runtime is not serialized in the current report schema; the configured budget is 120 seconds for these runs.
+
+\pagebreak
+For the c17 golden run, the 17 lines produced 34 uncollapsed and 22 collapsed faults. With random generation disabled, ATPG detected all 34 faults, recorded 70 backtracks, and generated eight candidate vectors. Compaction retained seven: PI order G1gat, G2gat, G3gat, G6gat, G7gat; vectors are \texttt{10100, 01000, 00011, 00111, 00101, 10000, 01110}. Fault simulation reconfirmed all detections. The separate seed-7 random regression used 15 vectors and also compacted to seven.
+
+For $y=a\land b$, six no-collapse faults were detected with three patterns (PI order $a,b$: 11, 01, 10). For $x=a\land b$ and $y=a\lor x$, the branch fault on $b$ into AND(x), SA0, is redundant because $y=a$ for all four assignments. Search limit 100 returned UNDETECTABLE; limit zero returned ABORTED.
+
+\section{Implementation Status}
+\begin{table}[h]\centering\small\begin{tabularx}{\textwidth}{p{1.1in}p{1.45in}X}\toprule
+\textbf{Module}&\textbf{Status}&\textbf{Evidence / remaining item}\\\midrule
+parser&Implemented/tested&39 checks; E01--E10.\\
+circuit&Implemented/tested&39 checks; graph and c17 depth.\\
+sim&Implemented/tested&1,809 checks across 2/3/5-valued logic.\\
+faults&Implemented/tested&49 checks; c17 17/34/22.\\
+faultsim&Implemented/tested&158 checks; c17 scalar match.\\
+atpg&Implemented/tested&162 checks; c17 34/34; all seven larger benchmarks processed with unresolved faults retained as ABORTED. c499 reached 99.20\% without collapse.\\
+report&Implemented/unit-tested&9 checks; text/JSON and consistency validation.\\
+main&Implemented/tested&CLI options and exit mapping; integration checks passed and fresh text/JSON reports were generated for all eight circuits.\\
+\bottomrule\end{tabularx}\end{table}
+
+\section{Limitations and Future Work}
+\begin{enumerate}
+\item c499's structural-collapse run remains at 98.94\%; its 99.20\% result uses an uncollapsed fault set. Eight c499 faults remain aborted in both configurations.
+\item c2670 has 3 faults classified undetectable and 154 aborted; c6288 has 30 undetectable and 4 aborted; c7552 has 390 aborted. Their coverage is incomplete at the tested budgets.
+\item Guided PI search can still explore a large tree. D-frontier objectives, trail-based implication, stronger observability heuristics, and SCOAP scores are future improvements.
+\item The current report tests verify structure and consistency, but exact comparison with official section 8.1--8.3 samples remains.
+\item ATPG defaults to a 60-second wall-clock budget, configurable with \texttt{--time-limit}; the backtrack limit remains an independent per-fault search guard. The JSON schema does not currently record actual elapsed time.
+\end{enumerate}
+Next steps: improve c499 structural-mode search, validate c2670 redundancy against the project reference, raise coverage for c6288 and c7552, add elapsed-time fields, and compare report formatting against the official section 8.1--8.3 examples.
+
+\section{Conclusion and Acknowledgements}
+All eight planned modules are integrated. The seven module suites (2,265 assertions), CLI integration checks, and eight-circuit end-to-end run passed their accounting and execution checks. c432, c880, c1908, and c499's uncollapsed run met the recorded coverage targets. c2670, c6288, and c7552 remain incomplete under current ATPG limits, and c499 remains slightly below target when structural collapse is enabled.
+
+\textbf{Acknowledgements and Tool Use.} OpenAI Codex was used as an AI-assisted development and editing tool to inspect code, draft implementation and test scaffolding, and prepare documentation. The team reviewed the source and report and remains responsible for the implementation, verification, and submitted work.
+
+\clearpage\appendix\section{Reproducibility}
+Build the executable using the full command in the repository README. A deterministic c17 run is:
+\begin{lstlisting}
+build/bin/fata-g.exe --input benchmarks/iscas85/c499.bench --collapse none
+  --random-patterns 4096 --backtrack-limit 50000 --time-limit 120 --seed 12
+  --x-fill random --text reports/benchmarks/iscas85/c499-nocollapse.txt
+  --json reports/benchmarks/iscas85/c499-nocollapse.json
+\end{lstlisting}
+The CLI writes text and JSON companions. Module test build commands are in \texttt{tests/README.md}; report tests are in \texttt{tests/report\_tests.cpp}, and CLI checks are in \texttt{tests/main\_cli\_tests.ps1}.
+\end{document}
