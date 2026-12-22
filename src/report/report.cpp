@@ -287,7 +287,11 @@ ReportPair build_report(const Circuit& circuit, const FaultModel& fault_model,
     json << "],\n  \"fault_results\":[";
     for(std::size_t i=0;i<atpg.faults.size();++i){if(i)json<<',';const auto& f=atpg.faults[i];
         json<<"{\"line_id\":"<<f.fault.line_id<<",\"stuck_at\":\""<<(f.fault.stuck==StuckValue::SA0?"SA0":"SA1")
-            <<"\",\"status\":\""<<atpg_status_name(f.status)<<"\",\"backtracks\":"<<f.backtracks<<'}';}
+            <<"\",\"status\":\""<<atpg_status_name(f.status)<<"\",\"backtracks\":"<<f.backtracks
+            <<",\"first_detecting_vector\":";
+        if (f.status == AtpgStatus::Detected && f.first_vector > 0) json << f.first_vector;
+        else json << "null";
+        json << '}';}
     json << "]\n}\n";
     return ReportPair{text.str(),json.str()};
 }

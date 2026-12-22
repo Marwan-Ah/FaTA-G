@@ -294,7 +294,13 @@ function documentText(report) {
     ['Coverage by driver type', breakdown('driver_type')], ['Coverage by level', breakdown('level', 'L')]]);
   lines.push('', '5. DETECTION TABLE (first detecting vector)', '   Fault id | Line       | Type | Status       | Detecting vector(s)');
   const id = (prefix, index) => prefix + String(index + 1).padStart(3, '0');
-  rows.forEach((row, i) => lines.push(`   ${id('F', i).padEnd(8)} | ${String(row.line_id).padEnd(10)} | ${row.stuck_at.padEnd(4)} | ${row.status.padEnd(12)} | N/A`));
+  rows.forEach((row, i) => {
+    const first = row.first_detecting_vector;
+    const vector = Number.isInteger(first) && first >= 1 && first <= vectors.length
+      ? id('v', first - 1) : 'Not recorded';
+    const witness = row.status === 'DETECTED' ? vector : '—';
+    lines.push(`   ${id('F', i).padEnd(8)} | ${String(row.line_id).padEnd(10)} | ${row.stuck_at.padEnd(4)} | ${row.status.padEnd(12)} | ${witness}`);
+  });
   lines.push('', 'APPENDIX A: TEST VECTORS');
   vectors.forEach((vector, i) => lines.push(`   ${id('v', i)} ${vector}`));
   return lines.join('\n') + '\n';
