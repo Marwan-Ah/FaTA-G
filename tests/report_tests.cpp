@@ -18,10 +18,12 @@ int main(){
     const auto a=fatag::generate_tests(c,m,m.uncollapsed_faults,ao);
     fatag::ReportOptions ro;ro.circuit_name="tiny\"quoted.bench";ro.collapse=fatag::CollapseMode::None;
     const auto r=fatag::build_report(c,m,m.uncollapsed_faults,a,ro);
-    require(r.text.find("Faults evaluated : 6")!=std::string::npos,"text report includes evaluated fault count");
-    require(r.text.find("Fault coverage (FC) : 100.00%")!=std::string::npos,"FC uses percentage and two decimals");
-    require(r.text.find("Patterns (after compaction) : 3")!=std::string::npos,"text uses compacted pattern count");
-    require(r.text.find("Driver type : AND")!=std::string::npos,"report groups coverage by driver and level");
+    require(r.text.find("Uncollapsed faults   : 6")!=std::string::npos,"reports all six faults");
+    require(r.text.find("Fault coverage (FC)      : 100.00%")!=std::string::npos,"FC formatted in aligned column");
+    require(r.text.find("Patterns (after compaction)  : 3")!=std::string::npos,"compacted pattern count");
+    require(r.text.find("AND:100.00% INPUT:100.00%")!=std::string::npos,"coverage grouped by driver");
+    require(r.text.find("F001     | a    | SA0  | v001")!=std::string::npos,"fault row references first compacted vector");
+    require(r.text.find("v001 11")!=std::string::npos,"appendix identifies vector bits");
     require(r.json.find("\"circuit\":\"tiny\\\"quoted.bench\"")!=std::string::npos,"JSON escapes quotes in paths");
     require(r.json.find("\"FC\":\"100.00%\"")!=std::string::npos,"JSON includes formatted metrics");
     require(r.json.find("\"patterns_after_compaction\":[\"11\",\"01\",\"10\"]")!=std::string::npos,

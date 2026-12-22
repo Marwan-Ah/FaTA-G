@@ -1,0 +1,1 @@
+powershell -ExecutionPolicy Bypass -File .\tools\run_gui.ps1

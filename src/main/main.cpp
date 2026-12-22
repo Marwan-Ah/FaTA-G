@@ -1,5 +1,12 @@
 // End-to-end FaTA-G CLI: parse, model faults, generate patterns, report.
 #include <cstdio>
+#include <ctime>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 #include <chrono>
 #include <cstdlib>
 #include <fstream>
@@ -14,6 +21,20 @@
 #include "report.hpp"
 
 namespace {
+double process_cpu_seconds() {
+#ifdef _WIN32
+    FILETIME creation, exit_time, kernel, user;
+    if (!GetProcessTimes(GetCurrentProcess(), &creation, &exit_time, &kernel, &user)) return -1;
+    auto ticks = [](FILETIME value) {
+        return (static_cast<unsigned long long>(value.dwHighDateTime) << 32) | value.dwLowDateTime;
+    };
+    return (ticks(kernel) + ticks(user)) / 1e7;
+#else
+    const auto ticks = std::clock();
+    return ticks == static_cast<std::clock_t>(-1) ? -1 : static_cast<double>(ticks) / CLOCKS_PER_SEC;
+#endif
+}
+
 struct Cli {
     std::string input, text_path, json_path;
     fatag::ReportOptions report;
@@ -115,7 +136,11 @@ int main(int argc,char** argv) {
         fatag::Circuit circuit=fatag::parse_file(cli.input);
         const fatag::FaultModel model=fatag::build_fault_model(circuit,report_options.collapse);
         const auto& faults=report_options.collapse==fatag::CollapseMode::None?model.uncollapsed_faults:model.collapsed_faults;
+        const double cpu_start = process_cpu_seconds();
         const fatag::AtpgResult result=fatag::generate_tests(circuit,model,faults,cli.atpg);
+        const double cpu_end = process_cpu_seconds();
+        if (cpu_start >= 0 && cpu_end >= cpu_start) report_options.cpu_seconds = cpu_end - cpu_start;
+        report_options.time_limit_seconds = std::chrono::duration_cast<std::chrono::seconds>(cli.atpg.time_limit).count();
         const fatag::ReportPair report=fatag::build_report(circuit,model,faults,result,report_options);
         write_pair(cli.text_path,cli.json_path,report);
         std::cout<<"Reports written:\n  "<<cli.text_path<<"\n  "<<cli.json_path<<'\n';

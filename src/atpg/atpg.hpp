@@ -28,6 +28,7 @@ struct AtpgFaultResult {
     AtpgStatus status = AtpgStatus::Aborted;
     std::vector<Logic3> pi_cube; // meaningful for detected faults; X denotes don't-care
     std::size_t backtracks = 0;
+    std::size_t first_vector = 0; // One-based index in final patterns, zero if undetected.
 };
 
 struct AtpgVector {

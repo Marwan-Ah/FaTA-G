@@ -113,8 +113,9 @@
         </section>
 
         <section class="view" id="view-reports">
-          <div class="page-heading"><div><p class="eyebrow">RUN HISTORY & FAULT DETAILS</p><h1>Reports</h1><p class="muted lead">Search, compare, and open every saved text and JSON report.</p></div><button class="button button-secondary" id="refresh-reports">↻ Refresh</button></div>
+
           <div id="report-list-view">
+          <div class="page-heading"><div><p class="eyebrow">RUN HISTORY & FAULT DETAILS</p><h1>Reports</h1><p class="muted lead">Search, compare, and open every saved text and JSON report.</p></div><button class="button button-secondary" id="refresh-reports">↻ Refresh</button></div>
             <div class="report-toolbar"><div class="search-field"><span>⌕</span><input id="report-search" type="search" placeholder="Search by circuit or file…" aria-label="Search reports"></div><select id="report-filter" aria-label="Filter by fault collapse"><option value="all">All collapse modes</option><option value="structural">Structural</option><option value="none">No collapsing</option></select><span class="library-count" id="report-count"></span></div>
             <div class="table-wrap panel"><table class="data-table"><thead><tr><th>CIRCUIT / REPORT</th><th>COLLAPSE</th><th>DETECTED</th><th>UNDETECTABLE</th><th>ABORTED</th><th>TEST COVERAGE</th><th>UPDATED</th><th></th></tr></thead><tbody id="report-table-body"><tr><td colspan="8" class="empty-inline">Loading reports…</td></tr></tbody></table></div>
           </div>

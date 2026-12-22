@@ -1,5 +1,7 @@
 #include "report.hpp"
 
+#include <algorithm>
+#include <iomanip>
 #include <cmath>
 #include <ctime>
 #include <map>
@@ -38,8 +40,8 @@ std::string report_date() {
     const std::time_t now = std::time(nullptr);
     const std::tm* local = std::localtime(&now);
     if (local == nullptr) return "N/A";
-    char value[11] = {};
-    if (std::strftime(value, sizeof(value), "%Y-%m-%d", local) == 0) return "N/A";
+    char value[17] = {};
+    if (std::strftime(value, sizeof(value), "%Y-%m-%d %H:%M", local) == 0) return "N/A";
     return value;
 }
 
@@ -87,6 +89,43 @@ std::map<GroupKey, Counts> grouped_counts(const Circuit& circuit, const FaultMod
         }
     }
     return groups;
+}
+
+std::string numbered_id(char prefix, std::size_t number) {
+    std::ostringstream out;
+    out << prefix << std::setfill('0') << std::setw(3) << number;
+    return out.str();
+}
+
+std::string line_name(const Circuit& circuit, const FaultLine& line) {
+    std::string name = circuit.names.at(line.net_id);
+    if (line.kind == FaultLineKind::GateBranch)
+        name += " -> " + circuit.names.at(line.sink_gate) + "[" + std::to_string(line.input_pin + 1) + "]";
+    if (line.kind == FaultLineKind::PrimaryOutputBranch) name += " -> PO";
+    return name;
+}
+
+template<typename Value>
+void field(std::ostream& out, const std::string& label, const Value& value, int width) {
+    out << "   " << std::left << std::setw(width) << label << " : " << value << '\n';
+}
+
+template<typename Key>
+std::string coverage_list(const std::map<Key, Counts>& groups, const char* prefix = "") {
+    std::ostringstream out;
+    for (const auto& entry : groups) {
+        if (entry.first != groups.begin()->first) out << ' ';
+        out << prefix << entry.first << ':' << metric(entry.second.detected, entry.second.total);
+    }
+    return groups.empty() ? "N/A" : out.str();
+}
+
+void fault_totals(std::ostream& out, const std::string& label, const std::vector<StuckAtFault>& faults) {
+    const auto zeros = std::count_if(faults.begin(), faults.end(),
+        [](const StuckAtFault& f) { return f.stuck == StuckValue::SA0; });
+    field(out, label + " faults", faults.size(), 20);
+    field(out, label + " SA0", zeros, 20);
+    field(out, label + " SA1", faults.size() - zeros, 20);
 }
 
 void write_counts_json(std::ostream& out, const Counts& c) {
@@ -148,42 +187,85 @@ ReportPair build_report(const Circuit& circuit, const FaultModel& fault_model,
     const char* collapse = options.collapse == CollapseMode::None ? "none" : "structural";
 
     std::ostringstream text;
-    text << "FaTA-G Fault Analysis and Test Pattern Generation\n"
-         << "Date : " << report_date() << "\n"
-         << "Circuit : " << (options.circuit_name.empty()?"N/A":options.circuit_name) << "\n";
-    text << circuit.summary()
-         << "Fault collapse : " << collapse << "\n"
-         << "Faults evaluated : " << c.total << "\n"
-         << "Detected : " << c.detected << "\n"
-         << "Undetectable : " << c.undetectable << "\n"
-         << "Aborted : " << c.aborted << "\n"
-         << "Fault coverage (FC) : " << metric(c.detected,c.total) << "\n"
-         << "Test coverage (TC) : " << metric(c.detected,effective) << "\n"
-         << "ATP effectiveness (AE) : " << metric(c.detected+c.undetectable,c.total) << "\n"
-         << "Patterns (before compaction) : " << atpg.pattern_count_before_compaction << "\n"
-         << "Patterns (after compaction) : " << atpg.pattern_count_after_compaction << "\n"
-         << "Random patterns used : " << atpg.random_patterns_used << "\n"
-         << "Seed : " << options.seed << "\n"
-         << "Backtrack limit : " << options.backtrack_limit << "\n\n"
-         << "Coverage by driver type and level\n";
-    for (const auto& g : groups) {
-        const Counts& x=g.second;
-        text << "Driver type : " << g.first.first << ", Level : " << g.first.second
-             << ", Total : " << x.total << ", Detected : " << x.detected
-             << ", Undetectable : " << x.undetectable << ", Aborted : " << x.aborted
-             << ", FC : " << metric(x.detected,x.total)
-             << ", TC : " << metric(x.detected,x.total-x.undetectable)
-             << ", AE : " << metric(x.detected+x.undetectable,x.total) << '\n';
+    const std::string rule(56, '=');
+    const auto basename = options.circuit_name.substr(options.circuit_name.find_last_of("/\\") + 1);
+    text << rule << "\n  FaTA-G Fault Analysis Report\n";
+    field(text, "Netlist", basename.empty() ? "N/A" : basename, 7);
+    field(text, "Date", report_date(), 7);
+    text << rule << "\n\n1. CIRCUIT STATISTICS\n";
+    field(text, "Primary inputs", circuit.num_pis(), 18);
+    field(text, "Primary outputs", circuit.num_pos(), 18);
+    field(text, "Gates", circuit.num_gates(), 18);
+    const auto types = circuit.gate_type_counts();
+    std::ostringstream gate_types;
+    for (int k = 0; k < kNumGateKinds; ++k) {
+        if (k) gate_types << ' ';
+        gate_types << gate_type_name(static_cast<GateType>(k + 1)) << ':' << types[k];
     }
-    text << "\nFault detection table\n";
-    for (std::size_t i=0;i<atpg.faults.size();++i)
-        text << "Fault " << i+1 << " : line=" << atpg.faults[i].fault.line_id
-             << " stuck=" << (atpg.faults[i].fault.stuck==StuckValue::SA0?"SA0":"SA1")
-             << " status=" << atpg_status_name(atpg.faults[i].status)
-             << " backtracks=" << atpg.faults[i].backtracks << '\n';
-    text << "\nTest patterns (PI order)\n";
-    for (std::size_t i=0;i<atpg.patterns.size();++i)
-        text << "Pattern " << i+1 << " : " << pattern_string(atpg.patterns[i]) << '\n';
+    field(text, "Gate types", gate_types.str(), 18);
+    field(text, "Nets", circuit.num_nets(), 18);
+    field(text, "Lines", circuit.num_lines(), 18);
+    field(text, "Levels (max depth)", circuit.depth, 18);
+
+    text << "\n2. FAULT LIST\n";
+    fault_totals(text, "Uncollapsed", fault_model.uncollapsed_faults);
+    const bool collapsed = options.collapse != CollapseMode::None;
+    field(text, "Collapsing method", collapsed ? "equivalence" : "none", 20);
+    fault_totals(text, "Collapsed", fault_model.collapsed_faults);
+    field(text, "Evaluated list", collapsed ? "collapsed" : "uncollapsed", 20);
+
+    text << "\n3. TEST PATTERN GENERATION\n";
+    field(text, "Algorithm", "Random patterns + PODEM-style guided search", 28);
+    field(text, "Seed", options.seed, 28);
+    field(text, "Backtrack limit", options.backtrack_limit, 28);
+    field(text, "Time limit (s)", options.time_limit_seconds, 28);
+    field(text, "Patterns (before compaction)", atpg.pattern_count_before_compaction, 28);
+    field(text, "Patterns (after compaction)", atpg.pattern_count_after_compaction, 28);
+    field(text, "Faults detected", c.detected, 28);
+    field(text, "Undetectable", c.undetectable, 28);
+    field(text, "Aborted", c.aborted, 28);
+    std::ostringstream cpu;
+    if (options.cpu_seconds >= 0) cpu << std::fixed << std::setprecision(2) << options.cpu_seconds;
+    field(text, "CPU time (s)", cpu.str().empty() ? "N/A" : cpu.str(), 28);
+
+    Counts polarities[2];
+    std::map<std::string, Counts> drivers;
+    std::map<int, Counts> levels;
+    for (const auto& f : atpg.faults) {
+        const int net = fault_model.lines.at(f.fault.line_id).net_id;
+        for (auto* group : {&polarities[static_cast<int>(f.fault.stuck)],
+                            &drivers[gate_type_name(circuit.gtype.at(net))],
+                            &levels[circuit.level.at(net)]}) {
+            ++group->total;
+            if (f.status == AtpgStatus::Detected) ++group->detected;
+        }
+    }
+    text << "\n4. FAULT COVERAGE ANALYSIS\n";
+    field(text, "Fault coverage (FC)", metric(c.detected,c.total), 24);
+    field(text, "Test coverage (TC)", metric(c.detected,effective), 24);
+    field(text, "ATPG effectiveness (AE)", metric(c.detected+c.undetectable,c.total), 24);
+    field(text, "SA0 fault coverage", metric(polarities[0].detected, polarities[0].total), 24);
+    field(text, "SA1 fault coverage", metric(polarities[1].detected, polarities[1].total), 24);
+    field(text, "Coverage by driver type", coverage_list(drivers), 24);
+    field(text, "Coverage by level", coverage_list(levels, "L"), 24);
+
+    text << "\n5. DETECTION TABLE (first detecting vector)\n";
+    std::size_t width = 4;
+    for (const auto& f : atpg.faults)
+        width = std::max(width, line_name(circuit, fault_model.lines.at(f.fault.line_id)).size());
+    const auto id_width = std::max(std::size_t{8}, numbered_id('F', atpg.faults.size()).size());
+    text << "   " << std::setw(id_width) << "Fault id" << " | " << std::setw(width) << "Line"
+         << " | Type | Detecting vector(s)\n";
+    for (std::size_t i = 0; i < atpg.faults.size(); ++i) {
+        const auto& f = atpg.faults[i];
+        text << "   " << std::setw(id_width) << numbered_id('F', i + 1) << " | "
+             << std::setw(width) << line_name(circuit, fault_model.lines.at(f.fault.line_id))
+             << " | " << (f.fault.stuck == StuckValue::SA0 ? "SA0 " : "SA1 ") << " | "
+             << (f.first_vector ? numbered_id('v', f.first_vector) : atpg_status_name(f.status)) << '\n';
+    }
+    text << "\nAPPENDIX A: TEST VECTORS\n";
+    for (std::size_t i = 0; i < atpg.patterns.size(); ++i)
+        text << "   " << numbered_id('v', i + 1) << ' ' << pattern_string(atpg.patterns[i]) << '\n';
 
     std::ostringstream json;
     json << "{\n  \"schema\":\"FaTA-G-report-v1\",\n"

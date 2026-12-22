@@ -352,7 +352,12 @@ AtpgResult generate_tests(const Circuit& c, const FaultModel& model,
         random_patterns.insert(random_patterns.end(), batch.begin(), batch.end());
         std::vector<std::size_t> still_pending;
         for (std::size_t k = 0; k < pending.size(); ++k) {
-            if (sim.faults[k].detected) out.faults[pending[k]].status = AtpgStatus::Detected;
+            if (sim.faults[k].detected) {
+                auto& result = out.faults[pending[k]];
+                result.status = AtpgStatus::Detected;
+                result.first_vector = random_patterns.size() - batch.size() +
+                                      sim.faults[k].first_detecting_pattern + 1;
+            }
             else still_pending.push_back(pending[k]);
         }
         pending.swap(still_pending);
@@ -395,6 +400,7 @@ AtpgResult generate_tests(const Circuit& c, const FaultModel& model,
             for (std::size_t k = 0; k < active_ids.size(); ++k) {
                 if (!checked.faults[k].detected) continue;
                 out.faults[active_ids[k]].status = AtpgStatus::Detected;
+                out.faults[active_ids[k]].first_vector = out.patterns_before_compaction.size();
                 if (active_ids[k] == idx) target_ok = true;
             }
             if (!target_ok) throw std::logic_error("ATPG emitted an unvalidated vector for fault index " +
@@ -426,8 +432,14 @@ AtpgResult generate_tests(const Circuit& c, const FaultModel& model,
                     for (std::size_t f = 0; f < faults.size(); ++f) if (matrix[f][p]) --coverage[f];
                 }
             }
-            for (std::size_t p = 0; p < keep.size(); ++p)
-                if (keep[p]) out.patterns.push_back(out.patterns_before_compaction[p]);
+            for (auto& fault : out.faults) fault.first_vector = 0;
+            for (std::size_t p = 0; p < keep.size(); ++p) {
+                if (!keep[p]) continue;
+                out.patterns.push_back(out.patterns_before_compaction[p]);
+                for (std::size_t f = 0; f < faults.size(); ++f)
+                    if (matrix[f][p] && out.faults[f].first_vector == 0)
+                        out.faults[f].first_vector = out.patterns.size();
+            }
         } catch (const FaultSimulationTimeout&) {
             out.time_limit_reached = true;
         }

@@ -14,6 +14,8 @@ struct ReportOptions {
     CollapseMode collapse = CollapseMode::StructuralEquivalence;
     std::size_t random_pattern_count = 256;
     std::size_t backtrack_limit = 1000;
+    std::size_t time_limit_seconds = 60;
+    double cpu_seconds = -1; // Negative when no timing measurement was supplied.
 };
 
 struct ReportPair {
