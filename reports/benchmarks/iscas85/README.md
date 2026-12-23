@@ -1,6 +1,6 @@
 # FaTA-G End-to-End ISCAS85 Results
 
-- **Run date:** 2026-12-17
+- **Initial run:** 2026-12-17. **c499 rerun:** 2026-12-23
 - **Benchmark source:** [LogikBench ISCAS85](https://github.com/zeroasiccorp/logikbench/tree/main/logikbench/benchmarks/iscas85)
 - **Upstream revision:** `58539b81d9c622a6b55a4cabde5d6b1288b9fe1e`
 
@@ -16,7 +16,7 @@ The table reports FC, TC, and AE as computed by the report module: `FC = D/T`, `
 |---|---|---:|---:|---:|---:|---:|---:|
 | c17 | none | 5/2 | 6 | 34/0/0 (34) | 100.00% | 100.00% | 100.00% |
 | c432 | structural | 36/7 | 160 | 520/0/4 (524) | 99.24% | 99.24% | 99.24% |
-| c499 | none | 41/32 | 202 | 990/0/8 (998) | 99.20% | 99.20% | 99.20% |
+| c499 | structural | 41/32 | 202 | 750/8/0 (758) | 98.94% | 100.00% | 100.00% |
 | c880 | structural | 60/26 | 383 | 942/0/0 (942) | 100.00% | 100.00% | 100.00% |
 | c1908 | structural | 33/25 | 880 | 1864/0/15 (1879) | 99.20% | 99.20% | 99.20% |
 | c2670 | structural | 233/140 | 1269 | 2590/3/154 (2747) | 94.28% | 94.39% | 94.39% |
@@ -25,11 +25,15 @@ The table reports FC, TC, and AE as computed by the report module: `FC = D/T`, `
 
 ## c499 Coverage Improvement
 
-The initial structural-collapse run reached 750/758 = 98.94% (8 faults aborted), just below the 99% target. An extra structural run with 100,000 random patterns was attempted for seeds 2026 and 2027; neither improved the result. A guided-only run without random patterns reached 744/758 = 98.15%, so that configuration was not selected. The best validated run used no fault collapsing, 4,096 random patterns, a 50,000 backtrack limit, and seed 12: it detected 990 of 998 evaluated faults (99.20%), with 8 aborted and none classified undetectable. Thus the 99% target is met in the uncollapsed run; the structural-collapse configuration remains at 98.94%.
+With seed 12, 4,096 random patterns, 10,000 backtracks per fault and 120 seconds, the original structural run detected 750 faults and aborted eight. The updated search proves those eight SA1 branches unobservable. The 53 compacted vectors detect all 750 testable representatives. FC is 750/758 (98.94%), TC is 750/(758−8) (100%), and AE is (750+8)/758 (100%).
+
+For example, detecting SA1 on N354 → N597 pin 1 requires N354=0 and the three other AND inputs to be 1. The inverters imply N367=N380=N393=0. Every path from N597 through N602 to a correction output then passes through an AND with one of those four zero inputs. The same masking applies to the other seven branches. The proof in ATPG checks the netlist topology and necessary gate values for each branch.
+
+Run `py -3 tests/check_c499.py` to independently verify both saved c499 reports. The replay checked each first detecting vector and compared all 32 correction signals for all 256 assignments of the eight syndrome inputs, separately for each of the eight redundant branches. The output XOR gates receive the same primary data in both simulations. The structural runs with seeds 1, 7 and 12 all produced 750/8/0. With the random phase disabled and seed 12, the guided search also reached 750/8/0 with 57 compacted vectors.
 
 ## Verification
 
-- Seven C++ module suites passed: **2,265 assertions** across parser, circuit, simulation, fault model, fault simulation, ATPG, and report.
+- Seven C++ module suites passed: **2,329 assertions** across parser, circuit, simulation, fault model, fault simulation, ATPG, and report.
 - CLI integration passed: help, syntax/semantic/I/O exit codes, no partial outputs after parse errors, and c17 text/JSON generation.
 - The end-to-end run created a complete text and JSON report for each circuit. c17 detected all 34 uncollapsed faults and compacted eight candidate vectors to seven.
 - c2670, c6288, and c7552 reached the configured 120-second ATPG budget. Their unresolved faults remain explicitly classified as `ABORTED`; they are not counted as detected.
@@ -42,7 +46,7 @@ c2670 has 3 faults classified undetectable and 154 aborted; a reference comparis
 
 - `<circuit>.txt` is the human-readable summary and includes the compacted PI vectors and coverage grouped by driver and level.
 - `<circuit>.json` is the machine-readable run record, including circuit dimensions, selected budgets, pattern vectors, metric totals, and a status for each evaluated fault.
-- `c499.txt` and `c499.json` are the structural-collapse run (98.94%). The selected 99.20% uncollapsed result is in `c499-nocollapse.txt` and `c499-nocollapse.json`.
+- `c499.txt` and `c499.json` contain the structural run. The uncollapsed result (990 detected, eight undetectable, zero aborted, 99.20% FC and 100% TC) is in `c499-nocollapse.txt` and `c499-nocollapse.json`.
 - c17 uses no collapsing and is included as a golden regression case.
 
 ## Reproduction
@@ -50,7 +54,7 @@ c2670 has 3 faults classified undetectable and 154 aborted; a reference comparis
 From the repository root, the selected c499 run can be reproduced with:
 
 ```powershell
-.\build\bin\fata-g.exe --input benchmarks/iscas85/c499.bench --collapse none --random-patterns 4096 --backtrack-limit 50000 --time-limit 120 --seed 12 --x-fill random --text reports/benchmarks/iscas85/c499-nocollapse.txt --json reports/benchmarks/iscas85/c499-nocollapse.json
+.\build\bin\fata-g.exe --input benchmarks/iscas85/c499.bench --collapse structural --random-patterns 4096 --backtrack-limit 10000 --time-limit 120 --seed 12 --x-fill random --text reports/benchmarks/iscas85/c499.txt --json reports/benchmarks/iscas85/c499.json
 ```
 
 The seven module-test build commands and suite descriptions are in `tests/README.md`. The executable was built using C++17 with `-O2 -Wall -Wextra -Wpedantic`.

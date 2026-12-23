@@ -55,7 +55,7 @@
           <div class="metric-grid" id="overview-metrics"><div class="metric-card skeleton"></div><div class="metric-card skeleton"></div><div class="metric-card skeleton"></div><div class="metric-card skeleton"></div></div>
           <div class="dashboard-grid">
             <section class="panel coverage-panel">
-              <div class="panel-heading"><div><h3>ISCAS85 benchmark coverage</h3><p class="muted">Selected baseline report for each included circuit</p></div><button class="text-button" data-navigate="circuits">Circuit library <span>→</span></button></div>
+              <div class="panel-heading"><div><h3>ISCAS85 benchmark coverage</h3><p class="muted">Latest reports · TC = test coverage · AE = ATPG effectiveness</p></div><button class="text-button" data-navigate="circuits">Circuit library <span>→</span></button></div>
               <div id="coverage-list" class="coverage-list"><div class="empty-inline">Loading benchmark results…</div></div>
             </section>
             <section class="panel recent-panel">
@@ -70,7 +70,7 @@
           <div class="page-heading"><div><p class="eyebrow">BENCHMARKS & INPUTS</p><h1>Circuit library</h1><p class="muted lead">Inspect the included ISCAS85 circuits or add your own BENCH netlist.</p></div><button class="button button-primary" data-navigate="analyze">＋ Add / analyze circuit</button></div>
           <div class="library-toolbar"><div class="search-field"><span>⌕</span><input id="circuit-search" type="search" placeholder="Search circuits…" aria-label="Search circuits"></div><div class="library-count" id="library-count"></div></div>
           <div class="circuit-grid" id="circuit-grid"><div class="empty-state">Loading circuit library…</div></div>
-          <div class="panel library-note"><span class="note-icon">i</span><div><strong>What do these numbers mean?</strong><p><b>PI / PO</b> are primary inputs and outputs. <b>Gates</b> and <b>nets</b> describe circuit size. <b>TC</b> is test coverage among faults not proven undetectable. Review the detected / undetectable / aborted counts before interpreting a percentage.</p></div></div>
+          <div class="panel library-note"><span class="note-icon">i</span><div><strong>What do these numbers mean?</strong><p><b>PI / PO</b> are primary inputs and outputs. <b>Gates</b> and <b>nets</b> describe circuit size. <b>TC</b> is test coverage among faults not proven undetectable. <b>AE</b> is ATPG effectiveness, the share of faults detected or proven undetectable.</p></div></div>
         </section>
 
         <section class="view" id="view-analyze">
@@ -83,16 +83,18 @@
                 <div class="select-row"><select id="analysis-circuit"><option value="">Loading circuits…</option></select><button class="button button-secondary" id="validate-circuit">Validate netlist</button></div>
                 <div id="validation-result" class="validation-result" hidden></div>
                 <div class="upload-box" id="upload-box"><input id="bench-upload" type="file" accept=".bench,text/plain" hidden><div class="upload-symbol">↑</div><div><strong>Drop a .bench file here, or <button type="button" class="inline-link" id="browse-upload">browse</button></strong><p class="muted">Saved in the local circuit library. Maximum 10 MB.</p></div></div>
-                <div class="section-title settings-title"><span class="number-badge">02</span><div><h3>Analysis settings</h3><p class="muted">These options map directly to the FaTA-G engine.</p></div><button class="text-button" id="reset-settings">Reset defaults</button></div>
-                <div class="settings-grid">
-                  <label class="field"><span>Fault collapsing</span><select id="opt-collapse"><option value="structural">Structural equivalence</option><option value="none">No collapsing</option></select><small>Reduce equivalent stuck-at faults.</small></label>
-                  <label class="field"><span>Random pattern budget</span><div class="input-suffix"><input id="opt-random" type="number" min="0" max="1000000" value="4096"><span>patterns</span></div><small>Random patterns before guided ATPG.</small></label>
-                  <label class="field"><span>Backtrack limit</span><div class="input-suffix"><input id="opt-backtrack" type="number" min="0" max="10000000" value="10000"><span>per fault</span></div><small>Search cap for each target fault.</small></label>
-                  <label class="field"><span>ATPG time limit</span><div class="input-suffix"><input id="opt-time" type="number" min="0" max="86400" value="120"><span>seconds</span></div><small>Use 0 to let search expire immediately.</small></label>
-                  <label class="field"><span>Random seed</span><input id="opt-seed" type="number" min="0" max="4294967295" value="7"><small>Reuse a seed to repeat a run.</small></label>
-                  <label class="field"><span>X-fill strategy</span><select id="opt-xfill"><option value="random">Random</option><option value="zero">Zero</option></select><small>How unspecified PI values are completed.</small></label>
-                </div>
-                <label class="check-row"><input id="opt-nodrop" type="checkbox"><span><strong>Disable fault dropping</strong><small>Continue simulating faults after a pattern detects them. This may increase runtime.</small></span></label>
+                <form id="analysis-settings">
+                  <div class="section-title settings-title"><span class="number-badge">02</span><div><h3>Analysis settings</h3><p class="muted">These options map directly to the FaTA-G engine.</p></div><button class="text-button" id="reset-settings" type="reset">Reset defaults</button></div>
+                  <div class="settings-grid">
+                    <label class="field"><span>Fault collapsing</span><select id="opt-collapse"><option value="structural">Structural equivalence</option><option value="none">No collapsing</option></select><small>Reduce equivalent stuck-at faults.</small></label>
+                    <label class="field"><span>Random pattern budget</span><div class="input-suffix"><input id="opt-random" type="number" min="0" max="1000000" value="4096"><span>patterns</span></div><small>Random patterns before guided ATPG.</small></label>
+                    <label class="field"><span>Backtrack limit</span><div class="input-suffix"><input id="opt-backtrack" type="number" min="0" max="10000000" value="1000"><span>per fault</span></div><small>Search cap for each target fault.</small></label>
+                    <label class="field"><span>ATPG time limit</span><div class="input-suffix"><input id="opt-time" type="number" min="0" max="86400" value="60"><span>seconds</span></div><small>Use 0 to let search expire immediately.</small></label>
+                    <label class="field"><span>Random seed</span><input id="opt-seed" type="number" min="0" max="4294967295" value="1"><small>Reuse a seed to repeat a run.</small></label>
+                    <label class="field"><span>X-fill strategy</span><select id="opt-xfill"><option value="random">Random</option><option value="zero">Zero</option></select><small>How unspecified PI values are completed.</small></label>
+                  </div>
+                  <label class="check-row"><input id="opt-nodrop" type="checkbox"><span><strong>Disable fault dropping</strong><small>Continue simulating faults after a pattern detects them. This may increase runtime.</small></span></label>
+                </form>
                 <div class="form-actions"><button class="button button-primary button-large" id="run-selected"><span class="button-play">▶</span> Run full analysis</button><button class="button button-secondary button-large" id="run-all">Run all ISCAS85 <span>→</span></button></div>
               </section>
               <section class="panel job-panel" id="job-panel" hidden>
@@ -117,7 +119,7 @@
           <div id="report-list-view">
           <div class="page-heading"><div><p class="eyebrow">RUN HISTORY & FAULT DETAILS</p><h1>Reports</h1><p class="muted lead">Search, compare, and open every saved text and JSON report.</p></div><button class="button button-secondary" id="refresh-reports">↻ Refresh</button></div>
             <div class="report-toolbar"><div class="search-field"><span>⌕</span><input id="report-search" type="search" placeholder="Search by circuit or file…" aria-label="Search reports"></div><select id="report-filter" aria-label="Filter by fault collapse"><option value="all">All collapse modes</option><option value="structural">Structural</option><option value="none">No collapsing</option></select><span class="library-count" id="report-count"></span></div>
-            <div class="table-wrap panel"><table class="data-table"><thead><tr><th>CIRCUIT / REPORT</th><th>COLLAPSE</th><th>DETECTED</th><th>UNDETECTABLE</th><th>ABORTED</th><th>TEST COVERAGE</th><th>UPDATED</th><th></th></tr></thead><tbody id="report-table-body"><tr><td colspan="8" class="empty-inline">Loading reports…</td></tr></tbody></table></div>
+            <div class="table-wrap panel"><table class="data-table"><thead><tr><th>CIRCUIT / REPORT</th><th>COLLAPSE</th><th>DETECTED</th><th>UNDETECTABLE</th><th>ABORTED</th><th>TEST COVERAGE</th><th>ATPG EFFECTIVENESS</th><th>UPDATED</th><th></th></tr></thead><tbody id="report-table-body"><tr><td colspan="9" class="empty-inline">Loading reports…</td></tr></tbody></table></div>
           </div>
           <div id="report-detail-view" hidden></div>
         </section>

@@ -115,10 +115,6 @@ def baseline_report(records: list[dict[str, Any]], circuit: str, source_id: str)
                and str(record.get("source", "")).replace("\\", "/") == source_id]
     if not options:
         return None
-    if circuit.casefold() == "c499":
-        for record in options:
-            if "nocollapse" in record["id"].casefold():
-                return record
     return options[0]
 
 

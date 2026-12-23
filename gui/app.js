@@ -5,7 +5,8 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const fmt = value => Number(value ?? 0).toLocaleString('en-US');
-const pct = value => `${String(value ?? '0.00%').replace(/%?$/, '%')}`;
+const pct = value => Number.isFinite(parseFloat(value)) ? parseFloat(value).toFixed(2) + '%' : 'N/A';
+const coverageSummary = metrics => `TC ${pct(metrics?.TC)} · AE ${pct(metrics?.AE)}`;
 const cleanMetric = value => Number.parseFloat(String(value ?? '0').replace('%','')) || 0;
 const shortDate = value => { if (!value) return '—'; const date = new Date(value); return Number.isNaN(date.valueOf()) ? value : date.toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); };
 
@@ -79,14 +80,14 @@ function renderCoverage(circuits) {
   const list = circuits.filter(item => item.kind === 'ISCAS85 benchmark');
   if (!list.length) { $('#coverage-list').innerHTML = '<div class="empty-inline">No benchmark reports are available yet.</div>'; return; }
   $('#coverage-list').innerHTML = list.map(item => {
-    const metrics = item.report?.metrics; const coverage = cleanMetric(metrics?.TC); const detected = Number(metrics?.detected || 0); const total = Number(metrics?.total || 0);
-    return `<div class="coverage-row"><span class="coverage-name">${esc(item.name)}</span><div class="bar-track" title="${coverage.toFixed(2)}%"><div class="bar-fill" style="width:${Math.min(coverage,100)}%"></div></div><span class="coverage-number">${metrics ? coverage.toFixed(2)+'%' : 'No report'}</span><span class="coverage-count">${metrics ? `${fmt(detected)} / ${fmt(total)}` : 'Run analysis'}</span></div>`;
+    const metrics = item.report?.metrics; const coverage = cleanMetric(metrics?.TC);
+    return `<div class="coverage-row"><span class="coverage-name">${esc(item.name)}</span><div class="bar-track" title="Test coverage ${pct(metrics?.TC)}"><div class="bar-fill" style="width:${Math.min(coverage,100)}%"></div></div><span class="coverage-number">${metrics ? `TC ${pct(metrics.TC)}` : 'No report'}</span><span class="coverage-number">${metrics ? `AE ${pct(metrics.AE)}` : '—'}</span></div>`;
   }).join('');
 }
 
 function renderRecent(reports) {
   if (!reports?.length) { $('#recent-reports').innerHTML = '<div class="empty-inline">No reports found.</div>'; return; }
-  $('#recent-reports').innerHTML = reports.slice(0,6).map(item => `<button class="recent-item" data-report-id="${esc(item.id)}" type="button"><span class="recent-file-icon">▤</span><span><span class="recent-name">${esc(item.circuit)} · ${esc(item.collapse)} collapse</span><span class="recent-detail">${esc(shortDate(item.modified))} · ${fmt(item.metrics?.total)} faults</span></span><span class="recent-coverage">${esc(pct(item.metrics?.TC))}</span></button>`).join('');
+  $('#recent-reports').innerHTML = reports.slice(0,6).map(item => `<button class="recent-item" data-report-id="${esc(item.id)}" type="button"><span class="recent-file-icon">▤</span><span><span class="recent-name">${esc(item.circuit)} · ${esc(item.collapse)} collapse</span><span class="recent-detail">${esc(shortDate(item.modified))} · ${fmt(item.metrics?.total)} faults</span></span><span class="recent-coverage">${coverageSummary(item.metrics)}</span></button>`).join('');
   $$('.recent-item').forEach(button => button.addEventListener('click', () => openReport(button.dataset.reportId)));
 }
 
@@ -115,7 +116,7 @@ function updateSelectedCircuit() {
   $('#selected-circuit-stats').innerHTML = `<span>PI <b>${stats.pi == null ? '—' : fmt(stats.pi)}</b></span><span>PO <b>${stats.po == null ? '—' : fmt(stats.po)}</b></span><span>Gates <b>${stats.gates == null ? '—' : fmt(stats.gates)}</b></span>`;
   const report = item?.report;
   $('#selected-coverage').hidden = !report;
-  if (report) $('#selected-coverage').innerHTML = `Latest saved test coverage <b>${esc(pct(report.metrics?.TC))}</b><br><span class="muted">${fmt(report.metrics?.detected)} detected · ${fmt(report.metrics?.aborted)} aborted</span>`;
+  if (report) $('#selected-coverage').innerHTML = `Latest result <b>${coverageSummary(report.metrics)}</b><br><span class="muted">${fmt(report.metrics?.detected)} detected · ${fmt(report.metrics?.aborted)} aborted</span>`;
 }
 
 function renderCircuitCards() {
@@ -124,8 +125,8 @@ function renderCircuitCards() {
   $('#library-count').textContent = `${items.length} circuit${items.length === 1 ? '' : 's'}`;
   if (!items.length) { $('#circuit-grid').innerHTML = '<div class="empty-state">No circuit matches your search.</div>'; return; }
   $('#circuit-grid').innerHTML = items.map(item => {
-    const stats = circuitStats(item), metrics = item.report?.metrics, coverage = cleanMetric(metrics?.TC);
-    return `<article class="panel circuit-card"><div class="circuit-card-top"><span class="circuit-symbol">▦</span><span class="tag ${item.kind === 'Custom circuit' ? 'tag-custom' : ''}">${esc(item.kind)}</span></div><h3>${esc(item.name)}</h3><div class="path-name" title="${esc(item.id)}">${esc(item.id)}</div><div class="circuit-stats"><div>PI<b>${stats.pi == null ? '—' : fmt(stats.pi)}</b></div><div>PO<b>${stats.po == null ? '—' : fmt(stats.po)}</b></div><div>Gates<b>${stats.gates == null ? '—' : fmt(stats.gates)}</b></div></div><div class="circuit-coverage"><span>Latest test coverage</span>${metrics ? `<b>${coverage.toFixed(2)}%</b>` : '<span class="coverage-empty">Not analyzed</span>'}</div><div class="circuit-actions"><button class="button button-secondary button-small" data-validate-id="${esc(item.id)}">Check</button><button class="button button-primary button-small" data-run-id="${esc(item.id)}">Analyze</button></div></article>`;
+    const stats = circuitStats(item), metrics = item.report?.metrics;
+    return `<article class="panel circuit-card"><div class="circuit-card-top"><span class="circuit-symbol">▦</span><span class="tag ${item.kind === 'Custom circuit' ? 'tag-custom' : ''}">${esc(item.kind)}</span></div><h3>${esc(item.name)}</h3><div class="path-name" title="${esc(item.id)}">${esc(item.id)}</div><div class="circuit-stats"><div>PI<b>${stats.pi == null ? '—' : fmt(stats.pi)}</b></div><div>PO<b>${stats.po == null ? '—' : fmt(stats.po)}</b></div><div>Gates<b>${stats.gates == null ? '—' : fmt(stats.gates)}</b></div></div><div class="circuit-coverage"><span>Latest result</span>${metrics ? `<b>${coverageSummary(metrics)}</b>` : '<span class="coverage-empty">Not analyzed</span>'}</div><div class="circuit-actions"><button class="button button-secondary button-small" data-validate-id="${esc(item.id)}">Check</button><button class="button button-primary button-small" data-run-id="${esc(item.id)}">Analyze</button></div></article>`;
   }).join('');
   $$('[data-validate-id]').forEach(button => button.addEventListener('click', async () => { $('#analysis-circuit').value = button.dataset.validateId; updateSelectedCircuit(); go('analyze'); await validateSelected(); }));
   $$('[data-run-id]').forEach(button => button.addEventListener('click', () => { $('#analysis-circuit').value = button.dataset.runId; updateSelectedCircuit(); go('analyze'); $('#run-selected').focus(); }));
@@ -197,7 +198,7 @@ function renderJob(job) {
   $('#job-elapsed').textContent = job.started_at ? `Started ${shortDate(job.started_at)}` : '';
   $('#job-log').textContent = job.log || 'Waiting for process output…';
   const done = !['queued','running'].includes(status); $('#cancel-job').hidden = done; $('#open-job-reports').hidden = !done || !(job.results || []).some(result => result.report_id);
-  $('#job-results').innerHTML = (job.results || []).map(result => `<div class="job-result-row"><strong>${esc(result.circuit)}</strong>${result.status==='completed'?`<span class="job-result-metric">TC ${esc(pct(result.metrics?.TC))} · ${fmt(result.metrics?.detected)} / ${fmt(result.metrics?.total)} detected</span>`:`<span class="${result.status==='failed'?'status-aborted':''}">${esc(result.error || result.status)}</span>`}</div>`).join('');
+  $('#job-results').innerHTML = (job.results || []).map(result => `<div class="job-result-row"><strong>${esc(result.circuit)}</strong>${result.status==='completed'?`<span class="job-result-metric">${coverageSummary(result.metrics)} · ${fmt(result.metrics?.detected)} / ${fmt(result.metrics?.total)} detected</span>`:`<span class="${result.status==='failed'?'status-aborted':''}">${esc(result.error || result.status)}</span>`}</div>`).join('');
 }
 
 async function pollJob() {
@@ -227,8 +228,8 @@ function renderReportsTable() {
   const query = ($('#report-search')?.value || '').trim().toLowerCase(); const filter = $('#report-filter')?.value || 'all';
   const reports = state.reports.filter(item => (filter==='all' || item.collapse===filter) && (!query || item.circuit.toLowerCase().includes(query) || item.id.toLowerCase().includes(query)));
   $('#report-count').textContent = `${reports.length} report${reports.length===1?'':'s'}`;
-  if (!reports.length) { $('#report-table-body').innerHTML = '<tr><td colspan="8" class="empty-inline">No reports match. Run an analysis or change the filters.</td></tr>'; return; }
-  $('#report-table-body').innerHTML = reports.map(item => `<tr><td><div class="table-circuit">${esc(item.circuit)}</div><div class="table-file">${esc(item.id)}</div></td><td><span class="collapse-badge ${item.collapse==='none'?'none':''}">${item.collapse==='none'?'None':'Structural'}</span></td><td>${fmt(item.metrics?.detected)}</td><td>${fmt(item.metrics?.undetectable)}</td><td>${fmt(item.metrics?.aborted)}</td><td><span class="coverage-pill">${esc(pct(item.metrics?.TC))}</span></td><td>${esc(shortDate(item.modified))}</td><td><button class="button button-secondary button-small" data-open-report="${esc(item.id)}">Open</button></td></tr>`).join('');
+  if (!reports.length) { $('#report-table-body').innerHTML = '<tr><td colspan="9" class="empty-inline">No reports match. Run an analysis or change the filters.</td></tr>'; return; }
+  $('#report-table-body').innerHTML = reports.map(item => `<tr><td><div class="table-circuit">${esc(item.circuit)}</div><div class="table-file">${esc(item.id)}</div></td><td><span class="collapse-badge ${item.collapse==='none'?'none':''}">${item.collapse==='none'?'None':'Structural'}</span></td><td>${fmt(item.metrics?.detected)}</td><td>${fmt(item.metrics?.undetectable)}</td><td>${fmt(item.metrics?.aborted)}</td><td><span class="coverage-pill">${pct(item.metrics?.TC)}</span></td><td><span class="coverage-pill">${pct(item.metrics?.AE)}</span></td><td>${esc(shortDate(item.modified))}</td><td><button class="button button-secondary button-small" data-open-report="${esc(item.id)}">Open</button></td></tr>`).join('');
   $$('[data-open-report]').forEach(button => button.addEventListener('click', () => openReport(button.dataset.openReport)));
 }
 
@@ -308,7 +309,7 @@ function documentText(report) {
 
 function renderReportDetail() {
   const report = state.currentReport, data=report.data, summary=data.summary||{}, faults=data.faults||{}, rows=data.fault_results||[], patterns=data.patterns_after_compaction||[];
-  const coverage = cleanMetric(faults.TC), reportText = documentText(report);
+  const reportText = documentText(report);
   $('#report-detail-view').innerHTML = `<div class="detail-head"><button class="back-button" id="back-reports" aria-label="Back to reports">←</button><div><h2>${esc(PathName(summary.circuit)||report.name)}</h2><p>${esc(report.id)} · ${esc(summary.collapse||'unknown')} collapse · seed ${esc(summary.seed??'—')}</p></div><div class="detail-actions"><button class="button button-secondary button-small" id="print-report">Print</button><button class="button button-secondary button-small" id="download-report-text">↓ TXT report</button><a class="button button-primary button-small" href="/api/download?id=${encodeURIComponent(report.id)}&format=json">↓ JSON data</a></div></div>
     <div class="report-switches" role="group" aria-label="Report views">
       <button type="button" class="button button-secondary" aria-controls="report-document" aria-expanded="true">Circuit report</button>
@@ -317,7 +318,9 @@ function renderReportDetail() {
     <div class="report-views">
     <article id="report-document" class="report-paper" aria-label="Circuit report"><pre></pre></article>
     <section id="report-analysis" class="report-inspector" aria-label="Analysis details" hidden>
-    <div class="report-kpis"><article class="panel report-kpi"><span>Test coverage</span><strong>${coverage.toFixed(2)}%</strong><small>TC · detected / (total − undetectable)</small></article><article class="panel report-kpi"><span>Faults detected</span><strong>${fmt(faults.detected)}</strong><small>of ${fmt(faults.total)} evaluated</small></article><article class="panel report-kpi"><span>Undetectable</span><strong>${fmt(faults.undetectable)}</strong><small>Proven by the search</small></article><article class="panel report-kpi"><span>Aborted</span><strong>${fmt(faults.aborted)}</strong><small>Unresolved within the budgets</small></article><article class="panel report-kpi"><span>Pattern compaction</span><strong>${fmt(data.patterns_before_compaction)} → ${fmt(patterns.length)}</strong><small>Before → after</small></article></div>
+    <div class="report-kpis"><article class="panel report-kpi"><span>Test coverage</span><strong>${pct(faults.TC)}</strong><small>TC · detected / (total − undetectable)</small></article>
+      <article class="panel report-kpi"><span>ATPG effectiveness</span><strong>${pct(faults.AE)}</strong><small>AE · (detected + undetectable) / total</small></article>
+      <article class="panel report-kpi"><span>Faults detected</span><strong>${fmt(faults.detected)}</strong><small>of ${fmt(faults.total)} evaluated</small></article><article class="panel report-kpi"><span>Undetectable</span><strong>${fmt(faults.undetectable)}</strong><small>Proven by the search</small></article><article class="panel report-kpi"><span>Aborted</span><strong>${fmt(faults.aborted)}</strong><small>Unresolved within the budgets</small></article><article class="panel report-kpi"><span>Pattern compaction</span><strong>${fmt(data.patterns_before_compaction)} → ${fmt(patterns.length)}</strong><small>Before → after</small></article></div>
     <div class="detail-grid"><section class="panel detail-panel"><h3>Circuit dimensions</h3><div class="dimension-chips"><span class="dimension-chip"><b>${fmt(summary.primary_inputs)}</b><small>Primary inputs</small></span><span class="dimension-chip"><b>${fmt(summary.primary_outputs)}</b><small>Primary outputs</small></span><span class="dimension-chip"><b>${fmt(summary.gates)}</b><small>Logic gates</small></span><span class="dimension-chip"><b>${fmt(summary.nets)}</b><small>Nets</small></span><span class="dimension-chip"><b>${fmt(summary.lines)}</b><small>Lines</small></span><span class="dimension-chip"><b>${fmt(summary.random_patterns_used)}</b><small>Random patterns</small></span></div><div class="dimension-chips settings-chips"><span class="dimension-chip"><b>${fmt(summary.random_pattern_count)}</b><small>Random budget</small></span><span class="dimension-chip"><b>${fmt(summary.backtrack_limit)}</b><small>Backtracks / fault</small></span><span class="dimension-chip"><b>${esc(summary.collapse||'—')}</b><small>Collapse mode</small></span><span class="dimension-chip"><b>${esc(summary.seed??'—')}</b><small>Random seed</small></span></div></section><section class="panel detail-panel"><h3>Coverage by gate and level</h3><div class="coverage-groups">${renderGroups(data.coverage_by_driver_and_level||[])}</div></section></div>
     <section class="panel detail-panel"><div class="detail-tabs"><button class="active" data-detail-tab="patterns">Compacted patterns <span>(${fmt(patterns.length)})</span></button><button data-detail-tab="faults">Fault results <span>(${fmt(rows.length)})</span></button></div><div id="patterns-pane">${renderPatterns(patterns)}</div><div id="faults-pane" hidden><div class="fault-toolbar"><input id="fault-search" type="search" placeholder="Search line or SA value…" value="${esc(state.faultQuery)}"><select id="fault-status"><option value="all">All statuses</option><option value="DETECTED">Detected</option><option value="UNDETECTABLE">Undetectable</option><option value="ABORTED">Aborted</option></select><span id="fault-count"></span></div><div class="table-wrap"><table class="fault-table"><thead><tr><th>LINE ID</th><th>STUCK AT</th><th>STATUS</th><th>BACKTRACKS</th></tr></thead><tbody id="fault-table-body"></tbody></table></div><div class="pager"><span id="fault-page-label"></span><button id="fault-prev" aria-label="Previous page">‹</button><button id="fault-next" aria-label="Next page">›</button></div></div></section>
     </section></div>`;
@@ -410,7 +413,7 @@ function wireControls() {
   $('#browse-upload').addEventListener('click',()=>$('#bench-upload').click());
   $('#bench-upload').addEventListener('change',event=>uploadCircuit(event.target.files?.[0]));
   const drop=$('#upload-box');drop.addEventListener('dragover',event=>{event.preventDefault();drop.classList.add('dragging');});drop.addEventListener('dragleave',()=>drop.classList.remove('dragging'));drop.addEventListener('drop',event=>{event.preventDefault();drop.classList.remove('dragging');uploadCircuit(event.dataTransfer.files?.[0]);});
-  $('#reset-settings').addEventListener('click',()=>{ $('#opt-collapse').value='structural';$('#opt-random').value=4096;$('#opt-backtrack').value=10000;$('#opt-time').value=120;$('#opt-seed').value=7;$('#opt-xfill').value='random';$('#opt-nodrop').checked=false;toast('Analysis settings restored to the recommended defaults.','success'); });
+  $('#analysis-settings').addEventListener('reset', () => toast('Analysis settings restored to defaults.', 'success'));
   $('#use-c17').addEventListener('click',()=>{const item=state.circuits.find(circuit=>circuit.name==='c17');if(item)$('#analysis-circuit').value=item.id;$('#opt-collapse').value='none';$('#opt-random').value=0;$('#opt-backtrack').value=5000;$('#opt-time').value=60;$('#opt-seed').value=7;$('#opt-xfill').value='zero';updateSelectedCircuit();toast('Repeatable c17 settings loaded.','success');});
 }
 

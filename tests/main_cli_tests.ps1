@@ -38,4 +38,18 @@ if ($runCode -ne 0) { throw "c17 analysis returned $runCode" }
 $report = Get-Content $reportJson -Raw | ConvertFrom-Json
 if ($report.faults.total -ne 34 -or $report.faults.detected -ne 34 -or
     $report.patterns_after_compaction.Count -ne 7) { throw 'c17 JSON metrics do not match expected results' }
-Write-Output 'Main CLI checks passed: help, syntax/semantic/I-O exit codes, no partial reports, c17 text+JSON.'
+foreach ($name in 'c432', 'c499', 'c880') {
+    $reportTxt = Join-Path $scratch "$name.txt"
+    $reportJson = Join-Path $scratch "$name.json"
+    $runCode = Invoke-FaTa @('--input',"benchmarks/iscas85/$name.bench",'--text',$reportTxt,'--json',$reportJson)
+    if ($runCode -ne 0) { throw "$name analysis returned $runCode" }
+    $metrics = (Get-Content $reportJson -Raw | ConvertFrom-Json).faults
+    $testable = $metrics.total - $metrics.undetectable
+    $resolved = $metrics.detected + $metrics.undetectable
+    if ($testable -le 0 -or $resolved + $metrics.aborted -ne $metrics.total -or
+        100 * $metrics.detected -lt 99 * $testable -or 100 * $resolved -lt 99 * $metrics.total) {
+        throw "$name failed the 99% TC/AE targets with CLI defaults"
+    }
+    Write-Output "$name TC $($metrics.TC) AE $($metrics.AE)"
+}
+Write-Output 'Main CLI checks passed including default TC and AE targets.'

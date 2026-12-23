@@ -111,14 +111,14 @@ bool gate_input_can_propagate(const Circuit& c, const Rails& r, int gate,
         case GateType::Nand:
             for (std::size_t pin = 0; pin < fanin.size(); ++pin)
                 if (static_cast<int>(pin) != effect_pin &&
-                    r.good[static_cast<std::size_t>(fanin[pin])] == Tri::Zero)
+                    r.good[fanin[pin]] == Tri::Zero && r.faulty[fanin[pin]] == Tri::Zero)
                     return false;
             return true;
         case GateType::Or:
         case GateType::Nor:
             for (std::size_t pin = 0; pin < fanin.size(); ++pin)
                 if (static_cast<int>(pin) != effect_pin &&
-                    r.good[static_cast<std::size_t>(fanin[pin])] == Tri::One)
+                    r.good[fanin[pin]] == Tri::One && r.faulty[fanin[pin]] == Tri::One)
                     return false;
             return true;
         case GateType::Not:
@@ -162,6 +162,46 @@ bool fault_effect_has_output_path(const Circuit& c, const FaultLine& line,
     return false;
 }
 
+// A branch can affect its receiving gate only if the source is activated
+// and all other pins have non-controlling values. These upstream nets
+// are unchanged by a fault confined to one pin in a combinational DAG.
+bool branch_proven_masked(const Circuit& c, const FaultLine& line, StuckValue stuck) {
+    if (line.kind != FaultLineKind::GateBranch) return false;
+    const int sink = line.sink_gate;
+    Tri side;
+    switch (c.gtype[sink]) {
+        case GateType::And:
+        case GateType::Nand: side = Tri::One; break;
+        case GateType::Or:
+        case GateType::Nor: side = Tri::Zero; break;
+        default: return false;
+    }
+
+    std::vector<Tri> required(c.names.size(), Tri::X);
+    const auto& inputs = c.fanin[sink];
+    for (std::size_t pin = 0; pin < inputs.size(); ++pin) {
+        int net = inputs[pin];
+        Tri value = side;
+        if (static_cast<int>(pin) == line.input_pin)
+            value = stuck == StuckValue::SA0 ? Tri::One : Tri::Zero;
+        // Trace only exact unary implications. Conflicting requirements
+        // mean the branch cannot even change the receiving gate's output.
+        while (true) {
+            if (required[net] != Tri::X) {
+                if (required[net] != value) return true;
+                break;
+            }
+            required[net] = value;
+            const GateType type = c.gtype[net];
+            if (type != GateType::Not && type != GateType::Buff) break;
+            if (type == GateType::Not) value = tri_not(value);
+            net = c.fanin[net].front();
+        }
+    }
+    // Unknown side inputs always leave a potential path open.
+    return !fault_effect_has_output_path(c, line, Rails{required, required});
+}
+
 bool impossible(const Circuit& c, const FaultLine& line, const Rails& r, StuckValue stuck) {
     bool output_unknown = false;
     for (int po : c.pos) {
@@ -176,14 +216,18 @@ bool impossible(const Circuit& c, const FaultLine& line, const Rails& r, StuckVa
     return !fault_effect_has_output_path(c, line, r);
 }
 
-std::vector<SimWord> pack(const Circuit& c, const std::vector<AtpgVector>& patterns) {
-    const std::size_t count = patterns.size();
+std::vector<SimWord> pack(const Circuit& c, const std::vector<AtpgVector>& patterns,
+                          std::size_t count) {
     const std::size_t words = count / 64 + (count % 64 != 0 ? 1 : 0);
     std::vector<SimWord> packed(c.pis.size() * words, 0);
     for (std::size_t p = 0; p < count; ++p)
         for (std::size_t pi = 0; pi < c.pis.size(); ++pi)
             if (patterns[p].pi_values[pi]) packed[pi * words + p / 64] |= SimWord{1} << (p % 64);
     return packed;
+}
+
+std::vector<SimWord> pack(const Circuit& c, const std::vector<AtpgVector>& patterns) {
+    return pack(c, patterns, patterns.size());
 }
 
 struct SearchResult {
@@ -198,6 +242,7 @@ SearchResult podem(const Circuit& c, const FaultModel& model, const StuckAtFault
                    std::size_t limit, std::chrono::steady_clock::time_point deadline) {
     SearchResult result;
     const FaultLine& line = model.lines.at(f.line_id);
+    if (branch_proven_masked(c, line, f.stuck)) return result;
     std::vector<Tri> a(c.pis.size(), Tri::X);
     bool stopped = false;
     std::function<bool()> dfs = [&]() -> bool {
@@ -230,10 +275,9 @@ SearchResult podem(const Circuit& c, const FaultModel& model, const StuckAtFault
             };
             return visit(target);
         };
-        bool activated = false;
-        const int site = line.kind == FaultLineKind::GateBranch ? line.net_id : line.net_id;
+        const int site = line.net_id;
         const Tri site_value = r.good[static_cast<std::size_t>(site)];
-        activated = site_value != Tri::X &&
+        const bool activated = site_value != Tri::X &&
                     ((f.stuck == StuckValue::SA0 && site_value == Tri::One) ||
                      (f.stuck == StuckValue::SA1 && site_value == Tri::Zero));
         for (std::size_t i = 0; i < a.size(); ++i) {
@@ -242,6 +286,18 @@ SearchResult podem(const Circuit& c, const FaultModel& model, const StuckAtFault
             if (pi == a.size()) pi = i;
         }
         if (pi == a.size()) return false;
+        // For a parity cone, a single asserted input can activate an XOR
+        // without cancellation. Try this once at the root and verify the
+        // output difference before accepting it as a candidate.
+        if (f.stuck == StuckValue::SA0 && c.gtype[site] == GateType::Xor &&
+            std::all_of(a.begin(), a.end(), [](Tri bit) { return bit == Tri::X; })) {
+            std::vector<Tri> probe(a.size(), Tri::Zero);
+            probe[pi] = Tri::One;
+            if (detected(c, line, imply(c, model, f, probe), f.stuck)) {
+                result.cube = std::move(probe);
+                return true;
+            }
+        }
         const Tri preferred = !activated
             ? (f.stuck == StuckValue::SA0 ? Tri::One : Tri::Zero) : Tri::Zero;
         for (int attempt = 0; attempt < 2; ++attempt) {
@@ -257,6 +313,41 @@ SearchResult podem(const Circuit& c, const FaultModel& model, const StuckAtFault
     result.found = dfs();
     result.aborted = stopped;
     return result;
+}
+
+// When PI backtracking stalls, a seed may be just one input away from
+// sensitizing the target. Flip one PI across a packed batch at a time.
+// A miss here is never evidence of redundancy.
+bool find_neighbor(const Circuit& c, const FaultModel& model, const StuckAtFault& fault,
+                   const std::vector<AtpgVector>& seeds, std::vector<Tri>& cube,
+                   std::chrono::steady_clock::time_point deadline) {
+    // Bound the extra work per unresolved fault, even for very wide designs.
+    constexpr std::size_t max_words = 256;
+    if (seeds.empty() || c.pis.empty()) return false;
+    const auto words_per_input = std::min<std::size_t>(4, max_words / c.pis.size());
+    const auto count = std::min(seeds.size(), 64 * words_per_input);
+    if (!count) return false;
+    const auto words = (count + 63) / 64;
+    const SimWord last_mask = ~SimWord{0} >> (words * 64 - count);
+    auto packed = pack(c, seeds, count);
+    for (std::size_t pi = 0; pi < c.pis.size(); ++pi) {
+        auto flip = [&]() {
+            for (std::size_t w = 0; w < words; ++w)
+                packed[pi * words + w] ^= (w + 1 == words ? last_mask : ~SimWord{0});
+        };
+        flip();
+        const auto sim = simulate_faults(c, model, {fault}, count, packed, true, deadline);
+        if (!sim.faults.front().detected) {
+            flip();
+            continue;
+        }
+        const auto hit = sim.faults.front().first_detecting_pattern;
+        cube.resize(c.pis.size());
+        for (std::size_t i = 0; i < cube.size(); ++i)
+            cube[i] = (packed[i * words + hit / 64] >> (hit % 64)) & 1U ? Tri::One : Tri::Zero;
+        return true;
+    }
+    return false;
 }
 
 AtpgVector fill_cube(const std::vector<Tri>& cube, XFillMode mode, std::mt19937& rng) {
@@ -377,6 +468,15 @@ AtpgResult generate_tests(const Circuit& c, const FaultModel& model,
         if (sr.timed_out) {
             out.time_limit_reached = true;
             break;
+        }
+        if (sr.aborted && options.backtrack_limit > 0) {
+            try {
+                sr.found = find_neighbor(c, model, faults[idx], random_patterns, sr.cube, deadline);
+                sr.aborted = !sr.found;
+            } catch (const FaultSimulationTimeout&) {
+                out.time_limit_reached = true;
+                break;
+            }
         }
         if (sr.found) {
             AtpgVector v = fill_cube(sr.cube, options.x_fill, rng);

@@ -13,6 +13,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+from html.parser import HTMLParser
 from pathlib import Path
 
 
@@ -119,7 +120,9 @@ class GuiApiTests(unittest.TestCase):
         builtins = [item for item in data["benchmarks"] if item["kind"] == "ISCAS85 benchmark"]
         self.assertEqual({item["name"] for item in builtins}, {"c17", "c432", "c499", "c880", "c1908", "c2670", "c6288", "c7552"})
         c499 = next(item for item in builtins if item["name"] == "c499")
-        self.assertIn("nocollapse", c499["report"]["id"])
+        latest = next(item for item in self.request("/api/reports")["reports"]
+                      if item["source"] == c499["id"])
+        self.assertEqual(c499["report"]["id"], latest["id"])
         self.assertEqual(c499["report"]["summary"]["gates"], 202)
 
     def test_overview_and_saved_report_catalog(self) -> None:
@@ -219,6 +222,59 @@ class GuiApiTests(unittest.TestCase):
         for item in job["results"]:
             self.assertEqual(item["status"], "completed", item)
             self.assertEqual(item["metrics"]["detected"] + item["metrics"]["undetectable"] + item["metrics"]["aborted"], item["metrics"]["total"])
+
+    def test_structural_test_coverage_and_atpg_effectiveness(self) -> None:
+        totals = {"c432": 524, "c499": 758, "c880": 942}
+        fields = {}
+
+        class SettingsParser(HTMLParser):
+            def handle_starttag(self, tag, attrs):
+                attributes = dict(attrs)
+                if tag == "input" and attributes.get("type") == "number":
+                    fields[attributes["id"]] = int(attributes["value"])
+
+        SettingsParser().feed(self.request("/").decode("utf-8"))
+        options = {"seed": fields["opt-seed"], "random_patterns": fields["opt-random"],
+                   "backtrack_limit": fields["opt-backtrack"], "time_limit": fields["opt-time"]}
+        self.assertEqual(options, {"seed": 1, "random_patterns": 4096,
+                                   "backtrack_limit": 1000, "time_limit": 60})
+        result = self.request("/api/run", "POST", {
+            "circuit_ids": [f"benchmarks/iscas85/{name}.bench" for name in totals],
+            "options": options,
+        })
+        self.assertEqual(result["status"], "queued")
+        self.run_dirs.append(ROOT / "reports" / "gui-runs" / result["job_id"])
+        job = self.wait_for_job(result["job_id"], 150)
+        self.assertEqual(job["status"], "completed", job.get("log", ""))
+        results = {item["circuit"]: item for item in job["results"]}
+        self.assertEqual(results.keys(), totals.keys())
+        for name, total in totals.items():
+            with self.subTest(circuit=name):
+                item = results[name]
+                self.assertEqual(item["status"], "completed")
+                report = self.request("/api/report?id=" + urllib.parse.quote(item["report_id"], safe=""))
+                self.assertEqual(report["data"]["summary"]["seed"], 1)
+                self.assertEqual(report["data"]["summary"]["backtrack_limit"], 1000)
+                self.assertRegex(report["text"], r"Time limit \(s\)\s*:\s*60\b")
+                rows = report["data"]["fault_results"]
+                self.assertEqual(len(rows), total)
+                metrics = item["metrics"]
+                self.assertEqual(metrics, report["data"]["faults"])
+                self.assertEqual(metrics["total"], total)
+                for status in ("detected", "undetectable", "aborted"):
+                    self.assertEqual(metrics[status], sum(r["status"] == status.upper() for r in rows))
+                d, u = metrics["detected"], metrics["undetectable"]
+                self.assertEqual(d + u + metrics["aborted"], total)
+                self.assertGreater(total - u, 0)
+                # Check both 99% targets before rounding the displayed percentages.
+                self.assertGreaterEqual(100 * d, 99 * (total - u), "Test coverage")
+                self.assertGreaterEqual(100 * (d + u), 99 * total, "ATPG effectiveness")
+                self.assertEqual(metrics["TC"], f"{100 * d / (total - u):.2f}%")
+                self.assertEqual(metrics["AE"], f"{100 * (d + u) / total:.2f}%")
+        self.assertEqual(results["c499"]["metrics"], {
+            "total": 758, "detected": 750, "undetectable": 8, "aborted": 0,
+            "FC": "98.94%", "TC": "100.00%", "AE": "100.00%",
+        })
 
     def test_job_cancellation(self) -> None:
         result = self.request("/api/run", "POST", {

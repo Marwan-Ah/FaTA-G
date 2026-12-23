@@ -9,7 +9,7 @@ FaTA-G (Fault Analysis and Test Pattern Generation) is a C++17 command-line tool
 - **Supported gate primitives:** AND, OR, NOT, NAND, NOR, XOR, XNOR, and BUFF
 - **Fault model:** single stuck-at-0 and stuck-at-1 faults on modeled stems, branches, and primary-output branches
 - **Included circuits:** c17, c432, c499, c880, c1908, c2670, c6288, and c7552
-- **Regression status:** seven C++ test suites pass 2,265 assertions; CLI integration checks pass
+- **Regression status:** seven C++ test suites pass 2,333 assertions; CLI integration checks pass
 
 FaTA-G targets combinational circuits. Sequential elements such as DFFs are rejected by the parser.
 
@@ -122,13 +122,15 @@ Text and JSON reports default to `<input>.report.txt` and `<input>.report.json`.
 | `--all-errors` | Off | Print every parser diagnostic |
 | `--help` | Off | Print usage information |
 
-The time budget covers random ATPG, guided search, vector verification, and compaction; parsing and final report serialization are outside the budget. If the limit expires, unresolved faults remain `ABORTED`. An `ABORTED` fault is not considered detected or proven undetectable. When a search exhausts the supported search space, the fault may be classified `UNDETECTABLE`.
+If guided search exhausts a positive backtrack budget, the engine tries flipping one primary input at a time in up to 256 previously generated random patterns. This deterministic step uses at most 256 packed simulation words per unresolved fault and skips circuits too wide for one complete sweep. Only verified detections enter the test set. A failed sweep leaves the fault aborted.
+
+The time budget covers random ATPG, guided search, one-bit trials, vector verification, and compaction; parsing and final report serialization are outside the budget. If the limit expires, unresolved faults remain `ABORTED`. An `ABORTED` fault is not considered detected or proven undetectable. When a search exhausts the supported search space, the fault may be classified `UNDETECTABLE`.
 
 Coverage metrics are computed as `FC = D/T`, `TC = D/(T-U)`, and `AE = (D+U)/T`, where D is detected, U is undetectable, and T is the evaluated fault count. The text report includes the local run date; the JSON report contains the fault statuses and generated patterns.
 
 ## Build and run the tests
 
-The seven C++ module suites cover 2,265 assertions. Build commands, test scope, and expected results are documented in [`tests/README.md`](tests/README.md). After building the integrated CLI, run its end-to-end checks with:
+The seven C++ module suites cover 2,333 assertions. Build commands, test scope, and expected results are documented in [`tests/README.md`](tests/README.md). After building the integrated CLI, run its end-to-end checks with:
 
 ```powershell
 .\tests\main_cli_tests.ps1
@@ -144,14 +146,14 @@ Latest measured test coverage:
 |---|---|---:|---:|
 | c17 | None | 34/0/0 of 34 | 100.00% |
 | c432 | Structural | 520/0/4 of 524 | 99.24% |
-| c499 | None | 990/0/8 of 998 | 99.20% |
+| c499 | Structural | 750/8/0 of 758 | 100.00% |
 | c880 | Structural | 942/0/0 of 942 | 100.00% |
 | c1908 | Structural | 1,864/0/15 of 1,879 | 99.20% |
 | c2670 | Structural | 2,590/3/154 of 2,747 | 94.39% |
 | c6288 | Structural | 7,710/30/4 of 7,744 | 99.95% |
 | c7552 | Structural | 7,160/0/390 of 7,550 | 94.83% |
 
-c499's structural-collapse run reached 98.94%; the selected uncollapsed run reached 99.20%. c2670, c6288, and c7552 still have unresolved faults under the tested budgets. The full configuration, FC/TC/AE metrics, statuses, and reproduction command are in [`reports/benchmarks/iscas85/README.md`](reports/benchmarks/iscas85/README.md).
+c499 reached 100% test coverage in both modes. Eight unobservable SA1 branches account for the difference between test coverage and fault coverage (98.94% structural, 99.20% uncollapsed). c2670, c6288, and c7552 still have unresolved faults under the tested budgets. The full configuration, FC/TC/AE metrics, statuses, and reproduction command are in [`reports/benchmarks/iscas85/README.md`](reports/benchmarks/iscas85/README.md).
 
 ## Known limitations
 

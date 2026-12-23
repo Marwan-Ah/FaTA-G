@@ -23,12 +23,12 @@ New-Item -ItemType Directory -Force build/bin | Out-Null
 | Simulation | 1,809 | Gate truth tables, 2/3/5-valued logic, c17 vectors, packed boundaries |
 | Fault model | 49 | Stem/branch sites, stuck-at pairs, structural equivalence, c17 counts |
 | Fault simulation | 158 | Fault injection, dropping, packed patterns, independent scalar oracle |
-| ATPG | 162 | Detection, redundancy/abort distinction, determinism, X-fill, compaction |
-| Report | 9 | Text/JSON values, escaping, coverage groups, accounting checks |
-| **C++ total** | **2,265** | Seven independently compiled executables |
-| CLI integration | Script checks | Help, exit codes, no partial reports, c17 end-to-end report |
+| ATPG | 228 | Detection, redundancy/abort distinction, determinism, X-fill, compaction |
+| Report | 11 | Text/JSON values, escaping, coverage groups, accounting checks |
+| **C++ total** | **2,333** | Seven independently compiled executables |
+| CLI integration | Script checks | Help, exit codes, no partial reports, c17 report, default TC and AE targets |
 
-The CLI integration checks are separate from the 2,265 C++ assertions.
+The CLI integration checks are separate from the 2,333 C++ assertions.
 
 ## Build and run individual suites
 
@@ -107,7 +107,7 @@ Expected output includes `c17 detection table: detected=34, undetected=0` and `F
 
 ### ATPG
 
-Checks a detectable AND circuit, redundant-fault proof versus an aborted search, c17 generation, seeded repeatability, X-fill validation, collateral detections, compaction, and final-vector verification through fault simulation.
+Checks one-bit recovery with a partial 64-bit word, a detectable AND circuit, redundant-fault proof versus an aborted search, c17 generation, seeded repeatability, X-fill validation, collateral detections, compaction, and final-vector verification through fault simulation.
 
 ```powershell
 g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Isrc/parser -Isrc/circuit -Isrc/sim -Isrc/faults -Isrc/faultsim -Isrc/atpg `
@@ -118,7 +118,7 @@ if ($LASTEXITCODE -ne 0) { throw 'ATPG test build failed.' }
 .\build\bin\atpg_tests.exe
 ```
 
-Expected summary: `ATPG checks passed: 162`.
+Expected summary: `ATPG checks passed: 228`.
 
 ### Report
 
@@ -134,7 +134,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Report test build failed.' }
 .\build\bin/report_tests.exe
 ```
 
-Expected summary: `Report checks passed: 9`.
+Expected summary: `Report checks passed: 11`.
 
 ## CLI integration checks
 
@@ -150,7 +150,12 @@ The script creates its own scratch directory under `tmp/cli-tests`. It checks:
 2. Syntax, semantic, and missing-file errors return exit codes 2, 3, and 1.
 3. A parse failure does not leave partial text or JSON reports.
 4. c17 analysis returns all 34 uncollapsed faults as detected and writes both report formats; the compacted set has seven patterns.
+5. With the CLI defaults, c432, c499, and c880 each reach at least 99% test coverage and 99% ATPG effectiveness before rounding.
+
+## GUI and benchmark checks
+
+Run `py -3 tests/gui_api_tests.py` to build the local engine and test the dashboard API. The benchmark test counts the individual fault statuses and checks both 99% targets using the GUI defaults (structural collapse, seed 1, 4,096 random patterns, 1,000 backtracks per fault, 60 seconds). Run `py -3 tests/check_c499.py` for independent replay of the saved c499 reports.
 
 ## Latest verified result
 
-All seven module suites passed, totaling 2,265 assertions. CLI integration passed. The integrated executable was also run across c17 and the seven included ISCAS85 circuits; detailed coverage and per-fault statuses are documented in [`reports/benchmarks/iscas85/README.md`](../reports/benchmarks/iscas85/README.md).
+All seven module suites passed, totaling 2,333 assertions. CLI integration passed. The integrated executable was also run across c17 and the seven included ISCAS85 circuits; detailed coverage and per-fault statuses are documented in [`reports/benchmarks/iscas85/README.md`](../reports/benchmarks/iscas85/README.md).

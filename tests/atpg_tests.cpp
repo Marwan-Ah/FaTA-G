@@ -57,6 +57,49 @@ void test_proof_and_abort() {
             "search limit prevents a false undetectable proof");
 }
 
+void test_branch_masking_and_reconvergence() {
+    // One branch may be unobservable even though another path from the
+    // same source is observable. Check every fault against all PI vectors.
+    for (const auto& netlist : {
+        "INPUT(a)\nINPUT(b)\nOUTPUT(y)\nn=NOT(b)\nx=AND(a,n)\ny=AND(x,b)\nz=BUFF(a)\nOUTPUT(z)\n",
+        "INPUT(a)\nINPUT(b)\nOUTPUT(y)\nn=NOT(b)\nx=OR(a,n)\ny=OR(x,b)\nOUTPUT(a)\n",
+        "INPUT(a)\nINPUT(b)\nOUTPUT(y)\nx=AND(a,a)\ny=XOR(x,b)\n",
+        "INPUT(a)\nINPUT(b)\nOUTPUT(y)\nx=NAND(a,b)\ny=NOR(x,a)\n"}) {
+        const auto c = fatag::parse_text(netlist);
+        const auto m = fatag::build_fault_model(c, fatag::CollapseMode::None);
+        const auto& faults = m.uncollapsed_faults;
+        const auto truth = fatag::simulate_faults(c, m, faults, 4, {0b1100, 0b1010}, false);
+        fatag::AtpgOptions options;
+        options.random_pattern_count = 0;
+        const auto result = fatag::generate_tests(c, m, faults, options);
+        for (std::size_t i = 0; i < faults.size(); ++i) {
+            const auto expected = truth.faults[i].detected ? fatag::AtpgStatus::Detected
+                                                           : fatag::AtpgStatus::Undetectable;
+            require(result.faults[i].status == expected, "branch proof agrees with exhaustive simulation");
+        }
+    }
+}
+
+void test_one_bit_search() {
+    const auto c = fatag::parse_file("benchmarks/iscas85/c432.bench");
+    const auto m = fatag::build_fault_model(c);
+    const auto line = m.gate_input_line_ids[c.id_of.at("N198")][1];
+    const std::vector<fatag::StuckAtFault> target{{line, fatag::StuckValue::SA0}};
+    fatag::AtpgOptions options;
+    options.random_pattern_count = 65; // a partial last word must keep its padding clear
+    options.backtrack_limit = 1;
+    const auto r = fatag::generate_tests(c, m, target, options);
+    require(r.random_patterns_used == 65 && r.faults[0].backtracks > 0,
+            "the random phase and initial PI choice miss this branch");
+    require(r.faults[0].status == fatag::AtpgStatus::Detected && r.patterns.size() == 1,
+            "a one-bit neighbor detects the target after the search stalls");
+    const auto sim = fatag::simulate_faults(c, m, target, r.patterns.size(), pack(c, r.patterns), false);
+    require(sim.detected_count == 1, "the retained neighbor replays successfully");
+    options.backtrack_limit = 0;
+    require(fatag::generate_tests(c, m, target, options).faults[0].status == fatag::AtpgStatus::Aborted,
+            "zero search budget disables neighbor trials");
+}
+
 void test_c17_and_determinism() {
     const auto c = fatag::parse_file("benchmarks/iscas85/c17.bench");
     const auto m = fatag::build_fault_model(c, fatag::CollapseMode::None);
@@ -93,6 +136,8 @@ void test_c17_and_determinism() {
 int main() {
     test_detect_and_compact();
     test_proof_and_abort();
+    test_branch_masking_and_reconvergence();
+    test_one_bit_search();
     test_c17_and_determinism();
     std::cout << "ATPG checks passed: " << checks << '\n';
 }
