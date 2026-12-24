@@ -1,4 +1,4 @@
-"""Check c499 reports with a separate bit-parallel evaluator of its BENCH gates."""
+"""Check the latest c499 report with a separate bit-parallel evaluator of its BENCH gates."""
 from collections import defaultdict
 from pathlib import Path
 import json
@@ -66,37 +66,43 @@ for po in outputs:
 cut_mask = (1 << 256) - 1
 good_cut = simulate(cut, cut_mask)
 
-for name, total in [("c499", 758), ("c499-nocollapse", 998)]:
-    filename = Path("reports/benchmarks/iscas85") / (name + ".json")
-    data = json.loads(filename.read_bytes())
-    patterns = [v["bits"] for v in data["vectors"]]
-    table = data["detection_table"]
-    assert len(table) == total == data["faults"]["evaluated_total"]
-    assert len({(r["line_id"], r["type"]) for r in table}) == total
-    assert all(len(p) == len(inputs) and set(p) <= {"0", "1"} for p in patterns)
-    mask = (1 << len(patterns)) - 1
-    packed = {pi: sum(int(p[i]) << j for j, p in enumerate(patterns)) for i, pi in enumerate(inputs)}
-    good = simulate(packed, mask)
-    proven = 0
-    for row in table:
-        source, sink, pin = sites[row["line_id"]]
-        high = row["type"] == "SA1"
+filename = Path("reports/benchmarks/iscas85/c499.json")
+data = json.loads(filename.read_bytes())
+total = {"none": 998, "equivalence": 758}[data["faults"]["collapsing_method"]]
+patterns = [v["bits"] for v in data["vectors"]]
+table = data["detection_table"]
+assert len(table) == total == data["faults"]["evaluated_total"]
+rows = {(r["line_id"], r["type"]): r for r in table}
+assert len(rows) == total
+assert all(len(p) == len(inputs) and set(p) <= {"0", "1"} for p in patterns)
+mask = (1 << len(patterns)) - 1
+packed = {pi: sum(int(p[i]) << j for j, p in enumerate(patterns)) for i, pi in enumerate(inputs)}
+good = simulate(packed, mask)
+proven = 0
+# Replay the saved vectors against every physical fault, including any
+# equivalent faults omitted from a structural report.
+for line_id, (source, sink, pin) in enumerate(sites):
+    for kind in ("SA0", "SA1"):
+        row = rows.pop((line_id, kind), None)
+        high = kind == "SA1"
         faulty = simulate(packed, mask, (source, sink, pin, mask if high else 0))
         hits = 0
         for po in outputs:
             hits |= good[po] ^ faulty[po]
         assert hits.bit_length() <= len(patterns)
         if hits:
-            first = (hits & -hits).bit_length()
-            assert row["status"] == "DETECTED" and row["detecting_vector"] == "v%03d" % first, row
+            if row is not None:
+                first = (hits & -hits).bit_length()
+                assert row["status"] == "DETECTED" and row["detecting_vector"] == "v%03d" % first, row
         else:
-            assert row["status"] == "UNDETECTABLE" and row["detecting_vector"] is None, row
+            assert row and row["status"] == "UNDETECTABLE" and row["detecting_vector"] is None, row
             assert source in syndrome and sink in good_cut and high
             bad_cut = simulate(cut, cut_mask, (source, sink, pin, cut_mask))
             assert all(good_cut[n] == bad_cut[n] for n in corrections)
             proven += 1
-    assert proven == data["atpg"]["undetectable"] == 8
-    assert data["atpg"]["detected"] == total - proven
-    assert data["atpg"]["aborted"] == 0
-    assert data["coverage"]["TC"] == data["coverage"]["AE"] == "100.00%"
-    print(filename, 'checked', len(table), 'faults and all 256 syndromes per redundant branch')
+assert not rows
+assert proven == data["atpg"]["undetectable"] == 8
+assert data["atpg"]["detected"] == total - proven
+assert data["atpg"]["aborted"] == 0
+assert data["coverage"]["TC"] == data["coverage"]["AE"] == "100.00%"
+print(filename, 'checked', total, 'reported faults, 998 physical faults and 256 syndromes per redundant branch')

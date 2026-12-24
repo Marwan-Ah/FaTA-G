@@ -40,6 +40,10 @@ FaTA-G targets combinational circuits. Sequential elements such as DFFs are reje
 
 ## Web GUI
 
+**Reports** keeps one TXT and JSON pair per circuit. Each successful analysis replaces both files and refreshes the dashboard as soon as the circuit finishes. Failed or cancelled runs preserve the last successful result. Download a copy before rerunning if you need to compare settings.
+
+After updating the repository, restart the Python GUI server once to load any server changes. At the next analysis it checks the C++ sources and headers and rebuilds an outdated engine. If an executable was copied in with a newer timestamp, use **Build engine** to force a rebuild.
+
 The project includes a local dashboard for circuit inspection, input validation, single or batch analysis, and interactive TXT/JSON report review. The GUI uses only Python's standard library and runs on `127.0.0.1`; no cloud service or JavaScript package installation is required.
 
 Start it from PowerShell:
@@ -48,7 +52,7 @@ Start it from PowerShell:
 .\tools\run_gui.ps1
 ```
 
-The script opens `http://127.0.0.1:8765` in your browser. Keep the PowerShell window open while using the dashboard and press **Ctrl+C** there to stop it. The dashboard can build or refresh both C++ executables with the **Build engine** button. It can validate and analyze the eight included ISCAS85 benchmarks, accept custom `.bench` files, run a configurable batch, monitor/cancel a run, inspect fault statuses and compacted patterns, and download text and JSON reports. GUI-uploaded circuits are stored under `benchmarks/user-circuits/`; new GUI run reports are stored under `reports/gui-runs/`. Those user data directories are ignored by Git.
+The script opens `http://127.0.0.1:8765` in your browser. Keep the PowerShell window open while using the dashboard and press **Ctrl+C** there to stop it. The dashboard can build or refresh both C++ executables with the **Build engine** button. It can validate and analyze the eight included ISCAS85 benchmarks, accept custom `.bench` files, run a configurable batch, monitor/cancel a run, inspect fault statuses and compacted patterns, and download text and JSON reports. Built-in circuits update their tracked files in `reports/benchmarks/iscas85/`. Uploaded circuits use `benchmarks/user-circuits/` and save reports in `reports/gui-runs/`. Git ignores these two local directories.
 
 For troubleshooting and API details, see [`gui/README.md`](gui/README.md).
 
@@ -140,18 +144,18 @@ The seven C++ module suites cover 2,355 assertions. Build commands, test scope, 
 
 The larger primitive-gate circuits were obtained from [LogikBench's ISCAS85 directory](https://github.com/zeroasiccorp/logikbench/tree/main/logikbench/benchmarks/iscas85). Their source Verilog is preserved under `benchmarks/iscas85/source/`, and the conversion process is documented in [`benchmarks/iscas85/README.md`](benchmarks/iscas85/README.md).
 
-Latest measured test coverage:
+Test coverage measured on 2026-12-24 using the GUI defaults
 
 | Circuit | Selected fault mode | D/U/A | TC |
 |---|---|---:|---:|
-| c17 | None | 34/0/0 of 34 | 100.00% |
+| c17 | Structural | 22/0/0 of 22 | 100.00% |
 | c432 | Structural | 520/0/4 of 524 | 99.24% |
 | c499 | Structural | 750/8/0 of 758 | 100.00% |
 | c880 | Structural | 942/0/0 of 942 | 100.00% |
-| c1908 | Structural | 1,864/0/15 of 1,879 | 99.20% |
-| c2670 | Structural | 2,590/3/154 of 2,747 | 94.39% |
-| c6288 | Structural | 7,710/30/4 of 7,744 | 99.95% |
-| c7552 | Structural | 7,160/0/390 of 7,550 | 94.83% |
+| c1908 | Structural | 1,870/4/5 of 1,879 | 99.73% |
+| c2670 | Structural | 2,615/8/124 of 2,747 | 95.47% |
+| c6288 | Structural | 7,710/31/3 of 7,744 | 99.96% |
+| c7552 | Structural | 7,217/2/331 of 7,550 | 95.61% |
 
 c499 reached 100% test coverage in both modes. Eight unobservable SA1 branches account for the difference between test coverage and fault coverage (98.94% structural, 99.20% uncollapsed). c2670, c6288, and c7552 still have unresolved faults under the tested budgets. The full configuration, FC/TC/AE metrics, statuses, and reproduction command are in [`reports/benchmarks/iscas85/README.md`](reports/benchmarks/iscas85/README.md).
 

@@ -154,7 +154,7 @@ The script creates its own scratch directory under `tmp/cli-tests`. It checks:
 
 ## GUI and benchmark checks
 
-Run `py -3 tests/gui_api_tests.py` to build the local engine and test the dashboard API. The benchmark test counts the individual fault statuses and checks both 99% targets using the GUI defaults (structural collapse, seed 1, 4,096 random patterns, 1,000 backtracks per fault, 60 seconds). Run `py -3 tests/check_c499.py` for independent replay of the saved c499 reports.
+Run `py -3 tests/gui_api_tests.py` to build the local engine and test the dashboard API. The benchmark test counts the individual fault statuses and checks both 99% targets using the GUI defaults (structural collapse, seed 1, 4,096 random patterns, 1,000 backtracks per fault, 60 seconds). Run `py -3 tests/check_c499.py` for independent replay of the current c499 vectors against all 998 physical faults. GUI tests use an isolated workspace and check repeat runs, cancellation and failed replacements.
 
 ## Latest verified result
 

@@ -31,7 +31,7 @@ function go(view, addHistory = true) {
   $('#page-title').textContent = title; $('#sidebar').classList.remove('open');
   if (addHistory && location.hash !== `#${valid}`) history.pushState(null, '', `#${valid}`);
   window.scrollTo({top:0,behavior:'smooth'});
-  if (valid === 'reports' && !state.reports.length) loadReports();
+  if (valid === 'reports') showReportList();
 }
 
 function bindNavigation() {
@@ -52,7 +52,9 @@ async function loadHealth() {
     $('#engine-dot').className = `status-dot ${ready ? 'ready' : data.compiler ? '' : 'offline'}`;
     $('#engine-copy').textContent = ready ? 'Engine and netlist inspector ready.' : data.compiler ? 'Build the C++ engine to get started.' : 'Install g++ to compile the C++ engine.';
     $('#build-engine').textContent = ready ? 'Rebuild / refresh engine' : 'Build engine';
-    if (data.active_job) { state.activeJobId = data.active_job.id; showJobPanel(data.active_job); pollJob(); }
+    if (data.active_job && state.activeJobId !== data.active_job.id) {
+      state.activeJobId = data.active_job.id; showJobPanel(data.active_job); pollJob();
+    }
   } catch (error) { $('#engine-copy').textContent = 'Local service is unavailable.'; toast(error.message, 'error'); }
 }
 
@@ -69,9 +71,9 @@ async function loadOverview() {
 function renderMetrics(totals) {
   const metrics = [
     {label:'ISCAS85 circuits', value:fmt(totals.benchmarks), foot:'Built-in benchmark set', icon:'▦'},
-    {label:'Reference reports', value:fmt(totals.reports), foot:'TXT + JSON analysis records', icon:'▤'},
-    {label:'Faults evaluated', value:fmt(totals.faults), foot:`${fmt(totals.detected)} detected in selected baselines`, icon:'⌁'},
-    {label:'Average test coverage', value:`${Number(totals.coverage_average || 0).toFixed(2)}%`, foot:'Across available benchmark baselines', icon:'◔'},
+    {label:'Saved reports', value:fmt(totals.reports), foot:'Latest successful run per circuit', icon:'▤'},
+    {label:'Faults evaluated', value:fmt(totals.faults), foot:`${fmt(totals.detected)} detected in latest reports`, icon:'⌁'},
+    {label:'Average test coverage', value:`${Number(totals.coverage_average || 0).toFixed(2)}%`, foot:'Latest report per circuit', icon:'◔'},
   ];
   $('#overview-metrics').innerHTML = metrics.map(item => `<article class="metric-card"><div class="metric-top"><span>${esc(item.label)}</span><span class="metric-icon">${item.icon}</span></div><div class="metric-value">${item.value}</div><div class="metric-foot">${esc(item.foot)}</div></article>`).join('');
 }
@@ -198,16 +200,32 @@ function renderJob(job) {
   $('#job-elapsed').textContent = job.started_at ? `Started ${shortDate(job.started_at)}` : '';
   $('#job-log').textContent = job.log || 'Waiting for process output…';
   const done = !['queued','running'].includes(status); $('#cancel-job').hidden = done; $('#open-job-reports').hidden = !done || !(job.results || []).some(result => result.report_id);
-  $('#job-results').innerHTML = (job.results || []).map(result => `<div class="job-result-row"><strong>${esc(result.circuit)}</strong>${result.status==='completed'?`<span class="job-result-metric">${coverageSummary(result.metrics)} · ${fmt(result.metrics?.detected)} / ${fmt(result.metrics?.total)} detected</span>`:`<span class="${result.status==='failed'?'status-aborted':''}">${esc(result.error || result.status)}</span>`}</div>`).join('');
+  $('#job-results').innerHTML = (job.results || []).map(result => `<div class="job-result-row"><strong>${esc(result.circuit)}</strong>${result.status==='completed'?`<span class="job-result-metric">${coverageSummary(result.metrics)} · ${fmt(result.metrics?.detected)} / ${fmt(result.metrics?.total)} detected</span><button class="text-button" data-result-id="${esc(result.report_id)}">Open report ↗</button>`:`<span class="${result.status==='failed'?'status-aborted':''}">${esc(result.error || result.status)}</span>`}</div>`).join('');
 }
 
-async function pollJob() {
+async function pollJob(published = 0) {
   clearTimeout(state.jobTimer); if (!state.activeJobId) return;
+  const jobId = state.activeJobId;
   try {
-    const job = await api(`/api/jobs/${encodeURIComponent(state.activeJobId)}`); showJobPanel(job);
-    if (['queued','running'].includes(job.status)) state.jobTimer = setTimeout(pollJob,850);
+    const job = await api(`/api/jobs/${encodeURIComponent(jobId)}`);
+    if (state.activeJobId !== jobId) return;
+    showJobPanel(job);
+    const ready = job.results.filter(result => result.report_id);
+    const running = ['queued','running'].includes(job.status);
+    if (ready.length > published || !running) {
+      await Promise.all([loadOverview(), loadReports()]);
+      if (state.activeJobId !== jobId) return;
+      const current = state.currentReport;
+      if (current) {
+        const source = reportSummary(current.data).circuit.replaceAll('\\', '/');
+        const latest = ready.slice(published).find(result => result.summary.circuit === source);
+        if (latest && $('#view-reports').classList.contains('active'))
+          openReport(latest.report_id);
+      }
+    }
+    if (running) state.jobTimer = setTimeout(() => pollJob(ready.length), 850);
     else {
-      state.activeJobId = null; await loadOverview(); await loadReports();
+      state.activeJobId = null;
       toast(job.status === 'completed' ? 'Analysis finished. Reports are ready to inspect.' : `Analysis ${job.status.replaceAll('_',' ')}. See the engine output for details.`, job.status === 'completed' ? 'success' : '');
     }
   } catch (error) { toast(error.message,'error'); }
@@ -235,11 +253,34 @@ function renderReportsTable() {
 
 async function openReport(id) {
   go('reports'); $('#report-list-view').hidden = true; $('#report-detail-view').hidden = false; $('#report-detail-view').innerHTML = '<div class="panel empty-inline">Loading report details…</div>';
-  try { state.currentReport = await api(`/api/report?id=${encodeURIComponent(id)}`); state.faultPage = 0; state.faultFilter='all'; state.faultQuery=''; state.showAllPatterns=false; renderReportDetail(); }
+  try {
+    const report = await api(`/api/report?id=${encodeURIComponent(id)}`);
+    if (report.data.schema === 'FaTA-G-report-v1') report.data = legacyReportView(report.data);
+    state.currentReport = report; state.faultPage = 0; state.faultFilter='all'; state.faultQuery=''; state.showAllPatterns=false;
+    renderReportDetail();
+  }
   catch (error) { $('#report-detail-view').innerHTML = `<div class="panel no-data">${esc(error.message)}</div><button class="button button-secondary" id="back-reports">← All reports</button>`; $('#back-reports').addEventListener('click',showReportList); }
 }
 
 function showReportList() { $('#report-detail-view').hidden = true; $('#report-list-view').hidden = false; state.currentReport=null; }
+
+// Only adapt the display. The download still contains the original engine output.
+function legacyReportView(data) {
+  const s = data.summary, f = data.faults;
+  const vectorId = n => 'v' + String(n).padStart(3, '0');
+  return {
+    circuit: {...s, source: s.circuit, netlist: s.circuit.split(/[\\/]/).pop()},
+    faults: {evaluated_total: f.total, collapsing_method: s.collapse === 'structural' ? 'equivalence' : s.collapse,
+      evaluated_list: s.collapse === 'none' ? 'uncollapsed' : 'collapsed'},
+    atpg: {...s, ...f, random_pattern_budget: s.random_pattern_count,
+      patterns_before_compaction: data.patterns_before_compaction, patterns_after_compaction: data.patterns_after_compaction.length},
+    coverage: {...f, by_driver_and_level: data.coverage_by_driver_and_level},
+    detection_table: data.fault_results.map((row, i) => ({...row, type: row.stuck_at,
+      fault_id: 'F' + String(i + 1).padStart(3, '0'), line: row.line_id,
+      detecting_vector: row.first_detecting_vector ? vectorId(row.first_detecting_vector) : null})),
+    vectors: data.patterns_after_compaction.map((bits, i) => ({bits, id: vectorId(i + 1)}))
+  };
+}
 
 // Flattened views of a v2 report JSON (circuit, faults, atpg, coverage, detection_table, vectors).
 function reportSummary(data) {
@@ -394,7 +435,14 @@ function wireControls() {
   $('#run-selected').addEventListener('click',()=>startRun([$('#analysis-circuit').value]));
   $('#run-all').addEventListener('click',()=>{const ids=state.circuits.filter(item=>item.kind==='ISCAS85 benchmark').map(item=>item.id);if(!ids.length){toast('No built-in ISCAS85 benchmarks are available.','error');return;}if(confirm(`Run all ${ids.length} ISCAS85 circuits sequentially with the settings shown? Large circuits may take several minutes.`))startRun(ids);});
   $('#cancel-job').addEventListener('click',cancelJob);
-  $('#open-job-reports').addEventListener('click',()=>{go('reports');showReportList();});
+  $('#job-results').addEventListener('click', event => {
+    const button = event.target.closest('[data-result-id]');
+    if (button) openReport(button.dataset.resultId);
+  });
+  $('#open-job-reports').addEventListener('click', () => {
+    $('#report-search').value = ''; $('#report-filter').value = 'all';
+    go('reports'); renderReportsTable();
+  });
   $('#circuit-search').addEventListener('input',renderCircuitCards);
   $('#report-search').addEventListener('input',renderReportsTable);
   $('#report-filter').addEventListener('change',renderReportsTable);

@@ -11,11 +11,13 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import uuid
 import webbrowser
 from datetime import datetime
+from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -45,6 +47,8 @@ INCLUDES = [
 
 JOBS: dict[str, dict[str, Any]] = {}
 JOBS_LOCK = threading.RLock()
+BUILD_LOCK = threading.RLock()
+REPORT_LOCK = threading.RLock()
 
 
 class ApiError(Exception):
@@ -81,10 +85,13 @@ def json_load(path: Path) -> dict[str, Any] | None:
 
 
 REPORT_SCHEMA = "FaTA-G-report-v2"
+LEGACY_SCHEMA = "FaTA-G-report-v1"
 
 
 def report_summary(data: dict[str, Any]) -> dict[str, Any]:
-    """Circuit and run settings of a v2 report, flattened for the dashboard."""
+    """Circuit and run settings, flattened for the dashboard."""
+    if data["schema"] == LEGACY_SCHEMA:
+        return data["summary"]
     circuit = data.get("circuit", {})
     atpg = data.get("atpg", {})
     method = data.get("faults", {}).get("collapsing_method")
@@ -102,7 +109,9 @@ def report_summary(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def report_metrics(data: dict[str, Any]) -> dict[str, Any]:
-    """Fault counts and FC/TC/AE of a v2 report."""
+    """Fault counts and FC/TC/AE for both saved formats."""
+    if data["schema"] == LEGACY_SCHEMA:
+        return data["faults"]
     atpg = data.get("atpg", {})
     coverage = data.get("coverage", {})
     return {"total": data.get("faults", {}).get("evaluated_total"),
@@ -111,55 +120,76 @@ def report_metrics(data: dict[str, Any]) -> dict[str, Any]:
             "TC": coverage.get("TC"), "AE": coverage.get("AE")}
 
 
-def report_records() -> list[dict[str, Any]]:
-    records = []
-    if not REPORT_ROOT.exists():
-        return records
-    for json_path in REPORT_ROOT.rglob("*.json"):
-        if GUI_REPORT_ROOT in json_path.parents and json_path.name.endswith(".tmp"):
-            continue
-        data = json_load(json_path)
-        if not data or data.get("schema") != REPORT_SCHEMA:
-            continue
-        txt_path = json_path.with_suffix(".txt")
-        summary = report_summary(data)
-        records.append({
-            "id": relative(json_path),
-            "text_available": txt_path.is_file(),
-            "circuit": Path(str(summary.get("circuit", json_path.stem))).stem,
-            "source": summary.get("circuit", ""),
-            "collapse": summary.get("collapse", "unknown"),
-            "seed": summary.get("seed"),
-                "summary": {key: summary.get(key) for key in (
-                    "primary_inputs", "primary_outputs", "gates", "nets", "lines")},
-            "metrics": report_metrics(data),
-            "patterns": [vector.get("bits", "") for vector in data.get("vectors", [])],
-            "modified": datetime.fromtimestamp(json_path.stat().st_mtime).astimezone().isoformat(timespec="seconds"),
-            "bytes": json_path.stat().st_size,
-        })
-    return sorted(records, key=lambda item: item["modified"], reverse=True)
+def report_error(data: dict[str, Any] | None) -> str | None:
+    if not data:
+        return "Missing or unreadable JSON report."
+    schema = data.get("schema")
+    if schema not in (REPORT_SCHEMA, LEGACY_SCHEMA):
+        return f"Unsupported report format {schema!r}. Rebuild the engine."
+    legacy = schema == LEGACY_SCHEMA
+    sections = ("summary", "faults") if legacy else ("circuit", "faults", "atpg", "coverage")
+    if any(not isinstance(data.get(key), dict) for key in sections):
+        return "Missing report sections."
+    source = report_summary(data).get("circuit")
+    rows = data.get("fault_results" if legacy else "detection_table")
+    vectors = data.get("patterns_after_compaction" if legacy else "vectors")
+    if not isinstance(source, str) or not source or not isinstance(rows, list) or not isinstance(vectors, list):
+        return "Missing circuit, detection table or vectors."
+    metrics = report_metrics(data)
+    counts = [metrics.get(k) for k in ("detected", "undetectable", "aborted")]
+    if (any(type(n) is not int or n < 0 for n in counts)
+            or sum(counts) != metrics.get("total") or len(rows) != sum(counts)):
+        return "Inconsistent fault totals in the report."
+    return None
 
 
-def baseline_report(records: list[dict[str, Any]], circuit: str, source_id: str) -> dict[str, Any] | None:
-    options = [record for record in records if record["circuit"].casefold() == circuit.casefold()
-               and str(record.get("source", "")).replace("\\", "/") == source_id]
-    if not options:
+@lru_cache(maxsize=512)
+def report_record(path: Path, modified_ns: int, size: int) -> dict[str, Any] | None:
+    # Cache only the header. Fetch vectors and individual faults when opened.
+    data = json_load(path)
+    if report_error(data):
         return None
-    return options[0]
+    summary = report_summary(data)
+    source = summary["circuit"].replace("\\", "/")
+    return {
+        "id": relative(path), "schema": data["schema"], "source": source,
+        "circuit": Path(source).stem, "collapse": summary.get("collapse", "unknown"),
+        "seed": summary.get("seed"), "metrics": report_metrics(data),
+        "summary": {key: summary.get(key) for key in (
+            "primary_inputs", "primary_outputs", "gates", "nets", "lines")},
+        "modified": datetime.fromtimestamp(modified_ns / 1e9).astimezone().isoformat(),
+        "bytes": size,
+    }
 
 
-def benchmark_list() -> list[dict[str, Any]]:
-    records = report_records()
+def report_records() -> list[dict[str, Any]]:
+    entries = []
+    with REPORT_LOCK:
+        for path in REPORT_ROOT.rglob("*.json"):
+            stat = path.stat()
+            record = report_record(path, stat.st_mtime_ns, stat.st_size)
+            if record:
+                entries.append((stat.st_mtime_ns, {**record, "text_available": path.with_suffix(".txt").is_file()}))
+    entries.sort(key=lambda pair: pair[0], reverse=True)
+    latest = {}
+    for _, record in entries:
+        latest.setdefault(record["source"], record)
+    return list(latest.values())
+
+
+def benchmark_list(records: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    if records is None:
+        records = report_records()
+    latest = {r["source"]: r for r in records}
     items = []
     for source_id, path in known_benchmarks().items():
-        base = baseline_report(records, path.stem, source_id)
         items.append({
             "id": source_id,
             "name": path.stem,
             "filename": path.name,
             "kind": "Custom circuit" if USER_BENCH_ROOT in path.parents else "ISCAS85 benchmark",
             "bytes": path.stat().st_size,
-            "report": base,
+            "report": latest.get(source_id),
         })
     return sorted(items, key=lambda item: (item["kind"] != "ISCAS85 benchmark", item["name"].casefold()))
 
@@ -191,6 +221,11 @@ def compile_target(source_files: list[str], target: Path, compiler: str) -> tupl
 
 
 def build_project() -> dict[str, Any]:
+    with BUILD_LOCK:
+        return compile_project()
+
+
+def compile_project() -> dict[str, Any]:
     compiler = compiler_path()
     if not compiler:
         raise ApiError(503, "g++ was not found. Install a C++17 compiler, then retry Build engine.")
@@ -209,8 +244,15 @@ def build_project() -> dict[str, Any]:
 
 
 def ensure_binaries() -> None:
-    if not CLI_EXE.is_file() or not PARSER_EXE.is_file():
-        build_project()
+    # A pull can change the report schema while leaving an old executable in build/.
+    with BUILD_LOCK:
+        if CLI_EXE.is_file() and PARSER_EXE.is_file():
+            built = CLI_EXE.stat().st_mtime_ns
+            sources = [ROOT / path for path in CLI_SOURCES]
+            sources.extend((ROOT / "src").rglob("*.hpp"))
+            if all(path.stat().st_mtime_ns <= built for path in sources):
+                return
+        compile_project()
 
 
 def parse_options(raw: Any) -> dict[str, Any]:
@@ -304,19 +346,49 @@ def active_job() -> dict[str, Any] | None:
         return next((job for job in JOBS.values() if job["status"] in {"queued", "running"}), None)
 
 
+def publish_report(pending: Path, target: Path) -> None:
+    """Publish JSON last and roll back the text if JSON replacement fails."""
+    text = target.with_suffix(".txt")
+    previous = pending.parent / "previous.txt"
+    with REPORT_LOCK:
+        if text.exists():
+            shutil.copyfile(text, previous)
+        pending.with_suffix(".txt").replace(text)
+        try:
+            pending.replace(target)
+        except OSError:
+            if previous.exists():
+                previous.replace(text)
+            else:
+                text.unlink(missing_ok=True)
+            raise
+        report_record.cache_clear()
+
+
 def run_one(job: dict[str, Any], source_id: str, index: int, total: int) -> dict[str, Any]:
     source = safe_benchmark(source_id)
-    output_dir = GUI_REPORT_ROOT / job["id"]
+    # Separate libraries so a user upload named c17.bench cannot replace ISCAS85 c17.
+    output_dir = REPORT_ROOT / "benchmarks" / "iscas85" if source.parent == BENCH_ROOT else GUI_REPORT_ROOT
     output_dir.mkdir(parents=True, exist_ok=True)
+    target = output_dir / f"{source.stem}.json"
+    try:
+        with tempfile.TemporaryDirectory(dir=output_dir, prefix=".pending-") as scratch:
+            return run_staged(job, source, index, total, Path(scratch) / "result.pending", target)
+    except OSError as error:
+        return {"circuit": source.stem, "status": "failed", "error": str(error)}
+
+
+def run_staged(job: dict[str, Any], source: Path, index: int, total: int,
+               pending_path: Path, json_path: Path) -> dict[str, Any]:
     stem = source.stem
-    text_path, json_path = output_dir / f"{stem}.txt", output_dir / f"{stem}.json"
+    text_path = pending_path.with_suffix(".txt")
     options = job["options"]
     command = [str(CLI_EXE), "--input", source.relative_to(ROOT).as_posix(),
                "--seed", str(options["seed"]), "--collapse", options["collapse"],
                "--random-patterns", str(options["random_patterns"]),
                "--backtrack-limit", str(options["backtrack_limit"]),
                "--time-limit", str(options["time_limit"]), "--x-fill", options["x_fill"],
-               "--text", str(text_path), "--json", str(json_path)]
+               "--text", str(text_path), "--json", str(pending_path)]
     if options["no_drop"]:
         command.append("--no-drop")
     with JOBS_LOCK:
@@ -366,11 +438,22 @@ def run_one(job: dict[str, Any], source_id: str, index: int, total: int) -> dict
         return {"circuit": source.stem, "status": "failed", "error": "The GUI safety timeout expired."}
     if return_code != 0:
         return {"circuit": source.stem, "status": "failed", "error": f"FaTA-G exited with code {return_code}."}
-    data = json_load(json_path)
-    if not data or data.get("schema") != REPORT_SCHEMA:
-        return {"circuit": source.stem, "status": "failed", "error": "The CLI did not produce a valid report."}
+    data = json_load(pending_path)
+    error = report_error(data)
+    if not error and report_summary(data)["circuit"].replace("\\", "/") != relative(source):
+        error = "The report belongs to a different circuit."
+    if not error and (not text_path.is_file() or not text_path.stat().st_size):
+        error = "The engine did not write the text report."
+    if error:
+        append_log(job, f"{stem}: {error}\n")
+        return {"circuit": stem, "status": "failed", "error": error}
+    # The catalog sees the new run only after both files are complete.
+    with JOBS_LOCK:
+        if job["cancel_event"].is_set():
+            return {"circuit": stem, "status": "cancelled"}
+        publish_report(pending_path, json_path)
     return {"circuit": source.stem, "status": "completed",
-            "report_id": relative(json_path), "text_id": relative(text_path),
+            "report_id": relative(json_path), "text_id": relative(json_path.with_suffix(".txt")),
             "metrics": report_metrics(data), "summary": report_summary(data)}
 
 
@@ -451,22 +534,17 @@ class Handler(BaseHTTPRequestHandler):
                                 "active_job": public_job(active_job()) if active_job() else None})
             elif path == "/api/overview":
                 records = report_records()
-                benchmarks = benchmark_list()
+                benchmarks = benchmark_list(records)
                 totals = {"benchmarks": len([item for item in benchmarks if item["kind"] == "ISCAS85 benchmark"]),
                           "reports": len(records), "gates": 0, "detected": 0, "faults": 0,
                           "coverage_average": 0.0}
                 coverage = []
-                seen = set()
                 for item in benchmarks:
                     report = item["report"]
-                    if not report or item["name"] in seen:
+                    if not report:
                         continue
-                    seen.add(item["name"])
-                    data = json_load(ROOT / report["id"])
-                    if not data:
-                        continue
-                    metrics = report_metrics(data)
-                    totals["gates"] += int(report_summary(data).get("gates") or 0)
+                    metrics = report["metrics"]
+                    totals["gates"] += int(report["summary"].get("gates") or 0)
                     totals["detected"] += int(metrics.get("detected") or 0)
                     totals["faults"] += int(metrics.get("total") or 0)
                     try:
@@ -484,11 +562,13 @@ class Handler(BaseHTTPRequestHandler):
                 target = (ROOT / report_id).resolve()
                 if not target.is_relative_to(REPORT_ROOT.resolve()) or target.suffix.casefold() != ".json" or not target.is_file():
                     raise ApiError(404, "Report was not found.")
-                data = json_load(target)
-                if not data or data.get("schema") != REPORT_SCHEMA:
-                    raise ApiError(422, "Report JSON is invalid or uses an unsupported schema.")
-                text_path = target.with_suffix(".txt")
-                text = text_path.read_text(encoding="utf-8", errors="replace") if text_path.is_file() else ""
+                with REPORT_LOCK:
+                    data = json_load(target)
+                    error = report_error(data)
+                    if error:
+                        raise ApiError(422, error)
+                    text_path = target.with_suffix(".txt")
+                    text = text_path.read_text(encoding="utf-8", errors="replace") if text_path.is_file() else ""
                 self.send_json({"id": relative(target), "text_id": relative(text_path) if text_path.is_file() else None,
                                 "name": target.stem, "data": data, "text": text})
             elif path == "/api/download":
@@ -502,8 +582,10 @@ class Handler(BaseHTTPRequestHandler):
                 target = target if fmt == "json" else target.with_suffix(".txt")
                 if not target.is_file():
                     raise ApiError(404, "Requested report file is unavailable.")
-                body = target.read_bytes()
+                with REPORT_LOCK:
+                    body = target.read_bytes()
                 self.send_response(200)
+                self.send_header("Cache-Control", "no-store")
                 self.send_header("Content-Type", "application/json; charset=utf-8" if fmt == "json" else "text/plain; charset=utf-8")
                 self.send_header("Content-Disposition", f'attachment; filename="{target.name}"')
                 self.send_header("Content-Length", str(len(body)))
@@ -583,8 +665,6 @@ class Handler(BaseHTTPRequestHandler):
                     safe_benchmark(source_id)
                 if active_job():
                     raise ApiError(409, "Another analysis is already running. Wait for it to finish or cancel it.")
-                if not CLI_EXE.is_file():
-                    ensure_binaries()
                 options = parse_options(body.get("options", {}))
                 job_id = datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:8]
                 job = {"id": job_id, "status": "queued", "kind": "batch" if len(source_ids) > 1 else "single",

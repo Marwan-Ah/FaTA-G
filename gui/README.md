@@ -28,7 +28,7 @@ The interface checks for `g++`, `build/bin/fata-g.exe`, and `build/bin/fata-g-pa
 - Single-circuit and sequential all-benchmark runs with configurable fault collapse, random pattern budget, backtrack cap, time budget, seed, X-fill, and fault dropping.
 - Live job status, progress, captured engine output, sequential batch summaries, and cancellation.
 - Report explorer with TXT/JSON downloads, FC/TC/AE counts, circuit dimensions, coverage by gate and level, compacted patterns, and paginated/filterable per-fault results.
-- GUI-created report pairs are written under `reports/gui-runs/<run-id>/` and ignored by Git. The existing committed reports remain available in the report explorer.
+- Each successful GUI run replaces one TXT/JSON pair for that circuit. ISCAS85 results update the tracked files in `reports/benchmarks/iscas85/`. Uploaded circuits use the Git-ignored `reports/gui-runs/` folder. A failed or cancelled analysis leaves the previous pair intact.
 
 ## Run the GUI integration tests
 
@@ -38,7 +38,7 @@ From the repository root:
 py -3 tests/gui_api_tests.py
 ```
 
-The test runner starts an isolated local server on an available port, compiles both C++ executables, exercises the dashboard and report API, validates valid and invalid netlists, executes a small batch, verifies the generated report pair, and checks cancellation and invalid settings.
+The test runner copies the engine, benchmarks and reports into a temporary workspace so the tests preserve your results. It starts an isolated local server on an available port, compiles both C++ executables, exercises the dashboard and report API, validates valid and invalid netlists, executes a small batch, verifies the generated report pair, and checks cancellation and invalid settings.
 
 ## Local API
 
@@ -59,4 +59,4 @@ The HTML application uses these same-origin endpoints:
 | `GET /api/jobs` and `GET /api/jobs/<id>` | Inspect run and batch status |
 | `POST /api/jobs/<id>/cancel` | Cancel an active run |
 
-The server accepts only loopback bind addresses. Uploaded files and run artifacts stay in the repository's local data directories; they are not committed unless the user explicitly adds them.
+The server accepts only loopback bind addresses. Uploaded files and their reports stay in local directories ignored by Git.

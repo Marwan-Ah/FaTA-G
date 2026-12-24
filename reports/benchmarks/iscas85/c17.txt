@@ -1,7 +1,7 @@
 ========================================================
   FaTA-G Fault Analysis Report
    Netlist : c17.bench
-   Date    : 2026-12-24 08:10
+   Date    : 2026-12-24 18:30
 ========================================================
 
 1. CIRCUIT STATISTICS
@@ -17,20 +17,20 @@
    Uncollapsed faults   : 34
    Uncollapsed SA0      : 17
    Uncollapsed SA1      : 17
-   Collapsing method    : none
-   Collapsed faults     : 34
-   Collapsed SA0        : 17
-   Collapsed SA1        : 17
-   Evaluated list       : uncollapsed
+   Collapsing method    : equivalence
+   Collapsed faults     : 22
+   Collapsed SA0        : 11
+   Collapsed SA1        : 11
+   Evaluated list       : collapsed
 
 3. TEST PATTERN GENERATION
    Algorithm                    : Random patterns + PODEM-style guided search
-   Seed                         : 7
-   Backtrack limit              : 5000
-   Time limit (s)               : 120
-   Patterns (before compaction) : 8
-   Patterns (after compaction)  : 7
-   Faults detected              : 34
+   Seed                         : 1
+   Backtrack limit              : 1000
+   Time limit (s)               : 60
+   Patterns (before compaction) : 32
+   Patterns (after compaction)  : 6
+   Faults detected              : 22
    Undetectable                 : 0
    Aborted                      : 0
    CPU time (s)                 : 0.00
@@ -47,45 +47,32 @@
 5. DETECTION TABLE (first detecting vector)
    Fault id | Line                | Type | Detecting vector(s)
    F001     | G1gat               | SA0  | v001
-   F002     | G1gat               | SA1  | v004
-   F003     | G2gat               | SA0  | v002
-   F004     | G2gat               | SA1  | v001
+   F002     | G1gat               | SA1  | v002
+   F003     | G2gat               | SA0  | v004
+   F004     | G2gat               | SA1  | v002
    F005     | G3gat               | SA0  | v001
-   F006     | G3gat               | SA1  | v003
-   F007     | G6gat               | SA0  | v004
+   F006     | G3gat               | SA1  | v006
+   F007     | G3gat -> G11gat[1]  | SA0  | v001
    F008     | G6gat               | SA1  | v005
-   F009     | G7gat               | SA0  | v003
-   F010     | G7gat               | SA1  | v001
-   F011     | G10gat              | SA0  | v003
-   F012     | G10gat              | SA1  | v001
-   F013     | G11gat              | SA0  | v002
-   F014     | G11gat              | SA1  | v004
-   F015     | G16gat              | SA0  | v001
-   F016     | G16gat              | SA1  | v002
-   F017     | G19gat              | SA0  | v001
-   F018     | G19gat              | SA1  | v003
-   F019     | G22gat              | SA0  | v001
-   F020     | G22gat              | SA1  | v003
-   F021     | G23gat              | SA0  | v002
-   F022     | G23gat              | SA1  | v001
-   F023     | G3gat -> G10gat[2]  | SA0  | v001
-   F024     | G3gat -> G10gat[2]  | SA1  | v006
-   F025     | G3gat -> G11gat[1]  | SA0  | v004
-   F026     | G3gat -> G11gat[1]  | SA1  | v003
-   F027     | G11gat -> G16gat[2] | SA0  | v002
-   F028     | G11gat -> G16gat[2] | SA1  | v007
-   F029     | G11gat -> G19gat[1] | SA0  | v003
-   F030     | G11gat -> G19gat[1] | SA1  | v004
-   F031     | G16gat -> G22gat[2] | SA0  | v003
-   F032     | G16gat -> G22gat[2] | SA1  | v002
-   F033     | G16gat -> G23gat[1] | SA0  | v001
-   F034     | G16gat -> G23gat[1] | SA1  | v002
+   F009     | G11gat -> G19gat[1] | SA0  | v006
+   F010     | G7gat               | SA1  | v002
+   F011     | G10gat              | SA0  | v002
+   F012     | G11gat              | SA0  | v004
+   F013     | G16gat              | SA0  | v001
+   F014     | G16gat -> G23gat[1] | SA0  | v001
+   F015     | G22gat              | SA0  | v001
+   F016     | G23gat              | SA0  | v004
+   F017     | G3gat -> G10gat[2]  | SA1  | v006
+   F018     | G3gat -> G11gat[1]  | SA1  | v006
+   F019     | G11gat -> G16gat[2] | SA1  | v001
+   F020     | G11gat -> G19gat[1] | SA1  | v003
+   F021     | G16gat -> G22gat[2] | SA1  | v004
+   F022     | G16gat -> G23gat[1] | SA1  | v004
 
 APPENDIX A: TEST VECTORS
-   v001 10100
-   v002 01000
-   v003 00011
-   v004 00111
-   v005 00101
-   v006 10000
-   v007 01110
+   v001 11110
+   v002 00100
+   v003 00111
+   v004 11000
+   v005 01101
+   v006 10011
