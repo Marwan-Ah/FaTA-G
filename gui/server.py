@@ -80,6 +80,37 @@ def json_load(path: Path) -> dict[str, Any] | None:
         return None
 
 
+REPORT_SCHEMA = "FaTA-G-report-v2"
+
+
+def report_summary(data: dict[str, Any]) -> dict[str, Any]:
+    """Circuit and run settings of a v2 report, flattened for the dashboard."""
+    circuit = data.get("circuit", {})
+    atpg = data.get("atpg", {})
+    method = data.get("faults", {}).get("collapsing_method")
+    summary = {key: circuit.get(key) for key in (
+        "primary_inputs", "primary_outputs", "gates", "nets", "lines")}
+    summary.update({
+        "circuit": circuit.get("source", circuit.get("netlist", "")),
+        "collapse": "structural" if method == "equivalence" else (method or "unknown"),
+        "seed": atpg.get("seed"),
+        "backtrack_limit": atpg.get("backtrack_limit"),
+        "random_pattern_count": atpg.get("random_pattern_budget"),
+        "random_patterns_used": atpg.get("random_patterns_used"),
+    })
+    return summary
+
+
+def report_metrics(data: dict[str, Any]) -> dict[str, Any]:
+    """Fault counts and FC/TC/AE of a v2 report."""
+    atpg = data.get("atpg", {})
+    coverage = data.get("coverage", {})
+    return {"total": data.get("faults", {}).get("evaluated_total"),
+            "detected": atpg.get("detected"), "undetectable": atpg.get("undetectable"),
+            "aborted": atpg.get("aborted"), "FC": coverage.get("FC"),
+            "TC": coverage.get("TC"), "AE": coverage.get("AE")}
+
+
 def report_records() -> list[dict[str, Any]]:
     records = []
     if not REPORT_ROOT.exists():
@@ -88,11 +119,10 @@ def report_records() -> list[dict[str, Any]]:
         if GUI_REPORT_ROOT in json_path.parents and json_path.name.endswith(".tmp"):
             continue
         data = json_load(json_path)
-        if not data or data.get("schema") != "FaTA-G-report-v1":
+        if not data or data.get("schema") != REPORT_SCHEMA:
             continue
         txt_path = json_path.with_suffix(".txt")
-        summary = data.get("summary", {})
-        faults = data.get("faults", {})
+        summary = report_summary(data)
         records.append({
             "id": relative(json_path),
             "text_available": txt_path.is_file(),
@@ -102,8 +132,8 @@ def report_records() -> list[dict[str, Any]]:
             "seed": summary.get("seed"),
                 "summary": {key: summary.get(key) for key in (
                     "primary_inputs", "primary_outputs", "gates", "nets", "lines")},
-            "metrics": faults,
-            "patterns": data.get("patterns_after_compaction", []),
+            "metrics": report_metrics(data),
+            "patterns": [vector.get("bits", "") for vector in data.get("vectors", [])],
             "modified": datetime.fromtimestamp(json_path.stat().st_mtime).astimezone().isoformat(timespec="seconds"),
             "bytes": json_path.stat().st_size,
         })
@@ -337,11 +367,11 @@ def run_one(job: dict[str, Any], source_id: str, index: int, total: int) -> dict
     if return_code != 0:
         return {"circuit": source.stem, "status": "failed", "error": f"FaTA-G exited with code {return_code}."}
     data = json_load(json_path)
-    if not data or data.get("schema") != "FaTA-G-report-v1":
+    if not data or data.get("schema") != REPORT_SCHEMA:
         return {"circuit": source.stem, "status": "failed", "error": "The CLI did not produce a valid report."}
     return {"circuit": source.stem, "status": "completed",
             "report_id": relative(json_path), "text_id": relative(text_path),
-            "metrics": data.get("faults", {}), "summary": data.get("summary", {})}
+            "metrics": report_metrics(data), "summary": report_summary(data)}
 
 
 def run_job(job: dict[str, Any]) -> None:
@@ -435,11 +465,12 @@ class Handler(BaseHTTPRequestHandler):
                     data = json_load(ROOT / report["id"])
                     if not data:
                         continue
-                    totals["gates"] += int(data["summary"].get("gates", 0))
-                    totals["detected"] += int(data["faults"].get("detected", 0))
-                    totals["faults"] += int(data["faults"].get("total", 0))
+                    metrics = report_metrics(data)
+                    totals["gates"] += int(report_summary(data).get("gates") or 0)
+                    totals["detected"] += int(metrics.get("detected") or 0)
+                    totals["faults"] += int(metrics.get("total") or 0)
                     try:
-                        coverage.append(float(data["faults"].get("TC", "0%").rstrip("%")))
+                        coverage.append(float(metrics.get("TC", "0%").rstrip("%")))
                     except (ValueError, AttributeError):
                         pass
                 totals["coverage_average"] = round(sum(coverage) / len(coverage), 2) if coverage else 0
@@ -454,7 +485,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not target.is_relative_to(REPORT_ROOT.resolve()) or target.suffix.casefold() != ".json" or not target.is_file():
                     raise ApiError(404, "Report was not found.")
                 data = json_load(target)
-                if not data or data.get("schema") != "FaTA-G-report-v1":
+                if not data or data.get("schema") != REPORT_SCHEMA:
                     raise ApiError(422, "Report JSON is invalid or uses an unsupported schema.")
                 text_path = target.with_suffix(".txt")
                 text = text_path.read_text(encoding="utf-8", errors="replace") if text_path.is_file() else ""

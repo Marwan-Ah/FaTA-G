@@ -24,10 +24,28 @@ int main(){
     require(r.text.find("AND:100.00% INPUT:100.00%")!=std::string::npos,"coverage grouped by driver");
     require(r.text.find("F001     | a    | SA0  | v001")!=std::string::npos,"fault row references first compacted vector");
     require(r.text.find("v001 11")!=std::string::npos,"appendix identifies vector bits");
-    require(r.json.find("\"circuit\":\"tiny\\\"quoted.bench\"")!=std::string::npos,"JSON escapes quotes in paths");
-    require(r.json.find("\"FC\":\"100.00%\"")!=std::string::npos,"JSON includes formatted metrics");
-    require(r.json.find("\"patterns_after_compaction\":[\"11\",\"01\",\"10\"]")!=std::string::npos,
-            "JSON contains compacted PI vectors");
+    auto has=[&](const std::string& s){return r.json.find(s)!=std::string::npos;};
+    require(has("\"schema\":\"FaTA-G-report-v2\""),"JSON schema version");
+    for(const char* key:{"\"circuit\":{","\"faults\":{","\"atpg\":{","\"coverage\":{","\"detection_table\":[","\"vectors\":["})
+        require(has(key),std::string("JSON has spec 8.4 key ")+key);
+    for(const char* old:{"\"summary\"","\"fault_results\"","\"patterns_after_compaction\":[","\"coverage_by_driver_and_level\""})
+        require(!has(old),std::string("JSON dropped old key ")+old);
+    require(has("\"source\":\"tiny\\\"quoted.bench\""),"JSON escapes quotes in paths");
+    require(has("\"netlist\":\"tiny\\\"quoted.bench\""),"JSON netlist is the file name");
+    require(has("\"primary_inputs\":2,\"primary_outputs\":1,\"gates\":1"),"JSON circuit counts");
+    require(has("\"gate_types\":{\"AND\":1,\"OR\":0"),"JSON gate types");
+    require(has("\"uncollapsed\":{\"total\":6,\"sa0\":3,\"sa1\":3}"),"JSON uncollapsed fault counts");
+    require(has("\"collapsing_method\":\"none\""),"JSON collapsing method");
+    require(has("\"evaluated_list\":\"uncollapsed\",\"evaluated_total\":6"),"JSON evaluated list");
+    require(has("\"detected\":6,\"undetectable\":0,\"aborted\":0"),"JSON ATPG status counts sum to evaluated list");
+    require(has("\"patterns_before_compaction\":3,\"patterns_after_compaction\":3"),"JSON pattern counts");
+    require(has("\"FC\":\"100.00%\",\"TC\":\"100.00%\",\"AE\":\"100.00%\""),"JSON includes formatted metrics");
+    require(has("\"by_driver_type\":[{\"driver_type\":\"AND\",\"total\":2"),"JSON coverage by driver type");
+    require(has("\"by_level\":[{\"level\":0"),"JSON coverage by level");
+    require(has("{\"fault_id\":\"F001\",\"line\":\"a\",\"line_id\":0,\"type\":\"SA0\",\"status\":\"DETECTED\",\"detecting_vector\":\"v001\""),
+            "JSON detection table row");
+    require(has("\"vectors\":[{\"id\":\"v001\",\"bits\":\"11\"},{\"id\":\"v002\",\"bits\":\"01\"},{\"id\":\"v003\",\"bits\":\"10\"}]"),
+            "JSON contains compacted PI vectors with ids");
     auto bad=a;bad.pattern_count_after_compaction++;
     bool threw=false;try{fatag::validate_report_consistency(c,m.uncollapsed_faults,bad);}catch(const std::logic_error&){threw=true;}
     require(threw,"consistency validator rejects mismatched pattern count");

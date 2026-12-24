@@ -36,14 +36,17 @@ $runCode = Invoke-FaTa @('--input','benchmarks/iscas85/c17.bench','--collapse','
     '--backtrack-limit','5000','--x-fill','zero','--text',$reportTxt,'--json',$reportJson)
 if ($runCode -ne 0) { throw "c17 analysis returned $runCode" }
 $report = Get-Content $reportJson -Raw | ConvertFrom-Json
-if ($report.faults.total -ne 34 -or $report.faults.detected -ne 34 -or
-    $report.patterns_after_compaction.Count -ne 7) { throw 'c17 JSON metrics do not match expected results' }
+if ($report.faults.evaluated_total -ne 34 -or $report.atpg.detected -ne 34 -or
+    $report.vectors.Count -ne 7) { throw 'c17 JSON metrics do not match expected results' }
 foreach ($name in 'c432', 'c499', 'c880') {
     $reportTxt = Join-Path $scratch "$name.txt"
     $reportJson = Join-Path $scratch "$name.json"
     $runCode = Invoke-FaTa @('--input',"benchmarks/iscas85/$name.bench",'--text',$reportTxt,'--json',$reportJson)
     if ($runCode -ne 0) { throw "$name analysis returned $runCode" }
-    $metrics = (Get-Content $reportJson -Raw | ConvertFrom-Json).faults
+    $json = Get-Content $reportJson -Raw | ConvertFrom-Json
+    $metrics = [pscustomobject]@{ total = $json.faults.evaluated_total; detected = $json.atpg.detected
+        undetectable = $json.atpg.undetectable; aborted = $json.atpg.aborted
+        TC = $json.coverage.TC; AE = $json.coverage.AE }
     $testable = $metrics.total - $metrics.undetectable
     $resolved = $metrics.detected + $metrics.undetectable
     if ($testable -le 0 -or $resolved + $metrics.aborted -ne $metrics.total -or

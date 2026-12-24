@@ -1,1069 +1,1045 @@
-FaTA-G Fault Analysis and Test Pattern Generation
-Date : 2026-12-17
-Circuit : benchmarks/iscas85/c880.bench
-Primary inputs : 60
-Primary outputs : 26
-Gates : 383
-Gate types : AND:117 OR:29 NOT:63 NAND:87 NOR:61 XOR:0 XNOR:0 BUFF:26
-Nets : 443
-Lines : 880
-Levels (max depth) : 24
-Fault collapse : structural
-Faults evaluated : 942
-Detected : 942
-Undetectable : 0
-Aborted : 0
-Fault coverage (FC) : 100.00%
-Test coverage (TC) : 100.00%
-ATP effectiveness (AE) : 100.00%
-Patterns (before compaction) : 4101
-Patterns (after compaction) : 53
-Random patterns used : 4096
-Seed : 13
-Backtrack limit : 10000
+========================================================
+  FaTA-G Fault Analysis Report
+   Netlist : c880.bench
+   Date    : 2026-12-24 08:10
+========================================================
 
-Coverage by driver type and level
-Driver type : AND, Level : 1, Total : 29, Detected : 29, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : AND, Level : 2, Total : 1, Detected : 1, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : AND, Level : 3, Total : 6, Detected : 6, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : AND, Level : 4, Total : 10, Detected : 10, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : AND, Level : 8, Total : 2, Detected : 2, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : AND, Level : 10, Total : 48, Detected : 48, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : AND, Level : 18, Total : 1, Detected : 1, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : INPUT, Level : 0, Total : 419, Detected : 419, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NAND, Level : 1, Total : 29, Detected : 29, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NAND, Level : 2, Total : 33, Detected : 33, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NAND, Level : 4, Total : 7, Detected : 7, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NAND, Level : 5, Total : 14, Detected : 14, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NAND, Level : 6, Total : 4, Detected : 4, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NAND, Level : 7, Total : 16, Detected : 16, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NAND, Level : 8, Total : 48, Detected : 48, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NAND, Level : 9, Total : 32, Detected : 32, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NAND, Level : 12, Total : 10, Detected : 10, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NAND, Level : 13, Total : 1, Detected : 1, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NAND, Level : 14, Total : 6, Detected : 6, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NAND, Level : 15, Total : 1, Detected : 1, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NAND, Level : 16, Total : 11, Detected : 11, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NAND, Level : 17, Total : 3, Detected : 3, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NAND, Level : 19, Total : 1, Detected : 1, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NAND, Level : 21, Total : 3, Detected : 3, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NOR, Level : 1, Total : 1, Detected : 1, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NOR, Level : 2, Total : 2, Detected : 2, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NOR, Level : 5, Total : 16, Detected : 16, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NOR, Level : 6, Total : 4, Detected : 4, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NOR, Level : 7, Total : 8, Detected : 8, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NOR, Level : 10, Total : 10, Detected : 10, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NOR, Level : 12, Total : 9, Detected : 9, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NOR, Level : 14, Total : 4, Detected : 4, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NOR, Level : 16, Total : 4, Detected : 4, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NOR, Level : 18, Total : 4, Detected : 4, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NOR, Level : 20, Total : 3, Detected : 3, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NOT, Level : 1, Total : 10, Detected : 10, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NOT, Level : 2, Total : 9, Detected : 9, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NOT, Level : 3, Total : 8, Detected : 8, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NOT, Level : 5, Total : 16, Detected : 16, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NOT, Level : 10, Total : 29, Detected : 29, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : OR, Level : 1, Total : 3, Detected : 3, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : OR, Level : 2, Total : 3, Detected : 3, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : OR, Level : 3, Total : 1, Detected : 1, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : OR, Level : 5, Total : 4, Detected : 4, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : OR, Level : 9, Total : 59, Detected : 59, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
+1. CIRCUIT STATISTICS
+   Primary inputs     : 60
+   Primary outputs    : 26
+   Gates              : 383
+   Gate types         : AND:117 OR:29 NOT:63 NAND:87 NOR:61 XOR:0 XNOR:0 BUFF:26
+   Nets               : 443
+   Lines              : 880
+   Levels (max depth) : 24
 
-Fault detection table
-Fault 1 : line=0 stuck=SA0 status=DETECTED backtracks=0
-Fault 2 : line=0 stuck=SA1 status=DETECTED backtracks=0
-Fault 3 : line=1 stuck=SA0 status=DETECTED backtracks=0
-Fault 4 : line=1 stuck=SA1 status=DETECTED backtracks=0
-Fault 5 : line=2 stuck=SA0 status=DETECTED backtracks=0
-Fault 6 : line=2 stuck=SA1 status=DETECTED backtracks=0
-Fault 7 : line=3 stuck=SA0 status=DETECTED backtracks=0
-Fault 8 : line=3 stuck=SA1 status=DETECTED backtracks=0
-Fault 9 : line=4 stuck=SA0 status=DETECTED backtracks=0
-Fault 10 : line=4 stuck=SA1 status=DETECTED backtracks=0
-Fault 11 : line=5 stuck=SA0 status=DETECTED backtracks=0
-Fault 12 : line=5 stuck=SA1 status=DETECTED backtracks=0
-Fault 13 : line=6 stuck=SA0 status=DETECTED backtracks=0
-Fault 14 : line=6 stuck=SA1 status=DETECTED backtracks=0
-Fault 15 : line=7 stuck=SA0 status=DETECTED backtracks=0
-Fault 16 : line=7 stuck=SA1 status=DETECTED backtracks=0
-Fault 17 : line=8 stuck=SA0 status=DETECTED backtracks=0
-Fault 18 : line=8 stuck=SA1 status=DETECTED backtracks=0
-Fault 19 : line=9 stuck=SA0 status=DETECTED backtracks=0
-Fault 20 : line=9 stuck=SA1 status=DETECTED backtracks=0
-Fault 21 : line=10 stuck=SA0 status=DETECTED backtracks=0
-Fault 22 : line=10 stuck=SA1 status=DETECTED backtracks=0
-Fault 23 : line=11 stuck=SA0 status=DETECTED backtracks=0
-Fault 24 : line=11 stuck=SA1 status=DETECTED backtracks=0
-Fault 25 : line=657 stuck=SA1 status=DETECTED backtracks=0
-Fault 26 : line=12 stuck=SA1 status=DETECTED backtracks=0
-Fault 27 : line=13 stuck=SA1 status=DETECTED backtracks=0
-Fault 28 : line=659 stuck=SA1 status=DETECTED backtracks=0
-Fault 29 : line=14 stuck=SA1 status=DETECTED backtracks=0
-Fault 30 : line=15 stuck=SA0 status=DETECTED backtracks=0
-Fault 31 : line=15 stuck=SA1 status=DETECTED backtracks=0
-Fault 32 : line=16 stuck=SA0 status=DETECTED backtracks=0
-Fault 33 : line=16 stuck=SA1 status=DETECTED backtracks=0
-Fault 34 : line=17 stuck=SA0 status=DETECTED backtracks=0
-Fault 35 : line=17 stuck=SA1 status=DETECTED backtracks=0
-Fault 36 : line=18 stuck=SA1 status=DETECTED backtracks=0
-Fault 37 : line=19 stuck=SA0 status=DETECTED backtracks=0
-Fault 38 : line=19 stuck=SA1 status=DETECTED backtracks=0
-Fault 39 : line=20 stuck=SA0 status=DETECTED backtracks=0
-Fault 40 : line=21 stuck=SA0 status=DETECTED backtracks=0
-Fault 41 : line=21 stuck=SA1 status=DETECTED backtracks=0
-Fault 42 : line=22 stuck=SA0 status=DETECTED backtracks=0
-Fault 43 : line=22 stuck=SA1 status=DETECTED backtracks=0
-Fault 44 : line=23 stuck=SA0 status=DETECTED backtracks=0
-Fault 45 : line=23 stuck=SA1 status=DETECTED backtracks=0
-Fault 46 : line=24 stuck=SA0 status=DETECTED backtracks=0
-Fault 47 : line=24 stuck=SA1 status=DETECTED backtracks=0
-Fault 48 : line=25 stuck=SA0 status=DETECTED backtracks=0
-Fault 49 : line=25 stuck=SA1 status=DETECTED backtracks=0
-Fault 50 : line=26 stuck=SA0 status=DETECTED backtracks=0
-Fault 51 : line=26 stuck=SA1 status=DETECTED backtracks=0
-Fault 52 : line=27 stuck=SA0 status=DETECTED backtracks=0
-Fault 53 : line=27 stuck=SA1 status=DETECTED backtracks=0
-Fault 54 : line=28 stuck=SA0 status=DETECTED backtracks=0
-Fault 55 : line=28 stuck=SA1 status=DETECTED backtracks=0
-Fault 56 : line=29 stuck=SA0 status=DETECTED backtracks=0
-Fault 57 : line=29 stuck=SA1 status=DETECTED backtracks=0
-Fault 58 : line=30 stuck=SA0 status=DETECTED backtracks=0
-Fault 59 : line=30 stuck=SA1 status=DETECTED backtracks=0
-Fault 60 : line=31 stuck=SA0 status=DETECTED backtracks=0
-Fault 61 : line=31 stuck=SA1 status=DETECTED backtracks=0
-Fault 62 : line=32 stuck=SA0 status=DETECTED backtracks=0
-Fault 63 : line=32 stuck=SA1 status=DETECTED backtracks=0
-Fault 64 : line=33 stuck=SA0 status=DETECTED backtracks=0
-Fault 65 : line=33 stuck=SA1 status=DETECTED backtracks=0
-Fault 66 : line=34 stuck=SA0 status=DETECTED backtracks=0
-Fault 67 : line=34 stuck=SA1 status=DETECTED backtracks=0
-Fault 68 : line=35 stuck=SA0 status=DETECTED backtracks=0
-Fault 69 : line=35 stuck=SA1 status=DETECTED backtracks=0
-Fault 70 : line=36 stuck=SA0 status=DETECTED backtracks=0
-Fault 71 : line=36 stuck=SA1 status=DETECTED backtracks=0
-Fault 72 : line=37 stuck=SA0 status=DETECTED backtracks=0
-Fault 73 : line=37 stuck=SA1 status=DETECTED backtracks=0
-Fault 74 : line=38 stuck=SA0 status=DETECTED backtracks=0
-Fault 75 : line=38 stuck=SA1 status=DETECTED backtracks=0
-Fault 76 : line=39 stuck=SA0 status=DETECTED backtracks=0
-Fault 77 : line=39 stuck=SA1 status=DETECTED backtracks=0
-Fault 78 : line=40 stuck=SA0 status=DETECTED backtracks=0
-Fault 79 : line=40 stuck=SA1 status=DETECTED backtracks=0
-Fault 80 : line=41 stuck=SA0 status=DETECTED backtracks=0
-Fault 81 : line=41 stuck=SA1 status=DETECTED backtracks=0
-Fault 82 : line=42 stuck=SA0 status=DETECTED backtracks=0
-Fault 83 : line=42 stuck=SA1 status=DETECTED backtracks=0
-Fault 84 : line=43 stuck=SA0 status=DETECTED backtracks=0
-Fault 85 : line=43 stuck=SA1 status=DETECTED backtracks=0
-Fault 86 : line=44 stuck=SA0 status=DETECTED backtracks=0
-Fault 87 : line=44 stuck=SA1 status=DETECTED backtracks=0
-Fault 88 : line=45 stuck=SA0 status=DETECTED backtracks=0
-Fault 89 : line=45 stuck=SA1 status=DETECTED backtracks=0
-Fault 90 : line=46 stuck=SA0 status=DETECTED backtracks=0
-Fault 91 : line=46 stuck=SA1 status=DETECTED backtracks=0
-Fault 92 : line=47 stuck=SA0 status=DETECTED backtracks=0
-Fault 93 : line=47 stuck=SA1 status=DETECTED backtracks=0
-Fault 94 : line=48 stuck=SA0 status=DETECTED backtracks=0
-Fault 95 : line=48 stuck=SA1 status=DETECTED backtracks=0
-Fault 96 : line=49 stuck=SA0 status=DETECTED backtracks=0
-Fault 97 : line=49 stuck=SA1 status=DETECTED backtracks=0
-Fault 98 : line=50 stuck=SA0 status=DETECTED backtracks=0
-Fault 99 : line=50 stuck=SA1 status=DETECTED backtracks=0
-Fault 100 : line=51 stuck=SA0 status=DETECTED backtracks=0
-Fault 101 : line=51 stuck=SA1 status=DETECTED backtracks=0
-Fault 102 : line=52 stuck=SA0 status=DETECTED backtracks=0
-Fault 103 : line=52 stuck=SA1 status=DETECTED backtracks=0
-Fault 104 : line=53 stuck=SA0 status=DETECTED backtracks=0
-Fault 105 : line=53 stuck=SA1 status=DETECTED backtracks=0
-Fault 106 : line=54 stuck=SA0 status=DETECTED backtracks=0
-Fault 107 : line=54 stuck=SA1 status=DETECTED backtracks=0
-Fault 108 : line=643 stuck=SA0 status=DETECTED backtracks=0
-Fault 109 : line=55 stuck=SA1 status=DETECTED backtracks=0
-Fault 110 : line=644 stuck=SA0 status=DETECTED backtracks=0
-Fault 111 : line=56 stuck=SA1 status=DETECTED backtracks=0
-Fault 112 : line=57 stuck=SA0 status=DETECTED backtracks=0
-Fault 113 : line=57 stuck=SA1 status=DETECTED backtracks=0
-Fault 114 : line=645 stuck=SA0 status=DETECTED backtracks=0
-Fault 115 : line=58 stuck=SA1 status=DETECTED backtracks=0
-Fault 116 : line=59 stuck=SA0 status=DETECTED backtracks=0
-Fault 117 : line=59 stuck=SA1 status=DETECTED backtracks=0
-Fault 118 : line=60 stuck=SA0 status=DETECTED backtracks=0
-Fault 119 : line=443 stuck=SA0 status=DETECTED backtracks=0
-Fault 120 : line=61 stuck=SA0 status=DETECTED backtracks=0
-Fault 121 : line=444 stuck=SA0 status=DETECTED backtracks=0
-Fault 122 : line=466 stuck=SA0 status=DETECTED backtracks=0
-Fault 123 : line=62 stuck=SA1 status=DETECTED backtracks=0
-Fault 124 : line=445 stuck=SA0 status=DETECTED backtracks=0
-Fault 125 : line=63 stuck=SA1 status=DETECTED backtracks=0
-Fault 126 : line=64 stuck=SA0 status=DETECTED backtracks=0
-Fault 127 : line=446 stuck=SA0 status=DETECTED backtracks=0
-Fault 128 : line=65 stuck=SA0 status=DETECTED backtracks=0
-Fault 129 : line=447 stuck=SA0 status=DETECTED backtracks=0
-Fault 130 : line=66 stuck=SA0 status=DETECTED backtracks=0
-Fault 131 : line=67 stuck=SA0 status=DETECTED backtracks=0
-Fault 132 : line=658 stuck=SA1 status=DETECTED backtracks=0
-Fault 133 : line=68 stuck=SA0 status=DETECTED backtracks=0
-Fault 134 : line=468 stuck=SA0 status=DETECTED backtracks=0
-Fault 135 : line=69 stuck=SA1 status=DETECTED backtracks=0
-Fault 136 : line=469 stuck=SA0 status=DETECTED backtracks=0
-Fault 137 : line=70 stuck=SA1 status=DETECTED backtracks=0
-Fault 138 : line=470 stuck=SA0 status=DETECTED backtracks=0
-Fault 139 : line=71 stuck=SA1 status=DETECTED backtracks=0
-Fault 140 : line=471 stuck=SA0 status=DETECTED backtracks=0
-Fault 141 : line=72 stuck=SA1 status=DETECTED backtracks=0
-Fault 142 : line=493 stuck=SA0 status=DETECTED backtracks=0
-Fault 143 : line=73 stuck=SA1 status=DETECTED backtracks=0
-Fault 144 : line=494 stuck=SA0 status=DETECTED backtracks=0
-Fault 145 : line=495 stuck=SA0 status=DETECTED backtracks=0
-Fault 146 : line=75 stuck=SA1 status=DETECTED backtracks=0
-Fault 147 : line=496 stuck=SA0 status=DETECTED backtracks=0
-Fault 148 : line=76 stuck=SA1 status=DETECTED backtracks=0
-Fault 149 : line=77 stuck=SA1 status=DETECTED backtracks=0
-Fault 150 : line=78 stuck=SA0 status=DETECTED backtracks=0
-Fault 151 : line=79 stuck=SA0 status=DETECTED backtracks=0
-Fault 152 : line=510 stuck=SA0 status=DETECTED backtracks=0
-Fault 153 : line=511 stuck=SA1 status=DETECTED backtracks=0
-Fault 154 : line=81 stuck=SA0 status=DETECTED backtracks=0
-Fault 155 : line=518 stuck=SA0 status=DETECTED backtracks=0
-Fault 156 : line=519 stuck=SA1 status=DETECTED backtracks=0
-Fault 157 : line=83 stuck=SA0 status=DETECTED backtracks=0
-Fault 158 : line=526 stuck=SA0 status=DETECTED backtracks=0
-Fault 159 : line=527 stuck=SA1 status=DETECTED backtracks=0
-Fault 160 : line=85 stuck=SA0 status=DETECTED backtracks=0
-Fault 161 : line=534 stuck=SA0 status=DETECTED backtracks=0
-Fault 162 : line=535 stuck=SA1 status=DETECTED backtracks=0
-Fault 163 : line=452 stuck=SA0 status=DETECTED backtracks=0
-Fault 164 : line=87 stuck=SA1 status=DETECTED backtracks=0
-Fault 165 : line=487 stuck=SA0 status=DETECTED backtracks=0
-Fault 166 : line=89 stuck=SA1 status=DETECTED backtracks=0
-Fault 167 : line=459 stuck=SA0 status=DETECTED backtracks=0
-Fault 168 : line=90 stuck=SA1 status=DETECTED backtracks=0
-Fault 169 : line=91 stuck=SA1 status=DETECTED backtracks=0
-Fault 170 : line=92 stuck=SA0 status=DETECTED backtracks=0
-Fault 171 : line=497 stuck=SA0 status=DETECTED backtracks=0
-Fault 172 : line=460 stuck=SA1 status=DETECTED backtracks=0
-Fault 173 : line=93 stuck=SA1 status=DETECTED backtracks=0
-Fault 174 : line=461 stuck=SA0 status=DETECTED backtracks=0
-Fault 175 : line=95 stuck=SA0 status=DETECTED backtracks=0
-Fault 176 : line=561 stuck=SA0 status=DETECTED backtracks=0
-Fault 177 : line=562 stuck=SA1 status=DETECTED backtracks=0
-Fault 178 : line=97 stuck=SA0 status=DETECTED backtracks=0
-Fault 179 : line=571 stuck=SA0 status=DETECTED backtracks=0
-Fault 180 : line=572 stuck=SA1 status=DETECTED backtracks=0
-Fault 181 : line=99 stuck=SA0 status=DETECTED backtracks=0
-Fault 182 : line=581 stuck=SA0 status=DETECTED backtracks=0
-Fault 183 : line=582 stuck=SA1 status=DETECTED backtracks=0
-Fault 184 : line=101 stuck=SA0 status=DETECTED backtracks=0
-Fault 185 : line=591 stuck=SA0 status=DETECTED backtracks=0
-Fault 186 : line=592 stuck=SA1 status=DETECTED backtracks=0
-Fault 187 : line=603 stuck=SA0 status=DETECTED backtracks=0
-Fault 188 : line=103 stuck=SA1 status=DETECTED backtracks=0
-Fault 189 : line=604 stuck=SA0 status=DETECTED backtracks=0
-Fault 190 : line=104 stuck=SA1 status=DETECTED backtracks=0
-Fault 191 : line=605 stuck=SA0 status=DETECTED backtracks=0
-Fault 192 : line=105 stuck=SA1 status=DETECTED backtracks=0
-Fault 193 : line=606 stuck=SA0 status=DETECTED backtracks=0
-Fault 194 : line=106 stuck=SA1 status=DETECTED backtracks=0
-Fault 195 : line=607 stuck=SA0 status=DETECTED backtracks=0
-Fault 196 : line=107 stuck=SA1 status=DETECTED backtracks=0
-Fault 197 : line=608 stuck=SA0 status=DETECTED backtracks=0
-Fault 198 : line=109 stuck=SA1 status=DETECTED backtracks=0
-Fault 199 : line=609 stuck=SA0 status=DETECTED backtracks=0
-Fault 200 : line=111 stuck=SA1 status=DETECTED backtracks=0
-Fault 201 : line=653 stuck=SA1 status=DETECTED backtracks=0
-Fault 202 : line=652 stuck=SA1 status=DETECTED backtracks=0
-Fault 203 : line=115 stuck=SA0 status=DETECTED backtracks=0
-Fault 204 : line=651 stuck=SA1 status=DETECTED backtracks=0
-Fault 205 : line=655 stuck=SA1 status=DETECTED backtracks=0
-Fault 206 : line=655 stuck=SA0 status=DETECTED backtracks=0
-Fault 207 : line=656 stuck=SA1 status=DETECTED backtracks=0
-Fault 208 : line=656 stuck=SA0 status=DETECTED backtracks=0
-Fault 209 : line=119 stuck=SA1 status=DETECTED backtracks=0
-Fault 210 : line=120 stuck=SA0 status=DETECTED backtracks=0
-Fault 211 : line=121 stuck=SA0 status=DETECTED backtracks=0
-Fault 212 : line=126 stuck=SA0 status=DETECTED backtracks=0
-Fault 213 : line=127 stuck=SA1 status=DETECTED backtracks=0
-Fault 214 : line=128 stuck=SA0 status=DETECTED backtracks=0
-Fault 215 : line=129 stuck=SA0 status=DETECTED backtracks=0
-Fault 216 : line=130 stuck=SA0 status=DETECTED backtracks=0
-Fault 217 : line=131 stuck=SA0 status=DETECTED backtracks=0
-Fault 218 : line=664 stuck=SA1 status=DETECTED backtracks=0
-Fault 219 : line=664 stuck=SA0 status=DETECTED backtracks=0
-Fault 220 : line=133 stuck=SA1 status=DETECTED backtracks=0
-Fault 221 : line=134 stuck=SA0 status=DETECTED backtracks=0
-Fault 222 : line=135 stuck=SA0 status=DETECTED backtracks=0
-Fault 223 : line=136 stuck=SA0 status=DETECTED backtracks=0
-Fault 224 : line=137 stuck=SA0 status=DETECTED backtracks=0
-Fault 225 : line=142 stuck=SA0 status=DETECTED backtracks=0
-Fault 226 : line=145 stuck=SA1 status=DETECTED backtracks=0
-Fault 227 : line=671 stuck=SA1 status=DETECTED backtracks=0
-Fault 228 : line=671 stuck=SA0 status=DETECTED backtracks=0
-Fault 229 : line=673 stuck=SA0 status=DETECTED backtracks=0
-Fault 230 : line=672 stuck=SA0 status=DETECTED backtracks=0
-Fault 231 : line=151 stuck=SA1 status=DETECTED backtracks=0
-Fault 232 : line=675 stuck=SA1 status=DETECTED backtracks=0
-Fault 233 : line=675 stuck=SA0 status=DETECTED backtracks=0
-Fault 234 : line=677 stuck=SA0 status=DETECTED backtracks=0
-Fault 235 : line=676 stuck=SA0 status=DETECTED backtracks=0
-Fault 236 : line=154 stuck=SA1 status=DETECTED backtracks=0
-Fault 237 : line=175 stuck=SA0 status=DETECTED backtracks=0
-Fault 238 : line=684 stuck=SA1 status=DETECTED backtracks=0
-Fault 239 : line=684 stuck=SA0 status=DETECTED backtracks=0
-Fault 240 : line=686 stuck=SA0 status=DETECTED backtracks=0
-Fault 241 : line=685 stuck=SA0 status=DETECTED backtracks=0
-Fault 242 : line=158 stuck=SA1 status=DETECTED backtracks=0
-Fault 243 : line=688 stuck=SA1 status=DETECTED backtracks=0
-Fault 244 : line=688 stuck=SA0 status=DETECTED backtracks=0
-Fault 245 : line=690 stuck=SA0 status=DETECTED backtracks=0
-Fault 246 : line=689 stuck=SA0 status=DETECTED backtracks=0
-Fault 247 : line=161 stuck=SA1 status=DETECTED backtracks=0
-Fault 248 : line=610 stuck=SA0 status=DETECTED backtracks=0
-Fault 249 : line=162 stuck=SA1 status=DETECTED backtracks=0
-Fault 250 : line=669 stuck=SA0 status=DETECTED backtracks=0
-Fault 251 : line=172 stuck=SA1 status=DETECTED backtracks=0
-Fault 252 : line=693 stuck=SA0 status=DETECTED backtracks=0
-Fault 253 : line=173 stuck=SA1 status=DETECTED backtracks=0
-Fault 254 : line=174 stuck=SA0 status=DETECTED backtracks=0
-Fault 255 : line=694 stuck=SA0 status=DETECTED backtracks=0
-Fault 256 : line=176 stuck=SA0 status=DETECTED backtracks=0
-Fault 257 : line=696 stuck=SA0 status=DETECTED backtracks=0
-Fault 258 : line=185 stuck=SA1 status=DETECTED backtracks=0
-Fault 259 : line=186 stuck=SA1 status=DETECTED backtracks=0
-Fault 260 : line=187 stuck=SA0 status=DETECTED backtracks=0
-Fault 261 : line=551 stuck=SA0 status=DETECTED backtracks=0
-Fault 262 : line=665 stuck=SA0 status=DETECTED backtracks=0
-Fault 263 : line=553 stuck=SA0 status=DETECTED backtracks=0
-Fault 264 : line=666 stuck=SA0 status=DETECTED backtracks=0
-Fault 265 : line=555 stuck=SA0 status=DETECTED backtracks=0
-Fault 266 : line=667 stuck=SA0 status=DETECTED backtracks=0
-Fault 267 : line=557 stuck=SA0 status=DETECTED backtracks=0
-Fault 268 : line=668 stuck=SA0 status=DETECTED backtracks=0
-Fault 269 : line=196 stuck=SA0 status=DETECTED backtracks=0
-Fault 270 : line=197 stuck=SA0 status=DETECTED backtracks=0
-Fault 271 : line=680 stuck=SA1 status=DETECTED backtracks=0
-Fault 272 : line=198 stuck=SA0 status=DETECTED backtracks=0
-Fault 273 : line=681 stuck=SA1 status=DETECTED backtracks=0
-Fault 274 : line=199 stuck=SA0 status=DETECTED backtracks=0
-Fault 275 : line=682 stuck=SA1 status=DETECTED backtracks=0
-Fault 276 : line=200 stuck=SA0 status=DETECTED backtracks=0
-Fault 277 : line=683 stuck=SA1 status=DETECTED backtracks=0
-Fault 278 : line=201 stuck=SA1 status=DETECTED backtracks=0
-Fault 279 : line=202 stuck=SA1 status=DETECTED backtracks=0
-Fault 280 : line=203 stuck=SA0 status=DETECTED backtracks=0
-Fault 281 : line=541 stuck=SA0 status=DETECTED backtracks=0
-Fault 282 : line=542 stuck=SA1 status=DETECTED backtracks=0
-Fault 283 : line=205 stuck=SA0 status=DETECTED backtracks=0
-Fault 284 : line=719 stuck=SA0 status=DETECTED backtracks=0
-Fault 285 : line=720 stuck=SA1 status=DETECTED backtracks=0
-Fault 286 : line=513 stuck=SA0 status=DETECTED backtracks=0
-Fault 287 : line=208 stuck=SA1 status=DETECTED backtracks=0
-Fault 288 : line=517 stuck=SA0 status=DETECTED backtracks=0
-Fault 289 : line=210 stuck=SA1 status=DETECTED backtracks=0
-Fault 290 : line=521 stuck=SA0 status=DETECTED backtracks=0
-Fault 291 : line=212 stuck=SA1 status=DETECTED backtracks=0
-Fault 292 : line=525 stuck=SA0 status=DETECTED backtracks=0
-Fault 293 : line=214 stuck=SA1 status=DETECTED backtracks=0
-Fault 294 : line=552 stuck=SA0 status=DETECTED backtracks=0
-Fault 295 : line=529 stuck=SA0 status=DETECTED backtracks=0
-Fault 296 : line=554 stuck=SA0 status=DETECTED backtracks=0
-Fault 297 : line=533 stuck=SA0 status=DETECTED backtracks=0
-Fault 298 : line=556 stuck=SA0 status=DETECTED backtracks=0
-Fault 299 : line=537 stuck=SA0 status=DETECTED backtracks=0
-Fault 300 : line=558 stuck=SA0 status=DETECTED backtracks=0
-Fault 301 : line=540 stuck=SA0 status=DETECTED backtracks=0
-Fault 302 : line=223 stuck=SA0 status=DETECTED backtracks=0
-Fault 303 : line=543 stuck=SA0 status=DETECTED backtracks=0
-Fault 304 : line=544 stuck=SA1 status=DETECTED backtracks=0
-Fault 305 : line=225 stuck=SA0 status=DETECTED backtracks=0
-Fault 306 : line=735 stuck=SA0 status=DETECTED backtracks=0
-Fault 307 : line=736 stuck=SA1 status=DETECTED backtracks=0
-Fault 308 : line=709 stuck=SA0 status=DETECTED backtracks=1
-Fault 309 : line=710 stuck=SA0 status=DETECTED backtracks=1
-Fault 310 : line=711 stuck=SA0 status=DETECTED backtracks=1
-Fault 311 : line=712 stuck=SA0 status=DETECTED backtracks=1
-Fault 312 : line=713 stuck=SA0 status=DETECTED backtracks=0
-Fault 313 : line=714 stuck=SA0 status=DETECTED backtracks=1
-Fault 314 : line=715 stuck=SA0 status=DETECTED backtracks=0
-Fault 315 : line=716 stuck=SA0 status=DETECTED backtracks=0
-Fault 316 : line=235 stuck=SA0 status=DETECTED backtracks=0
-Fault 317 : line=236 stuck=SA0 status=DETECTED backtracks=0
-Fault 318 : line=237 stuck=SA1 status=DETECTED backtracks=0
-Fault 319 : line=238 stuck=SA1 status=DETECTED backtracks=0
-Fault 320 : line=239 stuck=SA1 status=DETECTED backtracks=0
-Fault 321 : line=240 stuck=SA1 status=DETECTED backtracks=0
-Fault 322 : line=241 stuck=SA1 status=DETECTED backtracks=0
-Fault 323 : line=242 stuck=SA1 status=DETECTED backtracks=0
-Fault 324 : line=243 stuck=SA1 status=DETECTED backtracks=0
-Fault 325 : line=244 stuck=SA1 status=DETECTED backtracks=0
-Fault 326 : line=245 stuck=SA0 status=DETECTED backtracks=0
-Fault 327 : line=246 stuck=SA0 status=DETECTED backtracks=0
-Fault 328 : line=737 stuck=SA1 status=DETECTED backtracks=0
-Fault 329 : line=737 stuck=SA0 status=DETECTED backtracks=0
-Fault 330 : line=739 stuck=SA0 status=DETECTED backtracks=0
-Fault 331 : line=738 stuck=SA0 status=DETECTED backtracks=0
-Fault 332 : line=249 stuck=SA1 status=DETECTED backtracks=0
-Fault 333 : line=250 stuck=SA0 status=DETECTED backtracks=0
-Fault 334 : line=251 stuck=SA0 status=DETECTED backtracks=0
-Fault 335 : line=252 stuck=SA0 status=DETECTED backtracks=0
-Fault 336 : line=253 stuck=SA0 status=DETECTED backtracks=0
-Fault 337 : line=254 stuck=SA0 status=DETECTED backtracks=0
-Fault 338 : line=255 stuck=SA0 status=DETECTED backtracks=0
-Fault 339 : line=256 stuck=SA0 status=DETECTED backtracks=0
-Fault 340 : line=257 stuck=SA0 status=DETECTED backtracks=0
-Fault 341 : line=741 stuck=SA1 status=DETECTED backtracks=0
-Fault 342 : line=741 stuck=SA0 status=DETECTED backtracks=0
-Fault 343 : line=743 stuck=SA0 status=DETECTED backtracks=0
-Fault 344 : line=742 stuck=SA0 status=DETECTED backtracks=0
-Fault 345 : line=260 stuck=SA1 status=DETECTED backtracks=0
-Fault 346 : line=263 stuck=SA0 status=DETECTED backtracks=0
-Fault 347 : line=745 stuck=SA0 status=DETECTED backtracks=0
-Fault 348 : line=264 stuck=SA0 status=DETECTED backtracks=0
-Fault 349 : line=746 stuck=SA1 status=DETECTED backtracks=0
-Fault 350 : line=635 stuck=SA0 status=DETECTED backtracks=0
-Fault 351 : line=266 stuck=SA0 status=DETECTED backtracks=0
-Fault 352 : line=748 stuck=SA0 status=DETECTED backtracks=0
-Fault 353 : line=267 stuck=SA0 status=DETECTED backtracks=0
-Fault 354 : line=749 stuck=SA1 status=DETECTED backtracks=0
-Fault 355 : line=636 stuck=SA0 status=DETECTED backtracks=0
-Fault 356 : line=269 stuck=SA0 status=DETECTED backtracks=0
-Fault 357 : line=751 stuck=SA0 status=DETECTED backtracks=0
-Fault 358 : line=270 stuck=SA0 status=DETECTED backtracks=0
-Fault 359 : line=752 stuck=SA1 status=DETECTED backtracks=0
-Fault 360 : line=637 stuck=SA0 status=DETECTED backtracks=0
-Fault 361 : line=272 stuck=SA0 status=DETECTED backtracks=0
-Fault 362 : line=754 stuck=SA0 status=DETECTED backtracks=0
-Fault 363 : line=273 stuck=SA0 status=DETECTED backtracks=0
-Fault 364 : line=755 stuck=SA1 status=DETECTED backtracks=0
-Fault 365 : line=638 stuck=SA0 status=DETECTED backtracks=0
-Fault 366 : line=275 stuck=SA0 status=DETECTED backtracks=0
-Fault 367 : line=757 stuck=SA0 status=DETECTED backtracks=0
-Fault 368 : line=276 stuck=SA0 status=DETECTED backtracks=0
-Fault 369 : line=758 stuck=SA1 status=DETECTED backtracks=0
-Fault 370 : line=639 stuck=SA0 status=DETECTED backtracks=0
-Fault 371 : line=278 stuck=SA0 status=DETECTED backtracks=0
-Fault 372 : line=760 stuck=SA0 status=DETECTED backtracks=0
-Fault 373 : line=279 stuck=SA0 status=DETECTED backtracks=0
-Fault 374 : line=761 stuck=SA1 status=DETECTED backtracks=0
-Fault 375 : line=640 stuck=SA0 status=DETECTED backtracks=0
-Fault 376 : line=281 stuck=SA0 status=DETECTED backtracks=0
-Fault 377 : line=763 stuck=SA0 status=DETECTED backtracks=0
-Fault 378 : line=282 stuck=SA0 status=DETECTED backtracks=0
-Fault 379 : line=764 stuck=SA1 status=DETECTED backtracks=0
-Fault 380 : line=641 stuck=SA0 status=DETECTED backtracks=0
-Fault 381 : line=284 stuck=SA0 status=DETECTED backtracks=0
-Fault 382 : line=766 stuck=SA0 status=DETECTED backtracks=0
-Fault 383 : line=285 stuck=SA0 status=DETECTED backtracks=0
-Fault 384 : line=767 stuck=SA1 status=DETECTED backtracks=0
-Fault 385 : line=642 stuck=SA0 status=DETECTED backtracks=0
-Fault 386 : line=287 stuck=SA1 status=DETECTED backtracks=0
-Fault 387 : line=288 stuck=SA1 status=DETECTED backtracks=0
-Fault 388 : line=769 stuck=SA1 status=DETECTED backtracks=0
-Fault 389 : line=769 stuck=SA0 status=DETECTED backtracks=0
-Fault 390 : line=771 stuck=SA0 status=DETECTED backtracks=0
-Fault 391 : line=290 stuck=SA1 status=DETECTED backtracks=0
-Fault 392 : line=291 stuck=SA1 status=DETECTED backtracks=0
-Fault 393 : line=773 stuck=SA1 status=DETECTED backtracks=0
-Fault 394 : line=773 stuck=SA0 status=DETECTED backtracks=0
-Fault 395 : line=775 stuck=SA0 status=DETECTED backtracks=0
-Fault 396 : line=293 stuck=SA1 status=DETECTED backtracks=0
-Fault 397 : line=294 stuck=SA1 status=DETECTED backtracks=0
-Fault 398 : line=779 stuck=SA1 status=DETECTED backtracks=0
-Fault 399 : line=779 stuck=SA0 status=DETECTED backtracks=0
-Fault 400 : line=781 stuck=SA0 status=DETECTED backtracks=0
-Fault 401 : line=296 stuck=SA1 status=DETECTED backtracks=0
-Fault 402 : line=297 stuck=SA1 status=DETECTED backtracks=0
-Fault 403 : line=786 stuck=SA1 status=DETECTED backtracks=0
-Fault 404 : line=786 stuck=SA0 status=DETECTED backtracks=0
-Fault 405 : line=788 stuck=SA0 status=DETECTED backtracks=0
-Fault 406 : line=299 stuck=SA1 status=DETECTED backtracks=0
-Fault 407 : line=300 stuck=SA1 status=DETECTED backtracks=0
-Fault 408 : line=792 stuck=SA1 status=DETECTED backtracks=0
-Fault 409 : line=792 stuck=SA0 status=DETECTED backtracks=0
-Fault 410 : line=794 stuck=SA0 status=DETECTED backtracks=0
-Fault 411 : line=302 stuck=SA1 status=DETECTED backtracks=0
-Fault 412 : line=303 stuck=SA1 status=DETECTED backtracks=0
-Fault 413 : line=796 stuck=SA1 status=DETECTED backtracks=0
-Fault 414 : line=796 stuck=SA0 status=DETECTED backtracks=0
-Fault 415 : line=798 stuck=SA0 status=DETECTED backtracks=0
-Fault 416 : line=305 stuck=SA1 status=DETECTED backtracks=0
-Fault 417 : line=306 stuck=SA1 status=DETECTED backtracks=0
-Fault 418 : line=802 stuck=SA1 status=DETECTED backtracks=0
-Fault 419 : line=802 stuck=SA0 status=DETECTED backtracks=0
-Fault 420 : line=804 stuck=SA0 status=DETECTED backtracks=0
-Fault 421 : line=308 stuck=SA1 status=DETECTED backtracks=0
-Fault 422 : line=309 stuck=SA1 status=DETECTED backtracks=0
-Fault 423 : line=809 stuck=SA1 status=DETECTED backtracks=0
-Fault 424 : line=809 stuck=SA0 status=DETECTED backtracks=0
-Fault 425 : line=811 stuck=SA0 status=DETECTED backtracks=0
-Fault 426 : line=311 stuck=SA1 status=DETECTED backtracks=0
-Fault 427 : line=312 stuck=SA1 status=DETECTED backtracks=0
-Fault 428 : line=854 stuck=SA1 status=DETECTED backtracks=0
-Fault 429 : line=812 stuck=SA0 status=DETECTED backtracks=0
-Fault 430 : line=848 stuck=SA1 status=DETECTED backtracks=0
-Fault 431 : line=805 stuck=SA0 status=DETECTED backtracks=0
-Fault 432 : line=843 stuck=SA1 status=DETECTED backtracks=0
-Fault 433 : line=799 stuck=SA0 status=DETECTED backtracks=0
-Fault 434 : line=815 stuck=SA1 status=DETECTED backtracks=0
-Fault 435 : line=815 stuck=SA0 status=DETECTED backtracks=0
-Fault 436 : line=619 stuck=SA0 status=DETECTED backtracks=0
-Fault 437 : line=627 stuck=SA0 status=DETECTED backtracks=0
-Fault 438 : line=820 stuck=SA1 status=DETECTED backtracks=0
-Fault 439 : line=820 stuck=SA0 status=DETECTED backtracks=0
-Fault 440 : line=620 stuck=SA0 status=DETECTED backtracks=0
-Fault 441 : line=628 stuck=SA0 status=DETECTED backtracks=0
-Fault 442 : line=825 stuck=SA1 status=DETECTED backtracks=0
-Fault 443 : line=825 stuck=SA0 status=DETECTED backtracks=0
-Fault 444 : line=621 stuck=SA0 status=DETECTED backtracks=0
-Fault 445 : line=629 stuck=SA0 status=DETECTED backtracks=0
-Fault 446 : line=831 stuck=SA1 status=DETECTED backtracks=0
-Fault 447 : line=831 stuck=SA0 status=DETECTED backtracks=0
-Fault 448 : line=622 stuck=SA0 status=DETECTED backtracks=0
-Fault 449 : line=630 stuck=SA0 status=DETECTED backtracks=0
-Fault 450 : line=369 stuck=SA0 status=DETECTED backtracks=0
-Fault 451 : line=838 stuck=SA0 status=DETECTED backtracks=0
-Fault 452 : line=623 stuck=SA0 status=DETECTED backtracks=0
-Fault 453 : line=631 stuck=SA0 status=DETECTED backtracks=0
-Fault 454 : line=843 stuck=SA0 status=DETECTED backtracks=0
-Fault 455 : line=624 stuck=SA0 status=DETECTED backtracks=0
-Fault 456 : line=632 stuck=SA0 status=DETECTED backtracks=0
-Fault 457 : line=848 stuck=SA0 status=DETECTED backtracks=0
-Fault 458 : line=625 stuck=SA0 status=DETECTED backtracks=0
-Fault 459 : line=633 stuck=SA0 status=DETECTED backtracks=0
-Fault 460 : line=854 stuck=SA0 status=DETECTED backtracks=0
-Fault 461 : line=858 stuck=SA1 status=DETECTED backtracks=0
-Fault 462 : line=611 stuck=SA0 status=DETECTED backtracks=0
-Fault 463 : line=859 stuck=SA0 status=DETECTED backtracks=0
-Fault 464 : line=626 stuck=SA0 status=DETECTED backtracks=0
-Fault 465 : line=634 stuck=SA0 status=DETECTED backtracks=0
-Fault 466 : line=807 stuck=SA0 status=DETECTED backtracks=0
-Fault 467 : line=800 stuck=SA0 status=DETECTED backtracks=0
-Fault 468 : line=801 stuck=SA0 status=DETECTED backtracks=0
-Fault 469 : line=782 stuck=SA0 status=DETECTED backtracks=0
-Fault 470 : line=776 stuck=SA0 status=DETECTED backtracks=0
-Fault 471 : line=777 stuck=SA0 status=DETECTED backtracks=0
-Fault 472 : line=350 stuck=SA1 status=DETECTED backtracks=0
-Fault 473 : line=351 stuck=SA1 status=DETECTED backtracks=0
-Fault 474 : line=352 stuck=SA1 status=DETECTED backtracks=0
-Fault 475 : line=353 stuck=SA1 status=DETECTED backtracks=0
-Fault 476 : line=354 stuck=SA0 status=DETECTED backtracks=0
-Fault 477 : line=355 stuck=SA1 status=DETECTED backtracks=0
-Fault 478 : line=356 stuck=SA0 status=DETECTED backtracks=0
-Fault 479 : line=357 stuck=SA1 status=DETECTED backtracks=0
-Fault 480 : line=358 stuck=SA0 status=DETECTED backtracks=0
-Fault 481 : line=359 stuck=SA1 status=DETECTED backtracks=0
-Fault 482 : line=360 stuck=SA1 status=DETECTED backtracks=0
-Fault 483 : line=361 stuck=SA1 status=DETECTED backtracks=0
-Fault 484 : line=841 stuck=SA1 status=DETECTED backtracks=0
-Fault 485 : line=612 stuck=SA0 status=DETECTED backtracks=0
-Fault 486 : line=842 stuck=SA0 status=DETECTED backtracks=0
-Fault 487 : line=846 stuck=SA1 status=DETECTED backtracks=0
-Fault 488 : line=613 stuck=SA0 status=DETECTED backtracks=0
-Fault 489 : line=847 stuck=SA0 status=DETECTED backtracks=0
-Fault 490 : line=852 stuck=SA1 status=DETECTED backtracks=0
-Fault 491 : line=614 stuck=SA0 status=DETECTED backtracks=0
-Fault 492 : line=853 stuck=SA0 status=DETECTED backtracks=0
-Fault 493 : line=795 stuck=SA0 status=DETECTED backtracks=0
-Fault 494 : line=370 stuck=SA0 status=DETECTED backtracks=0
-Fault 495 : line=371 stuck=SA1 status=DETECTED backtracks=0
-Fault 496 : line=372 stuck=SA1 status=DETECTED backtracks=0
-Fault 497 : line=373 stuck=SA1 status=DETECTED backtracks=0
-Fault 498 : line=374 stuck=SA1 status=DETECTED backtracks=0
-Fault 499 : line=836 stuck=SA1 status=DETECTED backtracks=0
-Fault 500 : line=615 stuck=SA0 status=DETECTED backtracks=0
-Fault 501 : line=837 stuck=SA0 status=DETECTED backtracks=0
-Fault 502 : line=380 stuck=SA0 status=DETECTED backtracks=0
-Fault 503 : line=789 stuck=SA0 status=DETECTED backtracks=0
-Fault 504 : line=784 stuck=SA0 status=DETECTED backtracks=0
-Fault 505 : line=778 stuck=SA0 status=DETECTED backtracks=0
-Fault 506 : line=384 stuck=SA0 status=DETECTED backtracks=0
-Fault 507 : line=385 stuck=SA0 status=DETECTED backtracks=0
-Fault 508 : line=386 stuck=SA0 status=DETECTED backtracks=0
-Fault 509 : line=387 stuck=SA1 status=DETECTED backtracks=0
-Fault 510 : line=388 stuck=SA1 status=DETECTED backtracks=0
-Fault 511 : line=389 stuck=SA1 status=DETECTED backtracks=0
-Fault 512 : line=390 stuck=SA1 status=DETECTED backtracks=0
-Fault 513 : line=818 stuck=SA1 status=DETECTED backtracks=0
-Fault 514 : line=616 stuck=SA0 status=DETECTED backtracks=0
-Fault 515 : line=819 stuck=SA0 status=DETECTED backtracks=0
-Fault 516 : line=823 stuck=SA1 status=DETECTED backtracks=0
-Fault 517 : line=617 stuck=SA0 status=DETECTED backtracks=0
-Fault 518 : line=824 stuck=SA0 status=DETECTED backtracks=0
-Fault 519 : line=829 stuck=SA1 status=DETECTED backtracks=0
-Fault 520 : line=618 stuck=SA0 status=DETECTED backtracks=0
-Fault 521 : line=830 stuck=SA0 status=DETECTED backtracks=0
-Fault 522 : line=399 stuck=SA0 status=DETECTED backtracks=0
-Fault 523 : line=400 stuck=SA0 status=DETECTED backtracks=0
-Fault 524 : line=401 stuck=SA0 status=DETECTED backtracks=0
-Fault 525 : line=875 stuck=SA0 status=DETECTED backtracks=0
-Fault 526 : line=404 stuck=SA1 status=DETECTED backtracks=0
-Fault 527 : line=405 stuck=SA1 status=DETECTED backtracks=0
-Fault 528 : line=406 stuck=SA1 status=DETECTED backtracks=0
-Fault 529 : line=407 stuck=SA1 status=DETECTED backtracks=0
-Fault 530 : line=411 stuck=SA1 status=DETECTED backtracks=0
-Fault 531 : line=416 stuck=SA0 status=DETECTED backtracks=0
-Fault 532 : line=421 stuck=SA1 status=DETECTED backtracks=0
-Fault 533 : line=422 stuck=SA1 status=DETECTED backtracks=0
-Fault 534 : line=423 stuck=SA1 status=DETECTED backtracks=0
-Fault 535 : line=429 stuck=SA0 status=DETECTED backtracks=0
-Fault 536 : line=430 stuck=SA0 status=DETECTED backtracks=0
-Fault 537 : line=431 stuck=SA0 status=DETECTED backtracks=0
-Fault 538 : line=443 stuck=SA1 status=DETECTED backtracks=0
-Fault 539 : line=444 stuck=SA1 status=DETECTED backtracks=0
-Fault 540 : line=445 stuck=SA1 status=DETECTED backtracks=0
-Fault 541 : line=446 stuck=SA1 status=DETECTED backtracks=0
-Fault 542 : line=447 stuck=SA1 status=DETECTED backtracks=0
-Fault 543 : line=448 stuck=SA1 status=DETECTED backtracks=0
-Fault 544 : line=449 stuck=SA1 status=DETECTED backtracks=0
-Fault 545 : line=450 stuck=SA1 status=DETECTED backtracks=0
-Fault 546 : line=451 stuck=SA1 status=DETECTED backtracks=0
-Fault 547 : line=452 stuck=SA1 status=DETECTED backtracks=0
-Fault 548 : line=453 stuck=SA1 status=DETECTED backtracks=0
-Fault 549 : line=454 stuck=SA1 status=DETECTED backtracks=0
-Fault 550 : line=455 stuck=SA1 status=DETECTED backtracks=0
-Fault 551 : line=456 stuck=SA1 status=DETECTED backtracks=0
-Fault 552 : line=457 stuck=SA1 status=DETECTED backtracks=0
-Fault 553 : line=458 stuck=SA1 status=DETECTED backtracks=0
-Fault 554 : line=459 stuck=SA1 status=DETECTED backtracks=0
-Fault 555 : line=460 stuck=SA0 status=DETECTED backtracks=0
-Fault 556 : line=461 stuck=SA1 status=DETECTED backtracks=0
-Fault 557 : line=462 stuck=SA1 status=DETECTED backtracks=0
-Fault 558 : line=463 stuck=SA1 status=DETECTED backtracks=0
-Fault 559 : line=464 stuck=SA1 status=DETECTED backtracks=0
-Fault 560 : line=465 stuck=SA1 status=DETECTED backtracks=0
-Fault 561 : line=466 stuck=SA1 status=DETECTED backtracks=0
-Fault 562 : line=467 stuck=SA1 status=DETECTED backtracks=0
-Fault 563 : line=468 stuck=SA1 status=DETECTED backtracks=0
-Fault 564 : line=469 stuck=SA1 status=DETECTED backtracks=0
-Fault 565 : line=470 stuck=SA1 status=DETECTED backtracks=0
-Fault 566 : line=471 stuck=SA1 status=DETECTED backtracks=0
-Fault 567 : line=472 stuck=SA1 status=DETECTED backtracks=0
-Fault 568 : line=473 stuck=SA1 status=DETECTED backtracks=0
-Fault 569 : line=474 stuck=SA1 status=DETECTED backtracks=0
-Fault 570 : line=475 stuck=SA1 status=DETECTED backtracks=0
-Fault 571 : line=476 stuck=SA1 status=DETECTED backtracks=0
-Fault 572 : line=477 stuck=SA1 status=DETECTED backtracks=0
-Fault 573 : line=478 stuck=SA1 status=DETECTED backtracks=0
-Fault 574 : line=479 stuck=SA1 status=DETECTED backtracks=0
-Fault 575 : line=480 stuck=SA1 status=DETECTED backtracks=0
-Fault 576 : line=481 stuck=SA1 status=DETECTED backtracks=0
-Fault 577 : line=482 stuck=SA1 status=DETECTED backtracks=0
-Fault 578 : line=483 stuck=SA0 status=DETECTED backtracks=0
-Fault 579 : line=484 stuck=SA1 status=DETECTED backtracks=0
-Fault 580 : line=485 stuck=SA1 status=DETECTED backtracks=0
-Fault 581 : line=486 stuck=SA1 status=DETECTED backtracks=0
-Fault 582 : line=487 stuck=SA1 status=DETECTED backtracks=0
-Fault 583 : line=488 stuck=SA1 status=DETECTED backtracks=0
-Fault 584 : line=489 stuck=SA1 status=DETECTED backtracks=0
-Fault 585 : line=490 stuck=SA1 status=DETECTED backtracks=0
-Fault 586 : line=491 stuck=SA1 status=DETECTED backtracks=0
-Fault 587 : line=492 stuck=SA1 status=DETECTED backtracks=0
-Fault 588 : line=493 stuck=SA1 status=DETECTED backtracks=0
-Fault 589 : line=494 stuck=SA1 status=DETECTED backtracks=0
-Fault 590 : line=495 stuck=SA1 status=DETECTED backtracks=0
-Fault 591 : line=496 stuck=SA1 status=DETECTED backtracks=0
-Fault 592 : line=497 stuck=SA1 status=DETECTED backtracks=0
-Fault 593 : line=498 stuck=SA1 status=DETECTED backtracks=0
-Fault 594 : line=499 stuck=SA1 status=DETECTED backtracks=0
-Fault 595 : line=500 stuck=SA1 status=DETECTED backtracks=0
-Fault 596 : line=501 stuck=SA1 status=DETECTED backtracks=0
-Fault 597 : line=502 stuck=SA1 status=DETECTED backtracks=0
-Fault 598 : line=503 stuck=SA1 status=DETECTED backtracks=0
-Fault 599 : line=504 stuck=SA1 status=DETECTED backtracks=0
-Fault 600 : line=505 stuck=SA1 status=DETECTED backtracks=0
-Fault 601 : line=506 stuck=SA1 status=DETECTED backtracks=0
-Fault 602 : line=507 stuck=SA1 status=DETECTED backtracks=0
-Fault 603 : line=508 stuck=SA1 status=DETECTED backtracks=0
-Fault 604 : line=509 stuck=SA1 status=DETECTED backtracks=0
-Fault 605 : line=510 stuck=SA1 status=DETECTED backtracks=0
-Fault 606 : line=511 stuck=SA0 status=DETECTED backtracks=0
-Fault 607 : line=512 stuck=SA1 status=DETECTED backtracks=0
-Fault 608 : line=513 stuck=SA1 status=DETECTED backtracks=0
-Fault 609 : line=514 stuck=SA1 status=DETECTED backtracks=0
-Fault 610 : line=515 stuck=SA0 status=DETECTED backtracks=0
-Fault 611 : line=516 stuck=SA1 status=DETECTED backtracks=0
-Fault 612 : line=517 stuck=SA1 status=DETECTED backtracks=0
-Fault 613 : line=518 stuck=SA1 status=DETECTED backtracks=0
-Fault 614 : line=519 stuck=SA0 status=DETECTED backtracks=0
-Fault 615 : line=520 stuck=SA1 status=DETECTED backtracks=0
-Fault 616 : line=521 stuck=SA1 status=DETECTED backtracks=0
-Fault 617 : line=522 stuck=SA1 status=DETECTED backtracks=0
-Fault 618 : line=523 stuck=SA0 status=DETECTED backtracks=0
-Fault 619 : line=524 stuck=SA1 status=DETECTED backtracks=0
-Fault 620 : line=525 stuck=SA1 status=DETECTED backtracks=0
-Fault 621 : line=526 stuck=SA1 status=DETECTED backtracks=0
-Fault 622 : line=527 stuck=SA0 status=DETECTED backtracks=0
-Fault 623 : line=528 stuck=SA1 status=DETECTED backtracks=0
-Fault 624 : line=529 stuck=SA1 status=DETECTED backtracks=0
-Fault 625 : line=530 stuck=SA1 status=DETECTED backtracks=0
-Fault 626 : line=531 stuck=SA0 status=DETECTED backtracks=0
-Fault 627 : line=532 stuck=SA1 status=DETECTED backtracks=0
-Fault 628 : line=533 stuck=SA1 status=DETECTED backtracks=0
-Fault 629 : line=534 stuck=SA1 status=DETECTED backtracks=0
-Fault 630 : line=535 stuck=SA0 status=DETECTED backtracks=0
-Fault 631 : line=536 stuck=SA1 status=DETECTED backtracks=0
-Fault 632 : line=537 stuck=SA1 status=DETECTED backtracks=0
-Fault 633 : line=538 stuck=SA1 status=DETECTED backtracks=0
-Fault 634 : line=539 stuck=SA0 status=DETECTED backtracks=0
-Fault 635 : line=540 stuck=SA1 status=DETECTED backtracks=0
-Fault 636 : line=541 stuck=SA1 status=DETECTED backtracks=0
-Fault 637 : line=542 stuck=SA0 status=DETECTED backtracks=0
-Fault 638 : line=543 stuck=SA1 status=DETECTED backtracks=0
-Fault 639 : line=544 stuck=SA0 status=DETECTED backtracks=0
-Fault 640 : line=545 stuck=SA1 status=DETECTED backtracks=0
-Fault 641 : line=546 stuck=SA0 status=DETECTED backtracks=0
-Fault 642 : line=547 stuck=SA1 status=DETECTED backtracks=0
-Fault 643 : line=548 stuck=SA1 status=DETECTED backtracks=0
-Fault 644 : line=549 stuck=SA1 status=DETECTED backtracks=0
-Fault 645 : line=550 stuck=SA1 status=DETECTED backtracks=0
-Fault 646 : line=551 stuck=SA1 status=DETECTED backtracks=0
-Fault 647 : line=552 stuck=SA1 status=DETECTED backtracks=0
-Fault 648 : line=553 stuck=SA1 status=DETECTED backtracks=0
-Fault 649 : line=554 stuck=SA1 status=DETECTED backtracks=0
-Fault 650 : line=555 stuck=SA1 status=DETECTED backtracks=0
-Fault 651 : line=556 stuck=SA1 status=DETECTED backtracks=0
-Fault 652 : line=557 stuck=SA1 status=DETECTED backtracks=0
-Fault 653 : line=558 stuck=SA1 status=DETECTED backtracks=0
-Fault 654 : line=559 stuck=SA1 status=DETECTED backtracks=0
-Fault 655 : line=560 stuck=SA1 status=DETECTED backtracks=0
-Fault 656 : line=561 stuck=SA1 status=DETECTED backtracks=0
-Fault 657 : line=562 stuck=SA0 status=DETECTED backtracks=0
-Fault 658 : line=563 stuck=SA1 status=DETECTED backtracks=0
-Fault 659 : line=564 stuck=SA1 status=DETECTED backtracks=0
-Fault 660 : line=565 stuck=SA0 status=DETECTED backtracks=0
-Fault 661 : line=566 stuck=SA1 status=DETECTED backtracks=0
-Fault 662 : line=567 stuck=SA0 status=DETECTED backtracks=0
-Fault 663 : line=568 stuck=SA1 status=DETECTED backtracks=0
-Fault 664 : line=569 stuck=SA1 status=DETECTED backtracks=0
-Fault 665 : line=570 stuck=SA0 status=DETECTED backtracks=0
-Fault 666 : line=571 stuck=SA1 status=DETECTED backtracks=0
-Fault 667 : line=572 stuck=SA0 status=DETECTED backtracks=0
-Fault 668 : line=573 stuck=SA1 status=DETECTED backtracks=0
-Fault 669 : line=574 stuck=SA1 status=DETECTED backtracks=0
-Fault 670 : line=575 stuck=SA0 status=DETECTED backtracks=0
-Fault 671 : line=576 stuck=SA1 status=DETECTED backtracks=0
-Fault 672 : line=577 stuck=SA0 status=DETECTED backtracks=0
-Fault 673 : line=578 stuck=SA1 status=DETECTED backtracks=0
-Fault 674 : line=579 stuck=SA1 status=DETECTED backtracks=0
-Fault 675 : line=580 stuck=SA0 status=DETECTED backtracks=0
-Fault 676 : line=581 stuck=SA1 status=DETECTED backtracks=0
-Fault 677 : line=582 stuck=SA0 status=DETECTED backtracks=0
-Fault 678 : line=583 stuck=SA1 status=DETECTED backtracks=0
-Fault 679 : line=584 stuck=SA1 status=DETECTED backtracks=0
-Fault 680 : line=585 stuck=SA0 status=DETECTED backtracks=0
-Fault 681 : line=586 stuck=SA1 status=DETECTED backtracks=0
-Fault 682 : line=587 stuck=SA0 status=DETECTED backtracks=0
-Fault 683 : line=588 stuck=SA1 status=DETECTED backtracks=0
-Fault 684 : line=589 stuck=SA1 status=DETECTED backtracks=0
-Fault 685 : line=590 stuck=SA0 status=DETECTED backtracks=0
-Fault 686 : line=591 stuck=SA1 status=DETECTED backtracks=0
-Fault 687 : line=592 stuck=SA0 status=DETECTED backtracks=0
-Fault 688 : line=593 stuck=SA1 status=DETECTED backtracks=0
-Fault 689 : line=594 stuck=SA1 status=DETECTED backtracks=0
-Fault 690 : line=595 stuck=SA0 status=DETECTED backtracks=0
-Fault 691 : line=596 stuck=SA1 status=DETECTED backtracks=0
-Fault 692 : line=597 stuck=SA0 status=DETECTED backtracks=0
-Fault 693 : line=598 stuck=SA1 status=DETECTED backtracks=0
-Fault 694 : line=599 stuck=SA1 status=DETECTED backtracks=0
-Fault 695 : line=600 stuck=SA0 status=DETECTED backtracks=0
-Fault 696 : line=601 stuck=SA1 status=DETECTED backtracks=0
-Fault 697 : line=602 stuck=SA0 status=DETECTED backtracks=0
-Fault 698 : line=603 stuck=SA1 status=DETECTED backtracks=0
-Fault 699 : line=604 stuck=SA1 status=DETECTED backtracks=0
-Fault 700 : line=605 stuck=SA1 status=DETECTED backtracks=0
-Fault 701 : line=606 stuck=SA1 status=DETECTED backtracks=0
-Fault 702 : line=607 stuck=SA1 status=DETECTED backtracks=0
-Fault 703 : line=608 stuck=SA1 status=DETECTED backtracks=0
-Fault 704 : line=609 stuck=SA1 status=DETECTED backtracks=0
-Fault 705 : line=610 stuck=SA1 status=DETECTED backtracks=0
-Fault 706 : line=611 stuck=SA1 status=DETECTED backtracks=0
-Fault 707 : line=612 stuck=SA1 status=DETECTED backtracks=0
-Fault 708 : line=613 stuck=SA1 status=DETECTED backtracks=0
-Fault 709 : line=614 stuck=SA1 status=DETECTED backtracks=0
-Fault 710 : line=615 stuck=SA1 status=DETECTED backtracks=0
-Fault 711 : line=616 stuck=SA1 status=DETECTED backtracks=0
-Fault 712 : line=617 stuck=SA1 status=DETECTED backtracks=0
-Fault 713 : line=618 stuck=SA1 status=DETECTED backtracks=0
-Fault 714 : line=619 stuck=SA1 status=DETECTED backtracks=0
-Fault 715 : line=620 stuck=SA1 status=DETECTED backtracks=0
-Fault 716 : line=621 stuck=SA1 status=DETECTED backtracks=0
-Fault 717 : line=622 stuck=SA1 status=DETECTED backtracks=0
-Fault 718 : line=623 stuck=SA1 status=DETECTED backtracks=0
-Fault 719 : line=624 stuck=SA1 status=DETECTED backtracks=0
-Fault 720 : line=625 stuck=SA1 status=DETECTED backtracks=0
-Fault 721 : line=626 stuck=SA1 status=DETECTED backtracks=0
-Fault 722 : line=627 stuck=SA1 status=DETECTED backtracks=0
-Fault 723 : line=628 stuck=SA1 status=DETECTED backtracks=0
-Fault 724 : line=629 stuck=SA1 status=DETECTED backtracks=0
-Fault 725 : line=630 stuck=SA1 status=DETECTED backtracks=0
-Fault 726 : line=631 stuck=SA1 status=DETECTED backtracks=0
-Fault 727 : line=632 stuck=SA1 status=DETECTED backtracks=0
-Fault 728 : line=633 stuck=SA1 status=DETECTED backtracks=0
-Fault 729 : line=634 stuck=SA1 status=DETECTED backtracks=0
-Fault 730 : line=635 stuck=SA1 status=DETECTED backtracks=0
-Fault 731 : line=636 stuck=SA1 status=DETECTED backtracks=0
-Fault 732 : line=637 stuck=SA1 status=DETECTED backtracks=0
-Fault 733 : line=638 stuck=SA1 status=DETECTED backtracks=0
-Fault 734 : line=639 stuck=SA1 status=DETECTED backtracks=0
-Fault 735 : line=640 stuck=SA1 status=DETECTED backtracks=0
-Fault 736 : line=641 stuck=SA1 status=DETECTED backtracks=0
-Fault 737 : line=642 stuck=SA1 status=DETECTED backtracks=0
-Fault 738 : line=643 stuck=SA1 status=DETECTED backtracks=0
-Fault 739 : line=644 stuck=SA1 status=DETECTED backtracks=0
-Fault 740 : line=645 stuck=SA1 status=DETECTED backtracks=0
-Fault 741 : line=646 stuck=SA1 status=DETECTED backtracks=0
-Fault 742 : line=647 stuck=SA1 status=DETECTED backtracks=0
-Fault 743 : line=648 stuck=SA1 status=DETECTED backtracks=0
-Fault 744 : line=649 stuck=SA0 status=DETECTED backtracks=0
-Fault 745 : line=650 stuck=SA1 status=DETECTED backtracks=0
-Fault 746 : line=651 stuck=SA0 status=DETECTED backtracks=0
-Fault 747 : line=652 stuck=SA0 status=DETECTED backtracks=0
-Fault 748 : line=654 stuck=SA0 status=DETECTED backtracks=0
-Fault 749 : line=657 stuck=SA0 status=DETECTED backtracks=0
-Fault 750 : line=658 stuck=SA0 status=DETECTED backtracks=0
-Fault 751 : line=659 stuck=SA0 status=DETECTED backtracks=0
-Fault 752 : line=660 stuck=SA1 status=DETECTED backtracks=0
-Fault 753 : line=661 stuck=SA1 status=DETECTED backtracks=0
-Fault 754 : line=662 stuck=SA1 status=DETECTED backtracks=0
-Fault 755 : line=663 stuck=SA1 status=DETECTED backtracks=0
-Fault 756 : line=665 stuck=SA1 status=DETECTED backtracks=0
-Fault 757 : line=666 stuck=SA1 status=DETECTED backtracks=0
-Fault 758 : line=667 stuck=SA1 status=DETECTED backtracks=0
-Fault 759 : line=668 stuck=SA1 status=DETECTED backtracks=0
-Fault 760 : line=669 stuck=SA1 status=DETECTED backtracks=0
-Fault 761 : line=670 stuck=SA1 status=DETECTED backtracks=0
-Fault 762 : line=672 stuck=SA1 status=DETECTED backtracks=0
-Fault 763 : line=674 stuck=SA1 status=DETECTED backtracks=0
-Fault 764 : line=676 stuck=SA1 status=DETECTED backtracks=0
-Fault 765 : line=678 stuck=SA1 status=DETECTED backtracks=0
-Fault 766 : line=679 stuck=SA1 status=DETECTED backtracks=0
-Fault 767 : line=680 stuck=SA0 status=DETECTED backtracks=0
-Fault 768 : line=681 stuck=SA0 status=DETECTED backtracks=0
-Fault 769 : line=682 stuck=SA0 status=DETECTED backtracks=0
-Fault 770 : line=683 stuck=SA0 status=DETECTED backtracks=0
-Fault 771 : line=685 stuck=SA1 status=DETECTED backtracks=0
-Fault 772 : line=687 stuck=SA1 status=DETECTED backtracks=0
-Fault 773 : line=689 stuck=SA1 status=DETECTED backtracks=0
-Fault 774 : line=691 stuck=SA1 status=DETECTED backtracks=0
-Fault 775 : line=692 stuck=SA1 status=DETECTED backtracks=0
-Fault 776 : line=693 stuck=SA1 status=DETECTED backtracks=0
-Fault 777 : line=694 stuck=SA1 status=DETECTED backtracks=0
-Fault 778 : line=695 stuck=SA1 status=DETECTED backtracks=0
-Fault 779 : line=696 stuck=SA1 status=DETECTED backtracks=0
-Fault 780 : line=697 stuck=SA1 status=DETECTED backtracks=0
-Fault 781 : line=698 stuck=SA1 status=DETECTED backtracks=0
-Fault 782 : line=699 stuck=SA1 status=DETECTED backtracks=0
-Fault 783 : line=700 stuck=SA1 status=DETECTED backtracks=0
-Fault 784 : line=701 stuck=SA1 status=DETECTED backtracks=0
-Fault 785 : line=702 stuck=SA1 status=DETECTED backtracks=0
-Fault 786 : line=703 stuck=SA1 status=DETECTED backtracks=0
-Fault 787 : line=704 stuck=SA1 status=DETECTED backtracks=0
-Fault 788 : line=705 stuck=SA0 status=DETECTED backtracks=0
-Fault 789 : line=706 stuck=SA0 status=DETECTED backtracks=0
-Fault 790 : line=707 stuck=SA0 status=DETECTED backtracks=0
-Fault 791 : line=708 stuck=SA0 status=DETECTED backtracks=0
-Fault 792 : line=709 stuck=SA1 status=DETECTED backtracks=0
-Fault 793 : line=710 stuck=SA1 status=DETECTED backtracks=0
-Fault 794 : line=711 stuck=SA1 status=DETECTED backtracks=0
-Fault 795 : line=712 stuck=SA1 status=DETECTED backtracks=0
-Fault 796 : line=713 stuck=SA1 status=DETECTED backtracks=0
-Fault 797 : line=714 stuck=SA1 status=DETECTED backtracks=0
-Fault 798 : line=715 stuck=SA1 status=DETECTED backtracks=0
-Fault 799 : line=716 stuck=SA1 status=DETECTED backtracks=0
-Fault 800 : line=717 stuck=SA1 status=DETECTED backtracks=0
-Fault 801 : line=718 stuck=SA0 status=DETECTED backtracks=0
-Fault 802 : line=719 stuck=SA1 status=DETECTED backtracks=0
-Fault 803 : line=720 stuck=SA0 status=DETECTED backtracks=0
-Fault 804 : line=721 stuck=SA1 status=DETECTED backtracks=0
-Fault 805 : line=722 stuck=SA1 status=DETECTED backtracks=0
-Fault 806 : line=723 stuck=SA1 status=DETECTED backtracks=0
-Fault 807 : line=724 stuck=SA1 status=DETECTED backtracks=0
-Fault 808 : line=725 stuck=SA1 status=DETECTED backtracks=0
-Fault 809 : line=726 stuck=SA1 status=DETECTED backtracks=0
-Fault 810 : line=727 stuck=SA1 status=DETECTED backtracks=0
-Fault 811 : line=728 stuck=SA1 status=DETECTED backtracks=0
-Fault 812 : line=729 stuck=SA1 status=DETECTED backtracks=0
-Fault 813 : line=730 stuck=SA1 status=DETECTED backtracks=0
-Fault 814 : line=731 stuck=SA1 status=DETECTED backtracks=0
-Fault 815 : line=732 stuck=SA1 status=DETECTED backtracks=0
-Fault 816 : line=733 stuck=SA1 status=DETECTED backtracks=0
-Fault 817 : line=734 stuck=SA0 status=DETECTED backtracks=0
-Fault 818 : line=735 stuck=SA1 status=DETECTED backtracks=0
-Fault 819 : line=736 stuck=SA0 status=DETECTED backtracks=0
-Fault 820 : line=738 stuck=SA1 status=DETECTED backtracks=0
-Fault 821 : line=740 stuck=SA1 status=DETECTED backtracks=0
-Fault 822 : line=742 stuck=SA1 status=DETECTED backtracks=0
-Fault 823 : line=744 stuck=SA1 status=DETECTED backtracks=0
-Fault 824 : line=745 stuck=SA1 status=DETECTED backtracks=0
-Fault 825 : line=746 stuck=SA0 status=DETECTED backtracks=0
-Fault 826 : line=747 stuck=SA1 status=DETECTED backtracks=0
-Fault 827 : line=748 stuck=SA1 status=DETECTED backtracks=0
-Fault 828 : line=749 stuck=SA0 status=DETECTED backtracks=0
-Fault 829 : line=750 stuck=SA1 status=DETECTED backtracks=0
-Fault 830 : line=751 stuck=SA1 status=DETECTED backtracks=0
-Fault 831 : line=752 stuck=SA0 status=DETECTED backtracks=0
-Fault 832 : line=753 stuck=SA1 status=DETECTED backtracks=0
-Fault 833 : line=754 stuck=SA1 status=DETECTED backtracks=0
-Fault 834 : line=755 stuck=SA0 status=DETECTED backtracks=0
-Fault 835 : line=756 stuck=SA1 status=DETECTED backtracks=0
-Fault 836 : line=757 stuck=SA1 status=DETECTED backtracks=0
-Fault 837 : line=758 stuck=SA0 status=DETECTED backtracks=0
-Fault 838 : line=759 stuck=SA1 status=DETECTED backtracks=0
-Fault 839 : line=760 stuck=SA1 status=DETECTED backtracks=0
-Fault 840 : line=761 stuck=SA0 status=DETECTED backtracks=0
-Fault 841 : line=762 stuck=SA1 status=DETECTED backtracks=0
-Fault 842 : line=763 stuck=SA1 status=DETECTED backtracks=0
-Fault 843 : line=764 stuck=SA0 status=DETECTED backtracks=0
-Fault 844 : line=765 stuck=SA1 status=DETECTED backtracks=0
-Fault 845 : line=766 stuck=SA1 status=DETECTED backtracks=0
-Fault 846 : line=767 stuck=SA0 status=DETECTED backtracks=0
-Fault 847 : line=768 stuck=SA1 status=DETECTED backtracks=0
-Fault 848 : line=770 stuck=SA1 status=DETECTED backtracks=0
-Fault 849 : line=771 stuck=SA1 status=DETECTED backtracks=0
-Fault 850 : line=772 stuck=SA1 status=DETECTED backtracks=0
-Fault 851 : line=774 stuck=SA1 status=DETECTED backtracks=0
-Fault 852 : line=775 stuck=SA1 status=DETECTED backtracks=0
-Fault 853 : line=776 stuck=SA1 status=DETECTED backtracks=0
-Fault 854 : line=777 stuck=SA1 status=DETECTED backtracks=0
-Fault 855 : line=778 stuck=SA1 status=DETECTED backtracks=0
-Fault 856 : line=780 stuck=SA1 status=DETECTED backtracks=0
-Fault 857 : line=781 stuck=SA1 status=DETECTED backtracks=0
-Fault 858 : line=782 stuck=SA1 status=DETECTED backtracks=0
-Fault 859 : line=783 stuck=SA1 status=DETECTED backtracks=0
-Fault 860 : line=784 stuck=SA1 status=DETECTED backtracks=0
-Fault 861 : line=785 stuck=SA1 status=DETECTED backtracks=0
-Fault 862 : line=787 stuck=SA1 status=DETECTED backtracks=0
-Fault 863 : line=788 stuck=SA1 status=DETECTED backtracks=0
-Fault 864 : line=789 stuck=SA1 status=DETECTED backtracks=0
-Fault 865 : line=790 stuck=SA1 status=DETECTED backtracks=0
-Fault 866 : line=791 stuck=SA1 status=DETECTED backtracks=0
-Fault 867 : line=793 stuck=SA1 status=DETECTED backtracks=0
-Fault 868 : line=794 stuck=SA1 status=DETECTED backtracks=0
-Fault 869 : line=795 stuck=SA1 status=DETECTED backtracks=0
-Fault 870 : line=797 stuck=SA1 status=DETECTED backtracks=0
-Fault 871 : line=798 stuck=SA1 status=DETECTED backtracks=0
-Fault 872 : line=799 stuck=SA1 status=DETECTED backtracks=0
-Fault 873 : line=800 stuck=SA1 status=DETECTED backtracks=0
-Fault 874 : line=801 stuck=SA1 status=DETECTED backtracks=0
-Fault 875 : line=803 stuck=SA1 status=DETECTED backtracks=0
-Fault 876 : line=804 stuck=SA1 status=DETECTED backtracks=0
-Fault 877 : line=805 stuck=SA1 status=DETECTED backtracks=0
-Fault 878 : line=806 stuck=SA1 status=DETECTED backtracks=0
-Fault 879 : line=807 stuck=SA1 status=DETECTED backtracks=0
-Fault 880 : line=808 stuck=SA1 status=DETECTED backtracks=0
-Fault 881 : line=810 stuck=SA1 status=DETECTED backtracks=0
-Fault 882 : line=811 stuck=SA1 status=DETECTED backtracks=0
-Fault 883 : line=812 stuck=SA1 status=DETECTED backtracks=0
-Fault 884 : line=813 stuck=SA1 status=DETECTED backtracks=0
-Fault 885 : line=814 stuck=SA1 status=DETECTED backtracks=0
-Fault 886 : line=816 stuck=SA1 status=DETECTED backtracks=0
-Fault 887 : line=817 stuck=SA1 status=DETECTED backtracks=0
-Fault 888 : line=818 stuck=SA0 status=DETECTED backtracks=0
-Fault 889 : line=819 stuck=SA1 status=DETECTED backtracks=0
-Fault 890 : line=821 stuck=SA1 status=DETECTED backtracks=0
-Fault 891 : line=822 stuck=SA1 status=DETECTED backtracks=0
-Fault 892 : line=823 stuck=SA0 status=DETECTED backtracks=0
-Fault 893 : line=824 stuck=SA1 status=DETECTED backtracks=0
-Fault 894 : line=826 stuck=SA1 status=DETECTED backtracks=0
-Fault 895 : line=827 stuck=SA1 status=DETECTED backtracks=0
-Fault 896 : line=828 stuck=SA1 status=DETECTED backtracks=0
-Fault 897 : line=829 stuck=SA0 status=DETECTED backtracks=0
-Fault 898 : line=830 stuck=SA1 status=DETECTED backtracks=0
-Fault 899 : line=832 stuck=SA1 status=DETECTED backtracks=0
-Fault 900 : line=833 stuck=SA1 status=DETECTED backtracks=0
-Fault 901 : line=834 stuck=SA1 status=DETECTED backtracks=0
-Fault 902 : line=835 stuck=SA1 status=DETECTED backtracks=0
-Fault 903 : line=836 stuck=SA0 status=DETECTED backtracks=0
-Fault 904 : line=837 stuck=SA1 status=DETECTED backtracks=0
-Fault 905 : line=839 stuck=SA1 status=DETECTED backtracks=0
-Fault 906 : line=840 stuck=SA1 status=DETECTED backtracks=0
-Fault 907 : line=841 stuck=SA0 status=DETECTED backtracks=0
-Fault 908 : line=842 stuck=SA1 status=DETECTED backtracks=0
-Fault 909 : line=844 stuck=SA1 status=DETECTED backtracks=0
-Fault 910 : line=845 stuck=SA1 status=DETECTED backtracks=0
-Fault 911 : line=846 stuck=SA0 status=DETECTED backtracks=0
-Fault 912 : line=847 stuck=SA1 status=DETECTED backtracks=0
-Fault 913 : line=849 stuck=SA1 status=DETECTED backtracks=0
-Fault 914 : line=850 stuck=SA1 status=DETECTED backtracks=0
-Fault 915 : line=851 stuck=SA1 status=DETECTED backtracks=0
-Fault 916 : line=852 stuck=SA0 status=DETECTED backtracks=0
-Fault 917 : line=853 stuck=SA1 status=DETECTED backtracks=0
-Fault 918 : line=855 stuck=SA1 status=DETECTED backtracks=0
-Fault 919 : line=856 stuck=SA1 status=DETECTED backtracks=0
-Fault 920 : line=857 stuck=SA1 status=DETECTED backtracks=0
-Fault 921 : line=858 stuck=SA0 status=DETECTED backtracks=0
-Fault 922 : line=859 stuck=SA1 status=DETECTED backtracks=0
-Fault 923 : line=860 stuck=SA1 status=DETECTED backtracks=0
-Fault 924 : line=861 stuck=SA0 status=DETECTED backtracks=0
-Fault 925 : line=862 stuck=SA1 status=DETECTED backtracks=0
-Fault 926 : line=863 stuck=SA1 status=DETECTED backtracks=0
-Fault 927 : line=864 stuck=SA0 status=DETECTED backtracks=0
-Fault 928 : line=865 stuck=SA1 status=DETECTED backtracks=0
-Fault 929 : line=866 stuck=SA0 status=DETECTED backtracks=0
-Fault 930 : line=867 stuck=SA1 status=DETECTED backtracks=0
-Fault 931 : line=868 stuck=SA0 status=DETECTED backtracks=0
-Fault 932 : line=869 stuck=SA1 status=DETECTED backtracks=0
-Fault 933 : line=870 stuck=SA1 status=DETECTED backtracks=0
-Fault 934 : line=871 stuck=SA1 status=DETECTED backtracks=0
-Fault 935 : line=872 stuck=SA1 status=DETECTED backtracks=0
-Fault 936 : line=873 stuck=SA0 status=DETECTED backtracks=0
-Fault 937 : line=874 stuck=SA1 status=DETECTED backtracks=0
-Fault 938 : line=875 stuck=SA1 status=DETECTED backtracks=0
-Fault 939 : line=876 stuck=SA0 status=DETECTED backtracks=0
-Fault 940 : line=877 stuck=SA1 status=DETECTED backtracks=0
-Fault 941 : line=878 stuck=SA0 status=DETECTED backtracks=0
-Fault 942 : line=879 stuck=SA1 status=DETECTED backtracks=0
+2. FAULT LIST
+   Uncollapsed faults   : 1760
+   Uncollapsed SA0      : 880
+   Uncollapsed SA1      : 880
+   Collapsing method    : equivalence
+   Collapsed faults     : 942
+   Collapsed SA0        : 393
+   Collapsed SA1        : 549
+   Evaluated list       : collapsed
 
-Test patterns (PI order)
-Pattern 1 : 011100001001011011110011100000100100101011001110101010111100
-Pattern 2 : 010111001011001010110000101001011010010000101110001010101010
-Pattern 3 : 011110001101100001010100100111001010101100111010001010000101
-Pattern 4 : 111111011110111000010000010000011101000000010011001000011101
-Pattern 5 : 101101100001101000101010001000001101000011100000011111010000
-Pattern 6 : 010000101011000001000100101100011001111100010110110110110101
-Pattern 7 : 110011100110000111001100101100110001001110100100010110001100
-Pattern 8 : 101011101111010011001000111111100010100101101111110001000100
-Pattern 9 : 101111111011110011001010001011000011001010010110101111110000
-Pattern 10 : 010010101101101001100101010101110111111111100110000100010100
-Pattern 11 : 110001110011111111000000010000010111110000010100000010001011
-Pattern 12 : 011011111100001110010101111110101111011010100100000010111001
-Pattern 13 : 000010111101010010011101100010100011011100010111010110011110
-Pattern 14 : 111011011100010111111111101101000100001111010111101110010111
-Pattern 15 : 000000011100101001111000011010101001000010011111111000100000
-Pattern 16 : 111110100100010010100110001100011110110100101010000010001101
-Pattern 17 : 111011100100010011000110100110011101010000011011011101110111
-Pattern 18 : 110010011111101100110010001101101010101000110100111010110000
-Pattern 19 : 001011000100100001010011101100100011110111100011011100001011
-Pattern 20 : 110111011101011111011010001111000000000101001000101101110001
-Pattern 21 : 101101110001010110110001010111100100111001011011001011100110
-Pattern 22 : 110101101011101111100001101011110010101111100010111000110010
-Pattern 23 : 100010011000111000110000010110100100000010011001001010000110
-Pattern 24 : 100010011000111001001011010000001001101110100011000110000111
-Pattern 25 : 110110111011001100101111011101010010111001111000001001001000
-Pattern 26 : 101100111011100101011000010000011101101111100010111011001110
-Pattern 27 : 100101010110000010000000110111101010101110000101001100111110
-Pattern 28 : 011011111100000001000100100001101101011011110001011010010000
-Pattern 29 : 001111100001100010001101010111011000110100101010111000110011
-Pattern 30 : 101110101100110100001100110011111011111000010100000010111101
-Pattern 31 : 000000010010100110000111111001001110101110011001011010010010
-Pattern 32 : 101111111101011101111101010111010101011001010111010110010100
-Pattern 33 : 101110011011011111000011111000110101010100110110101000111110
-Pattern 34 : 111100011101111111111101001000111111011111101001110100110101
-Pattern 35 : 001001101001000110011110110000011110111000010001101100010111
-Pattern 36 : 110011011101000111101100010011000111000001011001100001001100
-Pattern 37 : 110011011010000010110101010100000001100110010011101111010010
-Pattern 38 : 101111001010011110111001110101001101000110111001011101010001
-Pattern 39 : 111111101111011111001000000011001111100000111000111000101010
-Pattern 40 : 011001010111010100001111001100011010101111010101011100101001
-Pattern 41 : 111011011001110110111101000111011100001000001010111101100010
-Pattern 42 : 111100011010001010010100011011100001101100110101111011101100
-Pattern 43 : 111101010111101111000000101100101101101100010000010010010010
-Pattern 44 : 111011110111010101101000010101110100011000100011011000100111
-Pattern 45 : 100111001010011110011110100011010010111000101010101011001000
-Pattern 46 : 100111111111010111011101001011000010001111101010111000010011
-Pattern 47 : 111110101111110100000110110001000101111111100100001100111111
-Pattern 48 : 111110110111111100001010100111011111111010101011000001011001
-Pattern 49 : 111000010111110000000000000000000000000010000000000010011000
-Pattern 50 : 111000010111110000000000000000000000000001000000000010011101
-Pattern 51 : 111000010111110000000000000000000000000000100000000011011110
-Pattern 52 : 111000010111110000000000000000000000000000010000000010101000
-Pattern 53 : 111000010111110000000000000000000000000000000100000000000010
+3. TEST PATTERN GENERATION
+   Algorithm                    : Random patterns + PODEM-style guided search
+   Seed                         : 13
+   Backtrack limit              : 10000
+   Time limit (s)               : 120
+   Patterns (before compaction) : 4101
+   Patterns (after compaction)  : 53
+   Faults detected              : 942
+   Undetectable                 : 0
+   Aborted                      : 0
+   CPU time (s)                 : 1.81
+
+4. FAULT COVERAGE ANALYSIS
+   Fault coverage (FC)      : 100.00%
+   Test coverage (TC)       : 100.00%
+   ATPG effectiveness (AE)  : 100.00%
+   SA0 fault coverage       : 100.00%
+   SA1 fault coverage       : 100.00%
+   Coverage by driver type  : AND:100.00% INPUT:100.00% NAND:100.00% NOR:100.00% NOT:100.00% OR:100.00%
+   Coverage by level        : L0:100.00% L1:100.00% L2:100.00% L3:100.00% L4:100.00% L5:100.00% L6:100.00% L7:100.00% L8:100.00% L9:100.00% L10:100.00% L12:100.00% L13:100.00% L14:100.00% L15:100.00% L16:100.00% L17:100.00% L18:100.00% L19:100.00% L20:100.00% L21:100.00%
+
+5. DETECTION TABLE (first detecting vector)
+   Fault id | Line            | Type | Detecting vector(s)
+   F001     | N1              | SA0  | v004
+   F002     | N1              | SA1  | v001
+   F003     | N8              | SA0  | v001
+   F004     | N8              | SA1  | v005
+   F005     | N13             | SA0  | v004
+   F006     | N13             | SA1  | v018
+   F007     | N17             | SA0  | v001
+   F008     | N17             | SA1  | v008
+   F009     | N26             | SA0  | v004
+   F010     | N26             | SA1  | v005
+   F011     | N29             | SA0  | v007
+   F012     | N29             | SA1  | v013
+   F013     | N36             | SA0  | v007
+   F014     | N36             | SA1  | v002
+   F015     | N42             | SA0  | v009
+   F016     | N42             | SA1  | v005
+   F017     | N51             | SA0  | v004
+   F018     | N51             | SA1  | v007
+   F019     | N55             | SA0  | v014
+   F020     | N55             | SA1  | v009
+   F021     | N59             | SA0  | v007
+   F022     | N59             | SA1  | v012
+   F023     | N68             | SA0  | v039
+   F024     | N68             | SA1  | v004
+   F025     | N280 -> N348[1] | SA1  | v048
+   F026     | N72             | SA1  | v044
+   F027     | N73             | SA1  | v043
+   F028     | N280 -> N350[1] | SA1  | v039
+   F029     | N74             | SA1  | v044
+   F030     | N75             | SA0  | v007
+   F031     | N75             | SA1  | v002
+   F032     | N80             | SA0  | v007
+   F033     | N80             | SA1  | v005
+   F034     | N85             | SA0  | v001
+   F035     | N85             | SA1  | v002
+   F036     | N86             | SA1  | v003
+   F037     | N87             | SA0  | v001
+   F038     | N87             | SA1  | v006
+   F039     | N88             | SA0  | v005
+   F040     | N89             | SA0  | v003
+   F041     | N89             | SA1  | v001
+   F042     | N90             | SA0  | v001
+   F043     | N90             | SA1  | v002
+   F044     | N91             | SA0  | v001
+   F045     | N91             | SA1  | v002
+   F046     | N96             | SA0  | v001
+   F047     | N96             | SA1  | v004
+   F048     | N101            | SA0  | v004
+   F049     | N101            | SA1  | v001
+   F050     | N106            | SA0  | v002
+   F051     | N106            | SA1  | v001
+   F052     | N111            | SA0  | v003
+   F053     | N111            | SA1  | v001
+   F054     | N116            | SA0  | v003
+   F055     | N116            | SA1  | v001
+   F056     | N121            | SA0  | v002
+   F057     | N121            | SA1  | v001
+   F058     | N126            | SA0  | v001
+   F059     | N126            | SA1  | v002
+   F060     | N130            | SA0  | v002
+   F061     | N130            | SA1  | v001
+   F062     | N135            | SA0  | v002
+   F063     | N135            | SA1  | v001
+   F064     | N138            | SA0  | v001
+   F065     | N138            | SA1  | v002
+   F066     | N143            | SA0  | v002
+   F067     | N143            | SA1  | v001
+   F068     | N146            | SA0  | v004
+   F069     | N146            | SA1  | v003
+   F070     | N149            | SA0  | v003
+   F071     | N149            | SA1  | v002
+   F072     | N152            | SA0  | v010
+   F073     | N152            | SA1  | v001
+   F074     | N153            | SA0  | v001
+   F075     | N153            | SA1  | v004
+   F076     | N156            | SA0  | v008
+   F077     | N156            | SA1  | v004
+   F078     | N159            | SA0  | v001
+   F079     | N159            | SA1  | v002
+   F080     | N165            | SA0  | v001
+   F081     | N165            | SA1  | v002
+   F082     | N171            | SA0  | v002
+   F083     | N171            | SA1  | v001
+   F084     | N177            | SA0  | v003
+   F085     | N177            | SA1  | v001
+   F086     | N183            | SA0  | v001
+   F087     | N183            | SA1  | v004
+   F088     | N189            | SA0  | v001
+   F089     | N189            | SA1  | v003
+   F090     | N195            | SA0  | v001
+   F091     | N195            | SA1  | v005
+   F092     | N201            | SA0  | v004
+   F093     | N201            | SA1  | v001
+   F094     | N207            | SA0  | v001
+   F095     | N207            | SA1  | v002
+   F096     | N210            | SA0  | v005
+   F097     | N210            | SA1  | v003
+   F098     | N219            | SA0  | v001
+   F099     | N219            | SA1  | v007
+   F100     | N228            | SA0  | v005
+   F101     | N228            | SA1  | v001
+   F102     | N237            | SA0  | v001
+   F103     | N237            | SA1  | v010
+   F104     | N246            | SA0  | v017
+   F105     | N246            | SA1  | v001
+   F106     | N255            | SA0  | v001
+   F107     | N255            | SA1  | v004
+   F108     | N255 -> N337[1] | SA0  | v001
+   F109     | N259            | SA1  | v015
+   F110     | N255 -> N339[1] | SA0  | v012
+   F111     | N260            | SA1  | v018
+   F112     | N261            | SA0  | v001
+   F113     | N261            | SA1  | v005
+   F114     | N255 -> N341[1] | SA0  | v002
+   F115     | N267            | SA1  | v001
+   F116     | N268            | SA0  | v006
+   F117     | N268            | SA1  | v008
+   F118     | N269            | SA0  | v001
+   F119     | N1 -> N269[1]   | SA0  | v004
+   F120     | N270            | SA0  | v001
+   F121     | N1 -> N270[1]   | SA0  | v004
+   F122     | N29 -> N273[1]  | SA0  | v009
+   F123     | N273            | SA1  | v004
+   F124     | N1 -> N276[1]   | SA0  | v004
+   F125     | N276            | SA1  | v001
+   F126     | N279            | SA0  | v002
+   F127     | N1 -> N279[1]   | SA0  | v020
+   F128     | N280            | SA0  | v002
+   F129     | N1 -> N280[1]   | SA0  | v039
+   F130     | N284            | SA0  | v004
+   F131     | N285            | SA0  | v004
+   F132     | N280 -> N349[1] | SA1  | v039
+   F133     | N286            | SA0  | v004
+   F134     | N29 -> N287[1]  | SA0  | v036
+   F135     | N287            | SA1  | v009
+   F136     | N29 -> N290[1]  | SA0  | v011
+   F137     | N290            | SA1  | v001
+   F138     | N29 -> N291[1]  | SA0  | v007
+   F139     | N291            | SA1  | v001
+   F140     | N29 -> N292[1]  | SA0  | v009
+   F141     | N292            | SA1  | v001
+   F142     | N59 -> N293[1]  | SA0  | v007
+   F143     | N293            | SA1  | v001
+   F144     | N59 -> N294[1]  | SA0  | v025
+   F145     | N59 -> N295[1]  | SA0  | v007
+   F146     | N295            | SA1  | v001
+   F147     | N59 -> N296[1]  | SA0  | v009
+   F148     | N296            | SA1  | v001
+   F149     | N297            | SA1  | v002
+   F150     | N298            | SA0  | v001
+   F151     | N301            | SA0  | v002
+   F152     | N91 -> N301[1]  | SA0  | v001
+   F153     | N91 -> N302[1]  | SA1  | v004
+   F154     | N303            | SA0  | v002
+   F155     | N101 -> N303[1] | SA0  | v008
+   F156     | N101 -> N304[1] | SA1  | v001
+   F157     | N305            | SA0  | v006
+   F158     | N111 -> N305[1] | SA0  | v003
+   F159     | N111 -> N306[1] | SA1  | v001
+   F160     | N307            | SA0  | v001
+   F161     | N121 -> N307[1] | SA0  | v008
+   F162     | N121 -> N308[1] | SA1  | v004
+   F163     | N8 -> N309[1]   | SA0  | v001
+   F164     | N309            | SA1  | v002
+   F165     | N51 -> N316[1]  | SA0  | v010
+   F166     | N316            | SA1  | v002
+   F167     | N17 -> N317[1]  | SA0  | v001
+   F168     | N317            | SA1  | v002
+   F169     | N318            | SA1  | v001
+   F170     | N319            | SA0  | v004
+   F171     | N59 -> N319[1]  | SA0  | v008
+   F172     | N17 -> N322[1]  | SA1  | v008
+   F173     | N322            | SA1  | v037
+   F174     | N17 -> N323[1]  | SA0  | v033
+   F175     | N324            | SA0  | v007
+   F176     | N159 -> N324[1] | SA0  | v001
+   F177     | N159 -> N325[1] | SA1  | v002
+   F178     | N326            | SA0  | v002
+   F179     | N171 -> N326[1] | SA0  | v003
+   F180     | N171 -> N327[1] | SA1  | v001
+   F181     | N328            | SA0  | v003
+   F182     | N183 -> N328[1] | SA0  | v001
+   F183     | N183 -> N329[1] | SA1  | v004
+   F184     | N330            | SA0  | v001
+   F185     | N195 -> N330[1] | SA0  | v004
+   F186     | N195 -> N331[1] | SA1  | v005
+   F187     | N210 -> N332[1] | SA0  | v013
+   F188     | N332            | SA1  | v002
+   F189     | N210 -> N333[1] | SA0  | v006
+   F190     | N333            | SA1  | v003
+   F191     | N210 -> N334[1] | SA0  | v008
+   F192     | N334            | SA1  | v003
+   F193     | N210 -> N335[1] | SA0  | v005
+   F194     | N335            | SA1  | v001
+   F195     | N210 -> N336[1] | SA0  | v008
+   F196     | N336            | SA1  | v004
+   F197     | N210 -> N338[1] | SA0  | v008
+   F198     | N338            | SA1  | v004
+   F199     | N210 -> N340[1] | SA0  | v008
+   F200     | N340            | SA1  | v001
+   F201     | N273 -> N343[1] | SA1  | v004
+   F202     | N270 -> N392[1] | SA1  | v009
+   F203     | N344            | SA0  | v001
+   F204     | N270 -> N344[1] | SA1  | v004
+   F205     | N276 -> N345[1] | SA1  | v003
+   F206     | N276 -> N345[1] | SA0  | v004
+   F207     | N276 -> N346[1] | SA1  | v001
+   F208     | N276 -> N346[1] | SA0  | v004
+   F209     | N348            | SA1  | v001
+   F210     | N349            | SA0  | v001
+   F211     | N350            | SA0  | v001
+   F212     | N355            | SA0  | v001
+   F213     | N356            | SA1  | v002
+   F214     | N357            | SA0  | v001
+   F215     | N360            | SA0  | v001
+   F216     | N363            | SA0  | v001
+   F217     | N366            | SA0  | v004
+   F218     | N310 -> N369[1] | SA1  | v006
+   F219     | N310 -> N369[1] | SA0  | v008
+   F220     | N375            | SA1  | v008
+   F221     | N376            | SA0  | v001
+   F222     | N379            | SA0  | v001
+   F223     | N382            | SA0  | v001
+   F224     | N385            | SA0  | v004
+   F225     | N392            | SA0  | v001
+   F226     | N400            | SA1  | v001
+   F227     | N357 -> N404[1] | SA1  | v002
+   F228     | N357 -> N404[1] | SA0  | v004
+   F229     | N360 -> N405[1] | SA0  | v003
+   F230     | N357 -> N406[1] | SA0  | v001
+   F231     | N406            | SA1  | v003
+   F232     | N363 -> N407[1] | SA1  | v007
+   F233     | N363 -> N407[1] | SA0  | v001
+   F234     | N366 -> N408[1] | SA0  | v006
+   F235     | N363 -> N409[1] | SA0  | v004
+   F236     | N409            | SA1  | v001
+   F237     | N442            | SA0  | v002
+   F238     | N376 -> N411[1] | SA1  | v007
+   F239     | N376 -> N411[1] | SA0  | v002
+   F240     | N379 -> N412[1] | SA0  | v020
+   F241     | N376 -> N413[1] | SA0  | v001
+   F242     | N413            | SA1  | v002
+   F243     | N382 -> N414[1] | SA1  | v003
+   F244     | N382 -> N414[1] | SA0  | v001
+   F245     | N385 -> N415[1] | SA0  | v007
+   F246     | N382 -> N416[1] | SA0  | v004
+   F247     | N416            | SA1  | v001
+   F248     | N210 -> N417[1] | SA0  | v006
+   F249     | N417            | SA1  | v002
+   F250     | N319 -> N427[1] | SA0  | v014
+   F251     | N427            | SA1  | v001
+   F252     | N393 -> N432[1] | SA0  | v039
+   F253     | N432            | SA1  | v001
+   F254     | N437            | SA0  | v001
+   F255     | N393 -> N437[1] | SA0  | v036
+   F256     | N443            | SA0  | v005
+   F257     | N393 -> N443[1] | SA0  | v004
+   F258     | N460            | SA1  | v001
+   F259     | N463            | SA1  | v004
+   F260     | N466            | SA0  | v020
+   F261     | N143 -> N475[1] | SA0  | v018
+   F262     | N310 -> N476[1] | SA0  | v045
+   F263     | N146 -> N477[1] | SA0  | v030
+   F264     | N310 -> N478[1] | SA0  | v045
+   F265     | N149 -> N479[1] | SA0  | v018
+   F266     | N310 -> N480[1] | SA0  | v045
+   F267     | N153 -> N481[1] | SA0  | v014
+   F268     | N310 -> N482[1] | SA0  | v039
+   F269     | N483            | SA0  | v001
+   F270     | N488            | SA0  | v001
+   F271     | N369 -> N488[1] | SA1  | v036
+   F272     | N489            | SA0  | v003
+   F273     | N369 -> N489[1] | SA1  | v036
+   F274     | N490            | SA0  | v002
+   F275     | N369 -> N490[1] | SA1  | v036
+   F276     | N491            | SA0  | v004
+   F277     | N369 -> N491[1] | SA1  | v036
+   F278     | N492            | SA1  | v001
+   F279     | N495            | SA1  | v003
+   F280     | N498            | SA0  | v002
+   F281     | N130 -> N498[1] | SA0  | v004
+   F282     | N130 -> N499[1] | SA1  | v001
+   F283     | N500            | SA0  | v001
+   F284     | N463 -> N500[1] | SA0  | v002
+   F285     | N463 -> N501[1] | SA1  | v007
+   F286     | N91 -> N502[1]  | SA0  | v022
+   F287     | N503            | SA1  | v018
+   F288     | N96 -> N504[1]  | SA0  | v022
+   F289     | N505            | SA1  | v030
+   F290     | N101 -> N506[1] | SA0  | v037
+   F291     | N507            | SA1  | v018
+   F292     | N106 -> N508[1] | SA0  | v020
+   F293     | N509            | SA1  | v014
+   F294     | N143 -> N510[1] | SA0  | v002
+   F295     | N111 -> N511[1] | SA0  | v020
+   F296     | N146 -> N512[1] | SA0  | v004
+   F297     | N116 -> N513[1] | SA0  | v042
+   F298     | N149 -> N514[1] | SA0  | v003
+   F299     | N121 -> N515[1] | SA0  | v020
+   F300     | N153 -> N516[1] | SA0  | v001
+   F301     | N126 -> N517[1] | SA0  | v034
+   F302     | N518            | SA0  | v005
+   F303     | N130 -> N518[1] | SA0  | v002
+   F304     | N130 -> N519[1] | SA1  | v001
+   F305     | N520            | SA0  | v002
+   F306     | N495 -> N520[1] | SA0  | v001
+   F307     | N495 -> N521[1] | SA1  | v003
+   F308     | N451 -> N522[1] | SA0  | v049
+   F309     | N451 -> N523[1] | SA0  | v050
+   F310     | N451 -> N524[1] | SA0  | v051
+   F311     | N451 -> N525[1] | SA0  | v052
+   F312     | N451 -> N526[1] | SA0  | v048
+   F313     | N451 -> N527[1] | SA0  | v053
+   F314     | N451 -> N528[1] | SA0  | v048
+   F315     | N451 -> N529[1] | SA0  | v048
+   F316     | N530            | SA0  | v001
+   F317     | N533            | SA0  | v002
+   F318     | N536            | SA1  | v001
+   F319     | N537            | SA1  | v010
+   F320     | N538            | SA1  | v001
+   F321     | N539            | SA1  | v010
+   F322     | N540            | SA1  | v002
+   F323     | N541            | SA1  | v004
+   F324     | N542            | SA1  | v003
+   F325     | N543            | SA1  | v001
+   F326     | N544            | SA0  | v001
+   F327     | N547            | SA0  | v001
+   F328     | N530 -> N550[1] | SA1  | v005
+   F329     | N530 -> N550[1] | SA0  | v001
+   F330     | N533 -> N551[1] | SA0  | v002
+   F331     | N530 -> N552[1] | SA0  | v011
+   F332     | N552            | SA1  | v001
+   F333     | N553            | SA0  | v001
+   F334     | N557            | SA0  | v004
+   F335     | N561            | SA0  | v001
+   F336     | N565            | SA0  | v010
+   F337     | N569            | SA0  | v002
+   F338     | N573            | SA0  | v004
+   F339     | N577            | SA0  | v003
+   F340     | N581            | SA0  | v001
+   F341     | N544 -> N585[1] | SA1  | v007
+   F342     | N544 -> N585[1] | SA0  | v002
+   F343     | N547 -> N586[1] | SA0  | v005
+   F344     | N544 -> N587[1] | SA0  | v001
+   F345     | N587            | SA1  | v002
+   F346     | N590            | SA0  | v002
+   F347     | N553 -> N590[1] | SA0  | v001
+   F348     | N593            | SA0  | v004
+   F349     | N553 -> N593[1] | SA1  | v002
+   F350     | N246 -> N596[1] | SA0  | v036
+   F351     | N597            | SA0  | v002
+   F352     | N557 -> N597[1] | SA0  | v010
+   F353     | N600            | SA0  | v004
+   F354     | N557 -> N600[1] | SA1  | v002
+   F355     | N246 -> N605[1] | SA0  | v036
+   F356     | N606            | SA0  | v002
+   F357     | N561 -> N606[1] | SA0  | v005
+   F358     | N609            | SA0  | v001
+   F359     | N561 -> N609[1] | SA1  | v009
+   F360     | N246 -> N615[1] | SA0  | v021
+   F361     | N616            | SA0  | v001
+   F362     | N565 -> N616[1] | SA0  | v011
+   F363     | N619            | SA0  | v003
+   F364     | N565 -> N619[1] | SA1  | v001
+   F365     | N246 -> N624[1] | SA0  | v017
+   F366     | N625            | SA0  | v001
+   F367     | N569 -> N625[1] | SA0  | v002
+   F368     | N628            | SA0  | v001
+   F369     | N569 -> N628[1] | SA1  | v004
+   F370     | N246 -> N631[1] | SA0  | v020
+   F371     | N632            | SA0  | v004
+   F372     | N573 -> N632[1] | SA0  | v009
+   F373     | N635            | SA0  | v001
+   F374     | N573 -> N635[1] | SA1  | v003
+   F375     | N246 -> N640[1] | SA0  | v036
+   F376     | N641            | SA0  | v002
+   F377     | N577 -> N641[1] | SA0  | v003
+   F378     | N644            | SA0  | v004
+   F379     | N577 -> N644[1] | SA1  | v005
+   F380     | N246 -> N650[1] | SA0  | v036
+   F381     | N651            | SA0  | v001
+   F382     | N581 -> N651[1] | SA0  | v028
+   F383     | N654            | SA0  | v001
+   F384     | N581 -> N654[1] | SA1  | v005
+   F385     | N246 -> N659[1] | SA0  | v036
+   F386     | N660            | SA1  | v005
+   F387     | N661            | SA1  | v001
+   F388     | N590 -> N662[1] | SA1  | v012
+   F389     | N590 -> N662[1] | SA0  | v002
+   F390     | N593 -> N665[1] | SA0  | v004
+   F391     | N665            | SA1  | v002
+   F392     | N669            | SA1  | v036
+   F393     | N597 -> N670[1] | SA1  | v001
+   F394     | N597 -> N670[1] | SA0  | v002
+   F395     | N600 -> N673[1] | SA0  | v004
+   F396     | N673            | SA1  | v002
+   F397     | N677            | SA1  | v036
+   F398     | N606 -> N678[1] | SA1  | v005
+   F399     | N606 -> N678[1] | SA0  | v002
+   F400     | N609 -> N682[1] | SA0  | v001
+   F401     | N682            | SA1  | v015
+   F402     | N686            | SA1  | v021
+   F403     | N616 -> N687[1] | SA1  | v011
+   F404     | N616 -> N687[1] | SA0  | v001
+   F405     | N619 -> N692[1] | SA0  | v003
+   F406     | N692            | SA1  | v001
+   F407     | N696            | SA1  | v017
+   F408     | N625 -> N697[1] | SA1  | v002
+   F409     | N625 -> N697[1] | SA0  | v001
+   F410     | N628 -> N700[1] | SA0  | v001
+   F411     | N700            | SA1  | v004
+   F412     | N704            | SA1  | v020
+   F413     | N632 -> N705[1] | SA1  | v009
+   F414     | N632 -> N705[1] | SA0  | v005
+   F415     | N635 -> N708[1] | SA0  | v002
+   F416     | N708            | SA1  | v003
+   F417     | N712            | SA1  | v001
+   F418     | N641 -> N713[1] | SA1  | v006
+   F419     | N641 -> N713[1] | SA0  | v002
+   F420     | N644 -> N717[1] | SA0  | v004
+   F421     | N717            | SA1  | v005
+   F422     | N721            | SA1  | v012
+   F423     | N651 -> N722[1] | SA1  | v013
+   F424     | N651 -> N722[1] | SA0  | v001
+   F425     | N654 -> N727[1] | SA0  | v001
+   F426     | N727            | SA1  | v005
+   F427     | N731            | SA1  | v002
+   F428     | N722 -> N756[1] | SA1  | v005
+   F429     | N654 -> N732[1] | SA0  | v004
+   F430     | N713 -> N753[1] | SA1  | v002
+   F431     | N644 -> N733[1] | SA0  | v004
+   F432     | N705 -> N750[1] | SA1  | v021
+   F433     | N635 -> N734[1] | SA0  | v004
+   F434     | N662 -> N735[1] | SA1  | v002
+   F435     | N662 -> N735[1] | SA0  | v037
+   F436     | N228 -> N736[1] | SA0  | v005
+   F437     | N237 -> N737[1] | SA0  | v012
+   F438     | N670 -> N738[1] | SA1  | v002
+   F439     | N670 -> N738[1] | SA0  | v022
+   F440     | N228 -> N739[1] | SA0  | v005
+   F441     | N237 -> N740[1] | SA0  | v001
+   F442     | N678 -> N741[1] | SA1  | v002
+   F443     | N678 -> N741[1] | SA0  | v047
+   F444     | N228 -> N742[1] | SA0  | v010
+   F445     | N237 -> N743[1] | SA0  | v016
+   F446     | N687 -> N744[1] | SA1  | v001
+   F447     | N687 -> N744[1] | SA0  | v014
+   F448     | N228 -> N745[1] | SA0  | v006
+   F449     | N237 -> N746[1] | SA0  | v011
+   F450     | N795            | SA0  | v004
+   F451     | N697 -> N747[1] | SA0  | v002
+   F452     | N228 -> N748[1] | SA0  | v010
+   F453     | N237 -> N749[1] | SA0  | v002
+   F454     | N705 -> N750[1] | SA0  | v009
+   F455     | N228 -> N751[1] | SA0  | v014
+   F456     | N237 -> N752[1] | SA0  | v013
+   F457     | N713 -> N753[1] | SA0  | v045
+   F458     | N228 -> N754[1] | SA0  | v014
+   F459     | N237 -> N755[1] | SA0  | v006
+   F460     | N722 -> N756[1] | SA0  | v028
+   F461     | N727 -> N757[1] | SA1  | v005
+   F462     | N219 -> N794[1] | SA0  | v015
+   F463     | N727 -> N758[1] | SA0  | v001
+   F464     | N228 -> N759[1] | SA0  | v006
+   F465     | N237 -> N760[1] | SA0  | v013
+   F466     | N644 -> N761[1] | SA0  | v031
+   F467     | N635 -> N762[1] | SA0  | v019
+   F468     | N635 -> N763[1] | SA0  | v040
+   F469     | N609 -> N764[1] | SA0  | v021
+   F470     | N600 -> N765[1] | SA0  | v005
+   F471     | N600 -> N766[1] | SA0  | v021
+   F472     | N769            | SA1  | v005
+   F473     | N770            | SA1  | v001
+   F474     | N771            | SA1  | v010
+   F475     | N772            | SA1  | v006
+   F476     | N773            | SA0  | v001
+   F477     | N777            | SA1  | v002
+   F478     | N778            | SA0  | v003
+   F479     | N781            | SA1  | v013
+   F480     | N782            | SA0  | v004
+   F481     | N785            | SA1  | v006
+   F482     | N786            | SA1  | v001
+   F483     | N787            | SA1  | v006
+   F484     | N700 -> N788[1] | SA1  | v026
+   F485     | N219 -> N808[1] | SA0  | v004
+   F486     | N700 -> N789[1] | SA0  | v001
+   F487     | N708 -> N790[1] | SA1  | v005
+   F488     | N219 -> N809[1] | SA0  | v002
+   F489     | N708 -> N791[1] | SA0  | v004
+   F490     | N717 -> N792[1] | SA1  | v005
+   F491     | N219 -> N810[1] | SA0  | v023
+   F492     | N717 -> N793[1] | SA0  | v004
+   F493     | N628 -> N795[1] | SA0  | v001
+   F494     | N796            | SA0  | v001
+   F495     | N802            | SA1  | v001
+   F496     | N803            | SA1  | v004
+   F497     | N804            | SA1  | v004
+   F498     | N805            | SA1  | v008
+   F499     | N692 -> N806[1] | SA1  | v005
+   F500     | N219 -> N836[1] | SA0  | v001
+   F501     | N692 -> N807[1] | SA0  | v003
+   F502     | N811            | SA0  | v002
+   F503     | N619 -> N812[1] | SA0  | v003
+   F504     | N609 -> N813[1] | SA0  | v003
+   F505     | N600 -> N814[1] | SA0  | v025
+   F506     | N815            | SA0  | v005
+   F507     | N819            | SA0  | v003
+   F508     | N822            | SA0  | v003
+   F509     | N825            | SA1  | v003
+   F510     | N826            | SA1  | v004
+   F511     | N827            | SA1  | v002
+   F512     | N828            | SA1  | v008
+   F513     | N665 -> N830[1] | SA1  | v002
+   F514     | N219 -> N851[1] | SA0  | v004
+   F515     | N665 -> N831[1] | SA0  | v026
+   F516     | N673 -> N832[1] | SA1  | v002
+   F517     | N219 -> N852[1] | SA0  | v003
+   F518     | N673 -> N833[1] | SA0  | v021
+   F519     | N682 -> N834[1] | SA1  | v023
+   F520     | N219 -> N853[1] | SA0  | v001
+   F521     | N682 -> N835[1] | SA0  | v003
+   F522     | N837            | SA0  | v002
+   F523     | N838            | SA0  | v001
+   F524     | N839            | SA0  | v001
+   F525     | N815 -> N841[1] | SA0  | v005
+   F526     | N842            | SA1  | v002
+   F527     | N843            | SA1  | v002
+   F528     | N844            | SA1  | v003
+   F529     | N845            | SA1  | v001
+   F530     | N849            | SA1  | v001
+   F531     | N854            | SA0  | v001
+   F532     | N859            | SA1  | v004
+   F533     | N860            | SA1  | v003
+   F534     | N861            | SA1  | v001
+   F535     | N867            | SA0  | v001
+   F536     | N868            | SA0  | v001
+   F537     | N869            | SA0  | v001
+   F538     | N1 -> N269[1]   | SA1  | v001
+   F539     | N1 -> N270[1]   | SA1  | v003
+   F540     | N1 -> N276[1]   | SA1  | v002
+   F541     | N1 -> N279[1]   | SA1  | v002
+   F542     | N1 -> N280[1]   | SA1  | v040
+   F543     | N1 -> N483[2]   | SA1  | v001
+   F544     | N8 -> N269[2]   | SA1  | v005
+   F545     | N8 -> N279[2]   | SA1  | v032
+   F546     | N8 -> N280[2]   | SA1  | v008
+   F547     | N8 -> N309[1]   | SA1  | v021
+   F548     | N13 -> N269[3]  | SA1  | v020
+   F549     | N13 -> N270[3]  | SA1  | v020
+   F550     | N13 -> N280[3]  | SA1  | v018
+   F551     | N17 -> N269[4]  | SA1  | v014
+   F552     | N17 -> N270[4]  | SA1  | v008
+   F553     | N17 -> N279[4]  | SA1  | v036
+   F554     | N17 -> N317[1]  | SA1  | v010
+   F555     | N17 -> N322[1]  | SA0  | v038
+   F556     | N17 -> N323[1]  | SA1  | v037
+   F557     | N17 -> N432[2]  | SA1  | v036
+   F558     | N17 -> N443[3]  | SA1  | v018
+   F559     | N26 -> N270[2]  | SA1  | v005
+   F560     | N26 -> N276[2]  | SA1  | v022
+   F561     | N29 -> N273[1]  | SA1  | v048
+   F562     | N29 -> N285[1]  | SA1  | v034
+   F563     | N29 -> N287[1]  | SA1  | v033
+   F564     | N29 -> N290[1]  | SA1  | v018
+   F565     | N29 -> N291[1]  | SA1  | v013
+   F566     | N29 -> N292[1]  | SA1  | v013
+   F567     | N36 -> N273[2]  | SA1  | v004
+   F568     | N36 -> N291[2]  | SA1  | v002
+   F569     | N36 -> N292[2]  | SA1  | v004
+   F570     | N36 -> N295[2]  | SA1  | v002
+   F571     | N36 -> N296[2]  | SA1  | v004
+   F572     | N42 -> N273[3]  | SA1  | v039
+   F573     | N42 -> N284[2]  | SA1  | v047
+   F574     | N42 -> N290[3]  | SA1  | v007
+   F575     | N42 -> N292[3]  | SA1  | v005
+   F576     | N42 -> N294[3]  | SA1  | v022
+   F577     | N42 -> N296[3]  | SA1  | v006
+   F578     | N42 -> N322[2]  | SA0  | v037
+   F579     | N42 -> N323[2]  | SA1  | v038
+   F580     | N51 -> N276[3]  | SA1  | v007
+   F581     | N51 -> N279[3]  | SA1  | v016
+   F582     | N51 -> N316[1]  | SA1  | v016
+   F583     | N55 -> N280[4]  | SA1  | v041
+   F584     | N55 -> N427[3]  | SA1  | v009
+   F585     | N55 -> N437[3]  | SA1  | v041
+   F586     | N59 -> N284[1]  | SA1  | v034
+   F587     | N59 -> N286[1]  | SA1  | v034
+   F588     | N59 -> N293[1]  | SA1  | v012
+   F589     | N59 -> N294[1]  | SA1  | v020
+   F590     | N59 -> N295[1]  | SA1  | v012
+   F591     | N59 -> N296[1]  | SA1  | v012
+   F592     | N59 -> N319[1]  | SA1  | v014
+   F593     | N59 -> N442[2]  | SA1  | v024
+   F594     | N68 -> N284[3]  | SA1  | v004
+   F595     | N68 -> N285[2]  | SA1  | v004
+   F596     | N68 -> N286[2]  | SA1  | v004
+   F597     | N75 -> N287[2]  | SA1  | v009
+   F598     | N75 -> N290[2]  | SA1  | v004
+   F599     | N75 -> N293[2]  | SA1  | v002
+   F600     | N75 -> N294[2]  | SA1  | v042
+   F601     | N80 -> N287[3]  | SA1  | v032
+   F602     | N80 -> N291[3]  | SA1  | v005
+   F603     | N80 -> N293[3]  | SA1  | v018
+   F604     | N80 -> N295[3]  | SA1  | v006
+   F605     | N91 -> N301[1]  | SA1  | v002
+   F606     | N91 -> N302[1]  | SA0  | v010
+   F607     | N91 -> N332[2]  | SA1  | v006
+   F608     | N91 -> N502[1]  | SA1  | v020
+   F609     | N96 -> N301[2]  | SA1  | v010
+   F610     | N96 -> N302[2]  | SA0  | v002
+   F611     | N96 -> N333[2]  | SA1  | v034
+   F612     | N96 -> N504[1]  | SA1  | v020
+   F613     | N101 -> N303[1] | SA1  | v002
+   F614     | N101 -> N304[1] | SA0  | v004
+   F615     | N101 -> N334[2] | SA1  | v005
+   F616     | N101 -> N506[1] | SA1  | v020
+   F617     | N106 -> N303[2] | SA1  | v004
+   F618     | N106 -> N304[2] | SA0  | v002
+   F619     | N106 -> N335[2] | SA1  | v026
+   F620     | N106 -> N508[1] | SA1  | v004
+   F621     | N111 -> N305[1] | SA1  | v009
+   F622     | N111 -> N306[1] | SA0  | v006
+   F623     | N111 -> N336[2] | SA1  | v005
+   F624     | N111 -> N511[1] | SA1  | v004
+   F625     | N116 -> N305[2] | SA1  | v006
+   F626     | N116 -> N306[2] | SA0  | v009
+   F627     | N116 -> N338[2] | SA1  | v005
+   F628     | N116 -> N513[1] | SA1  | v037
+   F629     | N121 -> N307[1] | SA1  | v001
+   F630     | N121 -> N308[1] | SA0  | v002
+   F631     | N121 -> N340[2] | SA1  | v005
+   F632     | N121 -> N515[1] | SA1  | v004
+   F633     | N126 -> N307[2] | SA1  | v002
+   F634     | N126 -> N308[2] | SA0  | v001
+   F635     | N126 -> N517[1] | SA1  | v004
+   F636     | N130 -> N498[1] | SA1  | v003
+   F637     | N130 -> N499[1] | SA0  | v002
+   F638     | N130 -> N518[1] | SA1  | v005
+   F639     | N130 -> N519[1] | SA0  | v007
+   F640     | N135 -> N500[2] | SA1  | v001
+   F641     | N135 -> N501[2] | SA0  | v004
+   F642     | N138 -> N309[2] | SA1  | v002
+   F643     | N138 -> N316[2] | SA1  | v002
+   F644     | N138 -> N317[2] | SA1  | v002
+   F645     | N138 -> N318[2] | SA1  | v002
+   F646     | N143 -> N475[1] | SA1  | v020
+   F647     | N143 -> N510[1] | SA1  | v001
+   F648     | N146 -> N477[1] | SA1  | v018
+   F649     | N146 -> N512[1] | SA1  | v003
+   F650     | N149 -> N479[1] | SA1  | v020
+   F651     | N149 -> N514[1] | SA1  | v002
+   F652     | N153 -> N481[1] | SA1  | v004
+   F653     | N153 -> N516[1] | SA1  | v004
+   F654     | N156 -> N319[2] | SA1  | v004
+   F655     | N156 -> N442[3] | SA1  | v018
+   F656     | N159 -> N324[1] | SA1  | v008
+   F657     | N159 -> N325[1] | SA0  | v007
+   F658     | N159 -> N522[2] | SA1  | v050
+   F659     | N159 -> N590[2] | SA1  | v004
+   F660     | N159 -> N593[2] | SA0  | v005
+   F661     | N165 -> N324[2] | SA1  | v007
+   F662     | N165 -> N325[2] | SA0  | v008
+   F663     | N165 -> N523[2] | SA1  | v048
+   F664     | N165 -> N597[2] | SA1  | v004
+   F665     | N165 -> N600[2] | SA0  | v005
+   F666     | N171 -> N326[1] | SA1  | v004
+   F667     | N171 -> N327[1] | SA0  | v002
+   F668     | N171 -> N524[2] | SA1  | v049
+   F669     | N171 -> N606[2] | SA1  | v004
+   F670     | N171 -> N609[2] | SA0  | v002
+   F671     | N177 -> N326[2] | SA1  | v002
+   F672     | N177 -> N327[2] | SA0  | v004
+   F673     | N177 -> N525[2] | SA1  | v049
+   F674     | N177 -> N616[2] | SA1  | v010
+   F675     | N177 -> N619[2] | SA0  | v003
+   F676     | N183 -> N328[1] | SA1  | v006
+   F677     | N183 -> N329[1] | SA0  | v003
+   F678     | N183 -> N526[2] | SA1  | v049
+   F679     | N183 -> N625[2] | SA1  | v010
+   F680     | N183 -> N628[2] | SA0  | v001
+   F681     | N189 -> N328[2] | SA1  | v003
+   F682     | N189 -> N329[2] | SA0  | v006
+   F683     | N189 -> N527[2] | SA1  | v048
+   F684     | N189 -> N632[2] | SA1  | v004
+   F685     | N189 -> N635[2] | SA0  | v001
+   F686     | N195 -> N330[1] | SA1  | v023
+   F687     | N195 -> N331[1] | SA0  | v001
+   F688     | N195 -> N528[2] | SA1  | v049
+   F689     | N195 -> N641[2] | SA1  | v025
+   F690     | N195 -> N644[2] | SA0  | v004
+   F691     | N201 -> N330[2] | SA1  | v001
+   F692     | N201 -> N331[2] | SA0  | v023
+   F693     | N201 -> N529[2] | SA1  | v049
+   F694     | N201 -> N651[2] | SA1  | v001
+   F695     | N201 -> N654[2] | SA0  | v004
+   F696     | N207 -> N520[2] | SA1  | v002
+   F697     | N207 -> N521[2] | SA0  | v006
+   F698     | N210 -> N332[1] | SA1  | v010
+   F699     | N210 -> N333[1] | SA1  | v003
+   F700     | N210 -> N334[1] | SA1  | v012
+   F701     | N210 -> N335[1] | SA1  | v012
+   F702     | N210 -> N336[1] | SA1  | v010
+   F703     | N210 -> N338[1] | SA1  | v021
+   F704     | N210 -> N340[1] | SA1  | v003
+   F705     | N210 -> N417[1] | SA1  | v003
+   F706     | N219 -> N794[1] | SA1  | v007
+   F707     | N219 -> N808[1] | SA1  | v016
+   F708     | N219 -> N809[1] | SA1  | v010
+   F709     | N219 -> N810[1] | SA1  | v010
+   F710     | N219 -> N836[1] | SA1  | v016
+   F711     | N219 -> N851[1] | SA1  | v010
+   F712     | N219 -> N852[1] | SA1  | v008
+   F713     | N219 -> N853[1] | SA1  | v011
+   F714     | N228 -> N736[1] | SA1  | v011
+   F715     | N228 -> N739[1] | SA1  | v008
+   F716     | N228 -> N742[1] | SA1  | v003
+   F717     | N228 -> N745[1] | SA1  | v003
+   F718     | N228 -> N748[1] | SA1  | v001
+   F719     | N228 -> N751[1] | SA1  | v004
+   F720     | N228 -> N754[1] | SA1  | v004
+   F721     | N228 -> N759[1] | SA1  | v001
+   F722     | N237 -> N737[1] | SA1  | v010
+   F723     | N237 -> N740[1] | SA1  | v010
+   F724     | N237 -> N743[1] | SA1  | v034
+   F725     | N237 -> N746[1] | SA1  | v033
+   F726     | N237 -> N749[1] | SA1  | v039
+   F727     | N237 -> N752[1] | SA1  | v010
+   F728     | N237 -> N755[1] | SA1  | v010
+   F729     | N237 -> N760[1] | SA1  | v034
+   F730     | N246 -> N596[1] | SA1  | v010
+   F731     | N246 -> N605[1] | SA1  | v010
+   F732     | N246 -> N615[1] | SA1  | v030
+   F733     | N246 -> N624[1] | SA1  | v012
+   F734     | N246 -> N631[1] | SA1  | v012
+   F735     | N246 -> N640[1] | SA1  | v004
+   F736     | N246 -> N650[1] | SA1  | v010
+   F737     | N246 -> N659[1] | SA1  | v001
+   F738     | N255 -> N337[1] | SA1  | v004
+   F739     | N255 -> N339[1] | SA1  | v004
+   F740     | N255 -> N341[1] | SA1  | v011
+   F741     | N261 -> N732[2] | SA1  | v019
+   F742     | N261 -> N733[3] | SA1  | v015
+   F743     | N261 -> N734[4] | SA1  | v039
+   F744     | N261 -> N757[2] | SA0  | v026
+   F745     | N261 -> N758[2] | SA1  | v015
+   F746     | N270 -> N344[1] | SA0  | v001
+   F747     | N270 -> N392[1] | SA0  | v011
+   F748     | N273 -> N344[2] | SA0  | v009
+   F749     | N280 -> N348[1] | SA0  | v011
+   F750     | N280 -> N349[1] | SA0  | v002
+   F751     | N280 -> N350[1] | SA0  | v002
+   F752     | N287 -> N432[3] | SA1  | v009
+   F753     | N287 -> N437[2] | SA1  | v018
+   F754     | N298 -> N355[2] | SA1  | v006
+   F755     | N298 -> N356[2] | SA1  | v016
+   F756     | N310 -> N476[1] | SA1  | v020
+   F757     | N310 -> N478[1] | SA1  | v020
+   F758     | N310 -> N480[1] | SA1  | v020
+   F759     | N310 -> N482[1] | SA1  | v046
+   F760     | N319 -> N427[1] | SA1  | v008
+   F761     | N319 -> N443[2] | SA1  | v033
+   F762     | N357 -> N406[1] | SA1  | v003
+   F763     | N360 -> N406[2] | SA1  | v004
+   F764     | N363 -> N409[1] | SA1  | v006
+   F765     | N366 -> N409[2] | SA1  | v001
+   F766     | N369 -> N417[2] | SA1  | v008
+   F767     | N369 -> N488[1] | SA0  | v046
+   F768     | N369 -> N489[1] | SA0  | v046
+   F769     | N369 -> N490[1] | SA0  | v046
+   F770     | N369 -> N491[1] | SA0  | v020
+   F771     | N376 -> N413[1] | SA1  | v020
+   F772     | N379 -> N413[2] | SA1  | v002
+   F773     | N382 -> N416[1] | SA1  | v007
+   F774     | N385 -> N416[2] | SA1  | v001
+   F775     | N393 -> N427[2] | SA1  | v003
+   F776     | N393 -> N432[1] | SA1  | v021
+   F777     | N393 -> N437[1] | SA1  | v007
+   F778     | N393 -> N442[4] | SA1  | v031
+   F779     | N393 -> N443[1] | SA1  | v005
+   F780     | N427 -> N475[2] | SA1  | v002
+   F781     | N427 -> N477[2] | SA1  | v006
+   F782     | N427 -> N479[2] | SA1  | v003
+   F783     | N427 -> N481[2] | SA1  | v001
+   F784     | N432 -> N476[2] | SA1  | v002
+   F785     | N432 -> N478[2] | SA1  | v002
+   F786     | N432 -> N480[2] | SA1  | v002
+   F787     | N432 -> N482[2] | SA1  | v001
+   F788     | N437 -> N488[2] | SA0  | v001
+   F789     | N437 -> N489[2] | SA0  | v005
+   F790     | N437 -> N490[2] | SA0  | v002
+   F791     | N437 -> N491[2] | SA0  | v005
+   F792     | N451 -> N522[1] | SA1  | v010
+   F793     | N451 -> N523[1] | SA1  | v008
+   F794     | N451 -> N524[1] | SA1  | v003
+   F795     | N451 -> N525[1] | SA1  | v003
+   F796     | N451 -> N526[1] | SA1  | v001
+   F797     | N451 -> N527[1] | SA1  | v010
+   F798     | N451 -> N528[1] | SA1  | v004
+   F799     | N451 -> N529[1] | SA1  | v004
+   F800     | N460 -> N498[2] | SA1  | v002
+   F801     | N460 -> N499[2] | SA0  | v003
+   F802     | N463 -> N500[1] | SA1  | v004
+   F803     | N463 -> N501[1] | SA0  | v001
+   F804     | N466 -> N502[2] | SA1  | v013
+   F805     | N466 -> N504[2] | SA1  | v002
+   F806     | N466 -> N506[2] | SA1  | v010
+   F807     | N466 -> N508[2] | SA1  | v002
+   F808     | N466 -> N511[2] | SA1  | v016
+   F809     | N466 -> N513[2] | SA1  | v003
+   F810     | N466 -> N515[2] | SA1  | v002
+   F811     | N466 -> N517[2] | SA1  | v007
+   F812     | N483 -> N510[2] | SA1  | v016
+   F813     | N483 -> N512[2] | SA1  | v005
+   F814     | N483 -> N514[2] | SA1  | v016
+   F815     | N483 -> N516[2] | SA1  | v007
+   F816     | N492 -> N518[2] | SA1  | v007
+   F817     | N492 -> N519[2] | SA0  | v005
+   F818     | N495 -> N520[1] | SA1  | v006
+   F819     | N495 -> N521[1] | SA0  | v002
+   F820     | N530 -> N552[1] | SA1  | v002
+   F821     | N533 -> N552[2] | SA1  | v001
+   F822     | N544 -> N587[1] | SA1  | v005
+   F823     | N547 -> N587[2] | SA1  | v002
+   F824     | N553 -> N590[1] | SA1  | v007
+   F825     | N553 -> N593[1] | SA0  | v004
+   F826     | N553 -> N596[2] | SA1  | v008
+   F827     | N557 -> N597[1] | SA1  | v019
+   F828     | N557 -> N600[1] | SA0  | v004
+   F829     | N557 -> N605[2] | SA1  | v008
+   F830     | N561 -> N606[1] | SA1  | v002
+   F831     | N561 -> N609[1] | SA0  | v001
+   F832     | N561 -> N615[2] | SA1  | v025
+   F833     | N565 -> N616[1] | SA1  | v003
+   F834     | N565 -> N619[1] | SA0  | v010
+   F835     | N565 -> N624[2] | SA1  | v005
+   F836     | N569 -> N625[1] | SA1  | v001
+   F837     | N569 -> N628[1] | SA0  | v009
+   F838     | N569 -> N631[2] | SA1  | v026
+   F839     | N573 -> N632[1] | SA1  | v011
+   F840     | N573 -> N635[1] | SA0  | v004
+   F841     | N573 -> N640[2] | SA1  | v005
+   F842     | N577 -> N641[1] | SA1  | v002
+   F843     | N577 -> N644[1] | SA0  | v031
+   F844     | N577 -> N650[2] | SA1  | v005
+   F845     | N581 -> N651[1] | SA1  | v004
+   F846     | N581 -> N654[1] | SA0  | v001
+   F847     | N581 -> N659[2] | SA1  | v005
+   F848     | N590 -> N665[2] | SA1  | v010
+   F849     | N593 -> N665[1] | SA1  | v002
+   F850     | N593 -> N841[2] | SA1  | v021
+   F851     | N597 -> N673[2] | SA1  | v010
+   F852     | N600 -> N673[1] | SA1  | v002
+   F853     | N600 -> N765[1] | SA1  | v016
+   F854     | N600 -> N766[1] | SA1  | v018
+   F855     | N600 -> N814[1] | SA1  | v003
+   F856     | N606 -> N682[2] | SA1  | v033
+   F857     | N609 -> N682[1] | SA1  | v015
+   F858     | N609 -> N764[1] | SA1  | v017
+   F859     | N609 -> N766[2] | SA1  | v035
+   F860     | N609 -> N813[1] | SA1  | v009
+   F861     | N609 -> N814[2] | SA1  | v020
+   F862     | N616 -> N692[2] | SA1  | v033
+   F863     | N619 -> N692[1] | SA1  | v001
+   F864     | N619 -> N812[1] | SA1  | v001
+   F865     | N619 -> N813[2] | SA1  | v002
+   F866     | N619 -> N814[3] | SA1  | v019
+   F867     | N625 -> N700[2] | SA1  | v039
+   F868     | N628 -> N700[1] | SA1  | v004
+   F869     | N628 -> N795[1] | SA1  | v004
+   F870     | N632 -> N708[2] | SA1  | v010
+   F871     | N635 -> N708[1] | SA1  | v003
+   F872     | N635 -> N734[1] | SA1  | v021
+   F873     | N635 -> N762[1] | SA1  | v029
+   F874     | N635 -> N763[1] | SA1  | v035
+   F875     | N641 -> N717[2] | SA1  | v010
+   F876     | N644 -> N717[1] | SA1  | v005
+   F877     | N644 -> N733[1] | SA1  | v023
+   F878     | N644 -> N734[2] | SA1  | v027
+   F879     | N644 -> N761[1] | SA1  | v028
+   F880     | N644 -> N763[2] | SA1  | v028
+   F881     | N651 -> N727[2] | SA1  | v034
+   F882     | N654 -> N727[1] | SA1  | v005
+   F883     | N654 -> N732[1] | SA1  | v026
+   F884     | N654 -> N733[2] | SA1  | v026
+   F885     | N654 -> N734[3] | SA1  | v033
+   F886     | N662 -> N737[2] | SA1  | v002
+   F887     | N665 -> N736[2] | SA1  | v010
+   F888     | N665 -> N830[1] | SA0  | v004
+   F889     | N665 -> N831[1] | SA1  | v021
+   F890     | N670 -> N740[2] | SA1  | v002
+   F891     | N673 -> N739[2] | SA1  | v006
+   F892     | N673 -> N832[1] | SA0  | v004
+   F893     | N673 -> N833[1] | SA1  | v003
+   F894     | N678 -> N743[2] | SA1  | v003
+   F895     | N678 -> N765[2] | SA1  | v004
+   F896     | N682 -> N742[2] | SA1  | v027
+   F897     | N682 -> N834[1] | SA0  | v001
+   F898     | N682 -> N835[1] | SA1  | v009
+   F899     | N687 -> N746[2] | SA1  | v003
+   F900     | N687 -> N764[2] | SA1  | v002
+   F901     | N687 -> N766[3] | SA1  | v004
+   F902     | N692 -> N745[2] | SA1  | v005
+   F903     | N692 -> N806[1] | SA0  | v004
+   F904     | N692 -> N807[1] | SA1  | v001
+   F905     | N697 -> N749[2] | SA1  | v001
+   F906     | N700 -> N748[2] | SA1  | v024
+   F907     | N700 -> N788[1] | SA0  | v021
+   F908     | N700 -> N789[1] | SA1  | v004
+   F909     | N705 -> N752[2] | SA1  | v005
+   F910     | N708 -> N751[2] | SA1  | v005
+   F911     | N708 -> N790[1] | SA0  | v002
+   F912     | N708 -> N791[1] | SA1  | v003
+   F913     | N713 -> N755[2] | SA1  | v005
+   F914     | N713 -> N762[2] | SA1  | v027
+   F915     | N717 -> N754[2] | SA1  | v005
+   F916     | N717 -> N792[1] | SA0  | v026
+   F917     | N717 -> N793[1] | SA1  | v023
+   F918     | N722 -> N760[2] | SA1  | v001
+   F919     | N722 -> N761[2] | SA1  | v002
+   F920     | N722 -> N763[3] | SA1  | v033
+   F921     | N727 -> N757[1] | SA0  | v015
+   F922     | N727 -> N758[1] | SA1  | v026
+   F923     | N727 -> N759[2] | SA1  | v005
+   F924     | N773 -> N788[2] | SA0  | v004
+   F925     | N773 -> N789[2] | SA1  | v021
+   F926     | N773 -> N795[2] | SA1  | v023
+   F927     | N778 -> N790[2] | SA0  | v003
+   F928     | N778 -> N791[2] | SA1  | v002
+   F929     | N782 -> N792[2] | SA0  | v023
+   F930     | N782 -> N793[2] | SA1  | v026
+   F931     | N796 -> N806[2] | SA0  | v001
+   F932     | N796 -> N807[2] | SA1  | v004
+   F933     | N796 -> N812[2] | SA1  | v004
+   F934     | N796 -> N813[3] | SA1  | v004
+   F935     | N796 -> N814[4] | SA1  | v004
+   F936     | N815 -> N830[2] | SA0  | v021
+   F937     | N815 -> N831[2] | SA1  | v004
+   F938     | N815 -> N841[1] | SA1  | v004
+   F939     | N819 -> N832[2] | SA0  | v003
+   F940     | N819 -> N833[2] | SA1  | v004
+   F941     | N822 -> N834[2] | SA0  | v009
+   F942     | N822 -> N835[2] | SA1  | v001
+
+APPENDIX A: TEST VECTORS
+   v001 011100001001011011110011100000100100101011001110101010111100
+   v002 010111001011001010110000101001011010010000101110001010101010
+   v003 011110001101100001010100100111001010101100111010001010000101
+   v004 111111011110111000010000010000011101000000010011001000011101
+   v005 101101100001101000101010001000001101000011100000011111010000
+   v006 010000101011000001000100101100011001111100010110110110110101
+   v007 110011100110000111001100101100110001001110100100010110001100
+   v008 101011101111010011001000111111100010100101101111110001000100
+   v009 101111111011110011001010001011000011001010010110101111110000
+   v010 010010101101101001100101010101110111111111100110000100010100
+   v011 110001110011111111000000010000010111110000010100000010001011
+   v012 011011111100001110010101111110101111011010100100000010111001
+   v013 000010111101010010011101100010100011011100010111010110011110
+   v014 111011011100010111111111101101000100001111010111101110010111
+   v015 000000011100101001111000011010101001000010011111111000100000
+   v016 111110100100010010100110001100011110110100101010000010001101
+   v017 111011100100010011000110100110011101010000011011011101110111
+   v018 110010011111101100110010001101101010101000110100111010110000
+   v019 001011000100100001010011101100100011110111100011011100001011
+   v020 110111011101011111011010001111000000000101001000101101110001
+   v021 101101110001010110110001010111100100111001011011001011100110
+   v022 110101101011101111100001101011110010101111100010111000110010
+   v023 100010011000111000110000010110100100000010011001001010000110
+   v024 100010011000111001001011010000001001101110100011000110000111
+   v025 110110111011001100101111011101010010111001111000001001001000
+   v026 101100111011100101011000010000011101101111100010111011001110
+   v027 100101010110000010000000110111101010101110000101001100111110
+   v028 011011111100000001000100100001101101011011110001011010010000
+   v029 001111100001100010001101010111011000110100101010111000110011
+   v030 101110101100110100001100110011111011111000010100000010111101
+   v031 000000010010100110000111111001001110101110011001011010010010
+   v032 101111111101011101111101010111010101011001010111010110010100
+   v033 101110011011011111000011111000110101010100110110101000111110
+   v034 111100011101111111111101001000111111011111101001110100110101
+   v035 001001101001000110011110110000011110111000010001101100010111
+   v036 110011011101000111101100010011000111000001011001100001001100
+   v037 110011011010000010110101010100000001100110010011101111010010
+   v038 101111001010011110111001110101001101000110111001011101010001
+   v039 111111101111011111001000000011001111100000111000111000101010
+   v040 011001010111010100001111001100011010101111010101011100101001
+   v041 111011011001110110111101000111011100001000001010111101100010
+   v042 111100011010001010010100011011100001101100110101111011101100
+   v043 111101010111101111000000101100101101101100010000010010010010
+   v044 111011110111010101101000010101110100011000100011011000100111
+   v045 100111001010011110011110100011010010111000101010101011001000
+   v046 100111111111010111011101001011000010001111101010111000010011
+   v047 111110101111110100000110110001000101111111100100001100111111
+   v048 111110110111111100001010100111011111111010101011000001011001
+   v049 111000010111110000000000000000000000000010000000000010011000
+   v050 111000010111110000000000000000000000000001000000000010011101
+   v051 111000010111110000000000000000000000000000100000000011011110
+   v052 111000010111110000000000000000000000000000010000000010101000
+   v053 111000010111110000000000000000000000000000000100000000000010

@@ -1,7 +1,7 @@
 ========================================================
   FaTA-G Fault Analysis Report
    Netlist : c499.bench
-   Date    : 2026-12-23 19:18
+   Date    : 2026-12-24 08:10
 ========================================================
 
 1. CIRCUIT STATISTICS
@@ -33,7 +33,7 @@
    Faults detected              : 990
    Undetectable                 : 8
    Aborted                      : 0
-   CPU time (s)                 : 1.94
+   CPU time (s)                 : 1.06
 
 4. FAULT COVERAGE ANALYSIS
    Fault coverage (FC)      : 99.20%

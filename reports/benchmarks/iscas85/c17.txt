@@ -1,74 +1,91 @@
-FaTA-G Fault Analysis and Test Pattern Generation
-Date : 2026-12-17
-Circuit : benchmarks/iscas85/c17.bench
-Primary inputs : 5
-Primary outputs : 2
-Gates : 6
-Gate types : AND:0 OR:0 NOT:0 NAND:6 NOR:0 XOR:0 XNOR:0 BUFF:0
-Nets : 11
-Lines : 17
-Levels (max depth) : 3
-Fault collapse : none
-Faults evaluated : 34
-Detected : 34
-Undetectable : 0
-Aborted : 0
-Fault coverage (FC) : 100.00%
-Test coverage (TC) : 100.00%
-ATP effectiveness (AE) : 100.00%
-Patterns (before compaction) : 8
-Patterns (after compaction) : 7
-Random patterns used : 0
-Seed : 7
-Backtrack limit : 5000
+========================================================
+  FaTA-G Fault Analysis Report
+   Netlist : c17.bench
+   Date    : 2026-12-24 08:10
+========================================================
 
-Coverage by driver type and level
-Driver type : INPUT, Level : 0, Total : 14, Detected : 14, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NAND, Level : 1, Total : 8, Detected : 8, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NAND, Level : 2, Total : 8, Detected : 8, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
-Driver type : NAND, Level : 3, Total : 4, Detected : 4, Undetectable : 0, Aborted : 0, FC : 100.00%, TC : 100.00%, AE : 100.00%
+1. CIRCUIT STATISTICS
+   Primary inputs     : 5
+   Primary outputs    : 2
+   Gates              : 6
+   Gate types         : AND:0 OR:0 NOT:0 NAND:6 NOR:0 XOR:0 XNOR:0 BUFF:0
+   Nets               : 11
+   Lines              : 17
+   Levels (max depth) : 3
 
-Fault detection table
-Fault 1 : line=0 stuck=SA0 status=DETECTED backtracks=1
-Fault 2 : line=0 stuck=SA1 status=DETECTED backtracks=1
-Fault 3 : line=1 stuck=SA0 status=DETECTED backtracks=0
-Fault 4 : line=1 stuck=SA1 status=DETECTED backtracks=0
-Fault 5 : line=2 stuck=SA0 status=DETECTED backtracks=0
-Fault 6 : line=2 stuck=SA1 status=DETECTED backtracks=2
-Fault 7 : line=3 stuck=SA0 status=DETECTED backtracks=2
-Fault 8 : line=3 stuck=SA1 status=DETECTED backtracks=2
-Fault 9 : line=4 stuck=SA0 status=DETECTED backtracks=0
-Fault 10 : line=4 stuck=SA1 status=DETECTED backtracks=0
-Fault 11 : line=5 stuck=SA0 status=DETECTED backtracks=0
-Fault 12 : line=5 stuck=SA1 status=DETECTED backtracks=0
-Fault 13 : line=6 stuck=SA0 status=DETECTED backtracks=0
-Fault 14 : line=6 stuck=SA1 status=DETECTED backtracks=0
-Fault 15 : line=7 stuck=SA0 status=DETECTED backtracks=0
-Fault 16 : line=7 stuck=SA1 status=DETECTED backtracks=0
-Fault 17 : line=8 stuck=SA0 status=DETECTED backtracks=0
-Fault 18 : line=8 stuck=SA1 status=DETECTED backtracks=0
-Fault 19 : line=9 stuck=SA0 status=DETECTED backtracks=0
-Fault 20 : line=9 stuck=SA1 status=DETECTED backtracks=0
-Fault 21 : line=10 stuck=SA0 status=DETECTED backtracks=0
-Fault 22 : line=10 stuck=SA1 status=DETECTED backtracks=0
-Fault 23 : line=11 stuck=SA0 status=DETECTED backtracks=0
-Fault 24 : line=11 stuck=SA1 status=DETECTED backtracks=1
-Fault 25 : line=12 stuck=SA0 status=DETECTED backtracks=0
-Fault 26 : line=12 stuck=SA1 status=DETECTED backtracks=0
-Fault 27 : line=13 stuck=SA0 status=DETECTED backtracks=0
-Fault 28 : line=13 stuck=SA1 status=DETECTED backtracks=23
-Fault 29 : line=14 stuck=SA0 status=DETECTED backtracks=0
-Fault 30 : line=14 stuck=SA1 status=DETECTED backtracks=0
-Fault 31 : line=15 stuck=SA0 status=DETECTED backtracks=0
-Fault 32 : line=15 stuck=SA1 status=DETECTED backtracks=0
-Fault 33 : line=16 stuck=SA0 status=DETECTED backtracks=0
-Fault 34 : line=16 stuck=SA1 status=DETECTED backtracks=0
+2. FAULT LIST
+   Uncollapsed faults   : 34
+   Uncollapsed SA0      : 17
+   Uncollapsed SA1      : 17
+   Collapsing method    : none
+   Collapsed faults     : 34
+   Collapsed SA0        : 17
+   Collapsed SA1        : 17
+   Evaluated list       : uncollapsed
 
-Test patterns (PI order)
-Pattern 1 : 10100
-Pattern 2 : 01000
-Pattern 3 : 00011
-Pattern 4 : 00111
-Pattern 5 : 00101
-Pattern 6 : 10000
-Pattern 7 : 01110
+3. TEST PATTERN GENERATION
+   Algorithm                    : Random patterns + PODEM-style guided search
+   Seed                         : 7
+   Backtrack limit              : 5000
+   Time limit (s)               : 120
+   Patterns (before compaction) : 8
+   Patterns (after compaction)  : 7
+   Faults detected              : 34
+   Undetectable                 : 0
+   Aborted                      : 0
+   CPU time (s)                 : 0.00
+
+4. FAULT COVERAGE ANALYSIS
+   Fault coverage (FC)      : 100.00%
+   Test coverage (TC)       : 100.00%
+   ATPG effectiveness (AE)  : 100.00%
+   SA0 fault coverage       : 100.00%
+   SA1 fault coverage       : 100.00%
+   Coverage by driver type  : INPUT:100.00% NAND:100.00%
+   Coverage by level        : L0:100.00% L1:100.00% L2:100.00% L3:100.00%
+
+5. DETECTION TABLE (first detecting vector)
+   Fault id | Line                | Type | Detecting vector(s)
+   F001     | G1gat               | SA0  | v001
+   F002     | G1gat               | SA1  | v004
+   F003     | G2gat               | SA0  | v002
+   F004     | G2gat               | SA1  | v001
+   F005     | G3gat               | SA0  | v001
+   F006     | G3gat               | SA1  | v003
+   F007     | G6gat               | SA0  | v004
+   F008     | G6gat               | SA1  | v005
+   F009     | G7gat               | SA0  | v003
+   F010     | G7gat               | SA1  | v001
+   F011     | G10gat              | SA0  | v003
+   F012     | G10gat              | SA1  | v001
+   F013     | G11gat              | SA0  | v002
+   F014     | G11gat              | SA1  | v004
+   F015     | G16gat              | SA0  | v001
+   F016     | G16gat              | SA1  | v002
+   F017     | G19gat              | SA0  | v001
+   F018     | G19gat              | SA1  | v003
+   F019     | G22gat              | SA0  | v001
+   F020     | G22gat              | SA1  | v003
+   F021     | G23gat              | SA0  | v002
+   F022     | G23gat              | SA1  | v001
+   F023     | G3gat -> G10gat[2]  | SA0  | v001
+   F024     | G3gat -> G10gat[2]  | SA1  | v006
+   F025     | G3gat -> G11gat[1]  | SA0  | v004
+   F026     | G3gat -> G11gat[1]  | SA1  | v003
+   F027     | G11gat -> G16gat[2] | SA0  | v002
+   F028     | G11gat -> G16gat[2] | SA1  | v007
+   F029     | G11gat -> G19gat[1] | SA0  | v003
+   F030     | G11gat -> G19gat[1] | SA1  | v004
+   F031     | G16gat -> G22gat[2] | SA0  | v003
+   F032     | G16gat -> G22gat[2] | SA1  | v002
+   F033     | G16gat -> G23gat[1] | SA0  | v001
+   F034     | G16gat -> G23gat[1] | SA1  | v002
+
+APPENDIX A: TEST VECTORS
+   v001 10100
+   v002 01000
+   v003 00011
+   v004 00111
+   v005 00101
+   v006 10000
+   v007 01110

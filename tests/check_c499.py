@@ -69,17 +69,18 @@ good_cut = simulate(cut, cut_mask)
 for name, total in [("c499", 758), ("c499-nocollapse", 998)]:
     filename = Path("reports/benchmarks/iscas85") / (name + ".json")
     data = json.loads(filename.read_bytes())
-    patterns = data["patterns_after_compaction"]
-    assert len(data["fault_results"]) == total
-    assert len({(r["line_id"], r["stuck_at"]) for r in data["fault_results"]}) == total
+    patterns = [v["bits"] for v in data["vectors"]]
+    table = data["detection_table"]
+    assert len(table) == total == data["faults"]["evaluated_total"]
+    assert len({(r["line_id"], r["type"]) for r in table}) == total
     assert all(len(p) == len(inputs) and set(p) <= {"0", "1"} for p in patterns)
     mask = (1 << len(patterns)) - 1
     packed = {pi: sum(int(p[i]) << j for j, p in enumerate(patterns)) for i, pi in enumerate(inputs)}
     good = simulate(packed, mask)
     proven = 0
-    for row in data["fault_results"]:
+    for row in table:
         source, sink, pin = sites[row["line_id"]]
-        high = row["stuck_at"] == "SA1"
+        high = row["type"] == "SA1"
         faulty = simulate(packed, mask, (source, sink, pin, mask if high else 0))
         hits = 0
         for po in outputs:
@@ -87,15 +88,15 @@ for name, total in [("c499", 758), ("c499-nocollapse", 998)]:
         assert hits.bit_length() <= len(patterns)
         if hits:
             first = (hits & -hits).bit_length()
-            assert row["status"] == "DETECTED" and first == row["first_detecting_vector"], row
+            assert row["status"] == "DETECTED" and row["detecting_vector"] == "v%03d" % first, row
         else:
-            assert row["status"] == "UNDETECTABLE" and row["first_detecting_vector"] is None, row
+            assert row["status"] == "UNDETECTABLE" and row["detecting_vector"] is None, row
             assert source in syndrome and sink in good_cut and high
             bad_cut = simulate(cut, cut_mask, (source, sink, pin, cut_mask))
             assert all(good_cut[n] == bad_cut[n] for n in corrections)
             proven += 1
-    assert proven == data["faults"]["undetectable"] == 8
-    assert data["faults"]["detected"] == total - proven
-    assert data["faults"]["aborted"] == 0
-    assert data["faults"]["TC"] == data["faults"]["AE"] == "100.00%"
-    print(filename, 'checked', len(data["fault_results"]), 'faults and all 256 syndromes per redundant branch')
+    assert proven == data["atpg"]["undetectable"] == 8
+    assert data["atpg"]["detected"] == total - proven
+    assert data["atpg"]["aborted"] == 0
+    assert data["coverage"]["TC"] == data["coverage"]["AE"] == "100.00%"
+    print(filename, 'checked', len(table), 'faults and all 256 syndromes per redundant branch')

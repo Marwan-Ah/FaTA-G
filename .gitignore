@@ -3,7 +3,9 @@
 /docs/module-reports/
 /benchmarks/user-circuits/
 /reports/gui-runs/
+/EDA_project_results/
 __pycache__/
+*.zip
 *.aux
 *.log
 *.out

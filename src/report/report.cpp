@@ -120,6 +120,11 @@ std::string coverage_list(const std::map<Key, Counts>& groups, const char* prefi
     return groups.empty() ? "N/A" : out.str();
 }
 
+std::size_t count_sa0(const std::vector<StuckAtFault>& faults) {
+    return static_cast<std::size_t>(std::count_if(faults.begin(), faults.end(),
+        [](const StuckAtFault& f) { return f.stuck == StuckValue::SA0; }));
+}
+
 void fault_totals(std::ostream& out, const std::string& label, const std::vector<StuckAtFault>& faults) {
     const auto zeros = std::count_if(faults.begin(), faults.end(),
         [](const StuckAtFault& f) { return f.stuck == StuckValue::SA0; });
@@ -184,7 +189,6 @@ ReportPair build_report(const Circuit& circuit, const FaultModel& fault_model,
         grouped_total.undetectable != c.undetectable || grouped_total.aborted != c.aborted)
         throw std::logic_error("coverage-by-category counts do not sum to overall counts");
     const std::size_t effective = c.total-c.undetectable;
-    const char* collapse = options.collapse == CollapseMode::None ? "none" : "structural";
 
     std::ostringstream text;
     const std::string rule(56, '=');
@@ -267,33 +271,93 @@ ReportPair build_report(const Circuit& circuit, const FaultModel& fault_model,
     for (std::size_t i = 0; i < atpg.patterns.size(); ++i)
         text << "   " << numbered_id('v', i + 1) << ' ' << pattern_string(atpg.patterns[i]) << '\n';
 
+    // JSON companion (spec section 8.4): top-level keys circuit, faults, atpg,
+    // coverage, detection_table and vectors mirror sections 1 to 5 and Appendix A
+    // of the text report. Every value is taken from the same variables as the text.
+    const auto& uncollapsed = fault_model.uncollapsed_faults;
+    const auto& collapsed_list = fault_model.collapsed_faults;
+    const auto uncollapsed_sa0 = count_sa0(uncollapsed);
+    const auto collapsed_sa0 = count_sa0(collapsed_list);
+    auto fault_count_json = [](std::ostream& out, std::size_t total, std::size_t sa0) {
+        out << "{\"total\":" << total << ",\"sa0\":" << sa0 << ",\"sa1\":" << total - sa0 << '}';
+    };
     std::ostringstream json;
-    json << "{\n  \"schema\":\"FaTA-G-report-v1\",\n"
-         << "  \"summary\":{\"circuit\":\"" << json_escape(options.circuit_name)
+    json << "{\n  \"schema\":\"FaTA-G-report-v2\",\n  \"circuit\":{\"netlist\":\"" << json_escape(basename)
+         << "\",\"source\":\"" << json_escape(options.circuit_name)
          << "\",\"primary_inputs\":" << circuit.num_pis()
          << ",\"primary_outputs\":" << circuit.num_pos() << ",\"gates\":" << circuit.num_gates()
-         << ",\"nets\":" << circuit.num_nets() << ",\"lines\":" << circuit.num_lines()
-         << ",\"collapse\":\"" << collapse << "\",\"seed\":" << options.seed
-         << ",\"backtrack_limit\":" << options.backtrack_limit << ",\"random_pattern_count\":"
-         << options.random_pattern_count << ",\"random_patterns_used\":" << atpg.random_patterns_used << "},\n"
-         << "  \"faults\":"; write_counts_json(json,c);
-    json << ",\n  \"coverage_by_driver_and_level\":[";
-    bool first=true;
-    for(const auto& g:groups){if(!first)json<<',';first=false;json<<"{\"driver_type\":\""<<g.first.first
-        <<"\",\"level\":"<<g.first.second<<",\"metrics\":";write_counts_json(json,g.second);json<<'}';}
-    json << "],\n  \"patterns_before_compaction\":" << atpg.pattern_count_before_compaction
-         << ",\n  \"patterns_after_compaction\":[";
-    for(std::size_t i=0;i<atpg.patterns.size();++i){if(i)json<<',';json<<'"'<<pattern_string(atpg.patterns[i])<<'"';}
-    json << "],\n  \"fault_results\":[";
-    for(std::size_t i=0;i<atpg.faults.size();++i){if(i)json<<',';const auto& f=atpg.faults[i];
-        json<<"{\"line_id\":"<<f.fault.line_id<<",\"stuck_at\":\""<<(f.fault.stuck==StuckValue::SA0?"SA0":"SA1")
-            <<"\",\"status\":\""<<atpg_status_name(f.status)<<"\",\"backtracks\":"<<f.backtracks
-            <<",\"first_detecting_vector\":";
-        if (f.status == AtpgStatus::Detected && f.first_vector > 0) json << f.first_vector;
+         << ",\"gate_types\":{";
+    for (int k = 0; k < kNumGateKinds; ++k) {
+        if (k) json << ',';
+        json << '"' << gate_type_name(static_cast<GateType>(k + 1)) << "\":" << types[k];
+    }
+    json << "},\"nets\":" << circuit.num_nets() << ",\"lines\":" << circuit.num_lines()
+         << ",\"levels\":" << circuit.depth << "},\n  \"faults\":{\"uncollapsed\":";
+    fault_count_json(json, uncollapsed.size(), uncollapsed_sa0);
+    json << ",\"collapsing_method\":\"" << (collapsed ? "equivalence" : "none") << "\",\"collapsed\":";
+    fault_count_json(json, collapsed_list.size(), collapsed_sa0);
+    json << ",\"evaluated_list\":\"" << (collapsed ? "collapsed" : "uncollapsed")
+         << "\",\"evaluated_total\":" << c.total << "},\n  \"atpg\":{\"algorithm\":\"Random patterns + PODEM-style guided search\",\"seed\":"
+         << options.seed << ",\"backtrack_limit\":" << options.backtrack_limit
+         << ",\"time_limit_s\":" << options.time_limit_seconds
+         << ",\"random_pattern_budget\":" << options.random_pattern_count
+         << ",\"random_patterns_used\":" << atpg.random_patterns_used
+         << ",\"patterns_before_compaction\":" << atpg.pattern_count_before_compaction
+         << ",\"patterns_after_compaction\":" << atpg.pattern_count_after_compaction
+         << ",\"detected\":" << c.detected << ",\"undetectable\":" << c.undetectable
+         << ",\"aborted\":" << c.aborted << ",\"cpu_time_s\":";
+    if (options.cpu_seconds >= 0) json << std::fixed << std::setprecision(2) << options.cpu_seconds;
+    else json << "null";
+    json << "},\n  \"coverage\":{\"FC\":\"" << metric(c.detected,c.total) << "\",\"TC\":\""
+         << metric(c.detected,effective) << "\",\"AE\":\"" << metric(c.detected+c.undetectable,c.total)
+         << "\",\"sa0_coverage\":\"" << metric(polarities[0].detected, polarities[0].total)
+         << "\",\"sa1_coverage\":\"" << metric(polarities[1].detected, polarities[1].total)
+         << "\",\"by_driver_type\":[";
+    bool first = true;
+    for (const auto& d : drivers) {
+        if (!first) json << ',';
+        first = false;
+        json << "{\"driver_type\":\"" << d.first << "\",\"total\":" << d.second.total
+             << ",\"detected\":" << d.second.detected << ",\"coverage\":\""
+             << metric(d.second.detected, d.second.total) << "\"}";
+    }
+    json << "],\"by_level\":[";
+    first = true;
+    for (const auto& l : levels) {
+        if (!first) json << ',';
+        first = false;
+        json << "{\"level\":" << l.first << ",\"total\":" << l.second.total
+             << ",\"detected\":" << l.second.detected << ",\"coverage\":\""
+             << metric(l.second.detected, l.second.total) << "\"}";
+    }
+    json << "],\"by_driver_and_level\":[";
+    first = true;
+    for (const auto& g : groups) {
+        if (!first) json << ',';
+        first = false;
+        json << "{\"driver_type\":\"" << g.first.first << "\",\"level\":" << g.first.second
+             << ",\"metrics\":";
+        write_counts_json(json, g.second);
+        json << '}';
+    }
+    json << "]},\n  \"detection_table\":[";
+    for (std::size_t i = 0; i < atpg.faults.size(); ++i) {
+        const auto& f = atpg.faults[i];
+        json << (i ? "," : "") << "{\"fault_id\":\"" << numbered_id('F', i + 1) << "\",\"line\":\""
+             << json_escape(line_name(circuit, fault_model.lines.at(f.fault.line_id)))
+             << "\",\"line_id\":" << f.fault.line_id << ",\"type\":\""
+             << (f.fault.stuck == StuckValue::SA0 ? "SA0" : "SA1") << "\",\"status\":\""
+             << atpg_status_name(f.status) << "\",\"detecting_vector\":";
+        if (f.status == AtpgStatus::Detected && f.first_vector > 0)
+            json << '"' << numbered_id('v', f.first_vector) << '"';
         else json << "null";
-        json << '}';}
-    json << "]\n}\n";
-    return ReportPair{text.str(),json.str()};
+        json << ",\"backtracks\":" << f.backtracks << '}';
+    }
+    json << "],\n  \"vectors\":[";
+    for (std::size_t i = 0; i < atpg.patterns.size(); ++i)
+        json << (i ? "," : "") << "{\"id\":\"" << numbered_id('v', i + 1) << "\",\"bits\":\""
+             << pattern_string(atpg.patterns[i]) << "\"}";
+    json << "]\n}\n";    return ReportPair{text.str(),json.str()};
 }
 
 } // namespace fatag

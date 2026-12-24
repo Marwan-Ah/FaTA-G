@@ -157,12 +157,12 @@ class GuiApiTests(unittest.TestCase):
     def test_report_details_downloads_and_path_guard(self) -> None:
         report_id = "reports/benchmarks/iscas85/c17.json"
         report = self.request("/api/report?id=" + urllib.parse.quote(report_id, safe=""))
-        self.assertEqual(report["data"]["faults"]["total"], 34)
-        self.assertEqual(report["data"]["faults"]["detected"], 34)
-        self.assertEqual(len(report["data"]["fault_results"]), 34)
-        self.assertTrue(report["text"].startswith("FaTA-G Fault Analysis"))
+        self.assertEqual(report["data"]["faults"]["evaluated_total"], 34)
+        self.assertEqual(report["data"]["atpg"]["detected"], 34)
+        self.assertEqual(len(report["data"]["detection_table"]), 34)
+        self.assertIn("FaTA-G Fault Analysis Report", report["text"])
         json_file = self.request("/api/download?id=" + urllib.parse.quote(report_id, safe="") + "&format=json")
-        self.assertEqual(json_file["schema"], "FaTA-G-report-v1")
+        self.assertEqual(json_file["schema"], "FaTA-G-report-v2")
         text_file = self.request("/api/download?id=" + urllib.parse.quote(report_id, safe="") + "&format=text")
         self.assertIn(b"Fault coverage", text_file)
         blocked = self.request("/api/report?id=" + urllib.parse.quote("../../README.md", safe=""))
@@ -200,7 +200,7 @@ class GuiApiTests(unittest.TestCase):
             self.assertEqual(item["metrics"]["total"], 34)
             self.assertEqual(item["metrics"]["detected"], 34)
             detail = self.request("/api/report?id=" + urllib.parse.quote(item["report_id"], safe=""))
-            self.assertEqual(len(detail["data"]["patterns_after_compaction"]), 7)
+            self.assertEqual(len(detail["data"]["vectors"]), 7)
             self.assertTrue(detail["text_id"].endswith(".txt"))
 
     def test_all_eight_benchmarks_complete_a_gui_batch_smoke_run(self) -> None:
@@ -253,13 +253,17 @@ class GuiApiTests(unittest.TestCase):
                 item = results[name]
                 self.assertEqual(item["status"], "completed")
                 report = self.request("/api/report?id=" + urllib.parse.quote(item["report_id"], safe=""))
-                self.assertEqual(report["data"]["summary"]["seed"], 1)
-                self.assertEqual(report["data"]["summary"]["backtrack_limit"], 1000)
+                self.assertEqual(report["data"]["atpg"]["seed"], 1)
+                self.assertEqual(report["data"]["atpg"]["backtrack_limit"], 1000)
                 self.assertRegex(report["text"], r"Time limit \(s\)\s*:\s*60\b")
-                rows = report["data"]["fault_results"]
+                rows = report["data"]["detection_table"]
                 self.assertEqual(len(rows), total)
                 metrics = item["metrics"]
-                self.assertEqual(metrics, report["data"]["faults"])
+                data = report["data"]
+                self.assertEqual(metrics, {
+                    "total": data["faults"]["evaluated_total"], "detected": data["atpg"]["detected"],
+                    "undetectable": data["atpg"]["undetectable"], "aborted": data["atpg"]["aborted"],
+                    "FC": data["coverage"]["FC"], "TC": data["coverage"]["TC"], "AE": data["coverage"]["AE"]})
                 self.assertEqual(metrics["total"], total)
                 for status in ("detected", "undetectable", "aborted"):
                     self.assertEqual(metrics[status], sum(r["status"] == status.upper() for r in rows))

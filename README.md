@@ -9,7 +9,7 @@ FaTA-G (Fault Analysis and Test Pattern Generation) is a C++17 command-line tool
 - **Supported gate primitives:** AND, OR, NOT, NAND, NOR, XOR, XNOR, and BUFF
 - **Fault model:** single stuck-at-0 and stuck-at-1 faults on modeled stems, branches, and primary-output branches
 - **Included circuits:** c17, c432, c499, c880, c1908, c2670, c6288, and c7552
-- **Regression status:** seven C++ test suites pass 2,333 assertions; CLI integration checks pass
+- **Regression status:** seven C++ test suites pass 2,355 assertions; CLI integration checks pass
 
 FaTA-G targets combinational circuits. Sequential elements such as DFFs are rejected by the parser.
 
@@ -126,11 +126,11 @@ If guided search exhausts a positive backtrack budget, the engine tries flipping
 
 The time budget covers random ATPG, guided search, one-bit trials, vector verification, and compaction; parsing and final report serialization are outside the budget. If the limit expires, unresolved faults remain `ABORTED`. An `ABORTED` fault is not considered detected or proven undetectable. When a search exhausts the supported search space, the fault may be classified `UNDETECTABLE`.
 
-Coverage metrics are computed as `FC = D/T`, `TC = D/(T-U)`, and `AE = (D+U)/T`, where D is detected, U is undetectable, and T is the evaluated fault count. The text report includes the local run date; the JSON report contains the fault statuses and generated patterns.
+Coverage metrics are computed as `FC = D/T`, `TC = D/(T-U)`, and `AE = (D+U)/T`, where D is detected, U is undetectable, and T is the evaluated fault count. The text report includes the local run date; the JSON report (`schema` `FaTA-G-report-v2`) mirrors the text report under the keys `circuit`, `faults`, `atpg`, `coverage`, `detection_table` and `vectors`, as required by section 8.4 of the specification.
 
 ## Build and run the tests
 
-The seven C++ module suites cover 2,333 assertions. Build commands, test scope, and expected results are documented in [`tests/README.md`](tests/README.md). After building the integrated CLI, run its end-to-end checks with:
+The seven C++ module suites cover 2,355 assertions. Build commands, test scope, and expected results are documented in [`tests/README.md`](tests/README.md). After building the integrated CLI, run its end-to-end checks with:
 
 ```powershell
 .\tests\main_cli_tests.ps1
@@ -161,4 +161,4 @@ c499 reached 100% test coverage in both modes. Eight unobservable SA1 branches a
 - ATPG uses seeded random patterns and PODEM-style guided PI search. More advanced observability and search heuristics remain future work.
 - Larger circuits can reach a per-fault backtrack cap or the wall-clock limit. Their unresolved faults remain `ABORTED` and should not be reported as covered.
 - c2670's redundancy classification still requires comparison against a trusted project reference.
-- Actual elapsed runtime is not currently included in the JSON report schema.
+- The JSON report records CPU time in `atpg.cpu_time_s`. Like the text report's date and CPU time, it is the only value that differs between runs with the same seed.

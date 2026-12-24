@@ -241,74 +241,62 @@ async function openReport(id) {
 
 function showReportList() { $('#report-detail-view').hidden = true; $('#report-list-view').hidden = false; state.currentReport=null; }
 
-// Old runs recorded the fault status and line ID, but not the detecting vector.
+// Flattened views of a v2 report JSON (circuit, faults, atpg, coverage, detection_table, vectors).
+function reportSummary(data) {
+  const c = data.circuit || {}, a = data.atpg || {}, method = data.faults?.collapsing_method;
+  return {circuit: c.source || c.netlist, primary_inputs: c.primary_inputs, primary_outputs: c.primary_outputs,
+    gates: c.gates, nets: c.nets, lines: c.lines, collapse: method === 'equivalence' ? 'structural' : (method || 'unknown'),
+    seed: a.seed, backtrack_limit: a.backtrack_limit, random_pattern_count: a.random_pattern_budget,
+    random_patterns_used: a.random_patterns_used};
+}
+
+function reportMetrics(data) {
+  const a = data.atpg || {}, cov = data.coverage || {};
+  return {total: data.faults?.evaluated_total, detected: a.detected, undetectable: a.undetectable, aborted: a.aborted,
+    FC: cov.FC, TC: cov.TC, AE: cov.AE};
+}
+
+// Rebuilds the text report from the JSON when the saved .txt file is missing.
 function documentText(report) {
   if (report.text?.startsWith('====')) return report.text;
-  const { summary = {}, faults = {}, fault_results: rows = [], patterns_after_compaction: vectors = [] } = report.data;
-  const saved = Object.fromEntries((report.text || '').split(/\r?\n/).flatMap(line => {
-    const match = /^([^:]+?)\s+: (.*)$/.exec(line);
-    return match ? [[match[1].trim(), match[2]]] : [];
-  }));
+  const { circuit = {}, faults = {}, atpg = {}, coverage = {}, detection_table: rows = [], vectors = [] } = report.data;
+  const date = /^\s*Date\s+: (.*)$/m.exec(report.text || '')?.[1];
   const rule = '='.repeat(56);
   const lines = [rule, '  FaTA-G Fault Analysis Report'];
   function fields(width, items) {
     for (const [label, value] of items) lines.push(`   ${label.padEnd(width)} : ${value ?? 'N/A'}`);
   }
-  fields(7, [['Netlist', summary.circuit?.split(/[\\/]/).pop() || report.name], ['Date', saved.Date]]);
+  fields(7, [['Netlist', circuit.netlist || report.name], ['Date', date]]);
   lines.push(rule, '', '1. CIRCUIT STATISTICS');
-  fields(18, [['Primary inputs', summary.primary_inputs], ['Primary outputs', summary.primary_outputs],
-    ['Gates', summary.gates], ['Gate types', saved['Gate types']], ['Nets', summary.nets],
-    ['Lines', summary.lines], ['Levels (max depth)', saved['Levels (max depth)']]]);
-  const saCounts = {SA0: 0, SA1: 0}, saHits = {SA0: 0, SA1: 0};
-  for (const row of rows) {
-    saCounts[row.stuck_at]++;
-    if (row.status === 'DETECTED') saHits[row.stuck_at]++;
-  }
-  const collapsed = summary.collapse === 'structural';
+  fields(18, [['Primary inputs', circuit.primary_inputs], ['Primary outputs', circuit.primary_outputs],
+    ['Gates', circuit.gates], ['Gate types', Object.entries(circuit.gate_types || {}).map(([k, v]) => `${k}:${v}`).join(' ')],
+    ['Nets', circuit.nets], ['Lines', circuit.lines], ['Levels (max depth)', circuit.levels]]);
+  const unc = faults.uncollapsed || {}, col = faults.collapsed || {};
   lines.push('', '2. FAULT LIST');
-  fields(20, [['Uncollapsed faults', summary.lines == null ? null : 2 * summary.lines],
-    ['Uncollapsed SA0', summary.lines], ['Uncollapsed SA1', summary.lines],
-    ['Collapsing method', collapsed ? 'equivalence' : summary.collapse], ['Collapsed faults', faults.total],
-    ['Collapsed SA0', saCounts.SA0], ['Collapsed SA1', saCounts.SA1],
-    ['Evaluated list', collapsed ? 'collapsed' : 'uncollapsed']]);
+  fields(20, [['Uncollapsed faults', unc.total], ['Uncollapsed SA0', unc.sa0], ['Uncollapsed SA1', unc.sa1],
+    ['Collapsing method', faults.collapsing_method], ['Collapsed faults', col.total],
+    ['Collapsed SA0', col.sa0], ['Collapsed SA1', col.sa1], ['Evaluated list', faults.evaluated_list]]);
   lines.push('', '3. TEST PATTERN GENERATION');
-  fields(28, [['Algorithm', 'Random patterns + PODEM-style guided search'], ['Seed', summary.seed],
-    ['Backtrack limit', summary.backtrack_limit], ['Time limit (s)', saved['Time limit (s)']],
-    ['Patterns (before compaction)', report.data.patterns_before_compaction], ['Patterns (after compaction)', vectors.length],
-    ['Faults detected', faults.detected], ['Undetectable', faults.undetectable], ['Aborted', faults.aborted],
-    ['CPU time (s)', saved['CPU time (s)']]]);
-  const percent = (hits, total) => total ? (Math.round(hits * 10000 / total) / 100).toFixed(2) + '%' : 'N/A';
-  function breakdown(key, prefix = '') {
-    const groups = new Map();
-    for (const row of report.data.coverage_by_driver_and_level || []) {
-      const group = groups.get(row[key]) || { hits: 0, total: 0 };
-      group.hits += row.metrics.detected;
-      group.total += row.metrics.total;
-      groups.set(row[key], group);
-    }
-    return [...groups.keys()].sort((a,b) => typeof a === 'number' ? a-b : a.localeCompare(b))
-      .map(id => `${prefix}${id}:${percent(groups.get(id).hits, groups.get(id).total)}`).join(' ') || 'N/A';
-  }
+  fields(28, [['Algorithm', atpg.algorithm], ['Seed', atpg.seed], ['Backtrack limit', atpg.backtrack_limit],
+    ['Time limit (s)', atpg.time_limit_s], ['Patterns (before compaction)', atpg.patterns_before_compaction],
+    ['Patterns (after compaction)', atpg.patterns_after_compaction], ['Faults detected', atpg.detected],
+    ['Undetectable', atpg.undetectable], ['Aborted', atpg.aborted],
+    ['CPU time (s)', atpg.cpu_time_s == null ? null : atpg.cpu_time_s.toFixed(2)]]);
   lines.push('', '4. FAULT COVERAGE ANALYSIS');
-  fields(24, [['Fault coverage (FC)', faults.FC], ['Test coverage (TC)', faults.TC], ['ATPG effectiveness (AE)', faults.AE],
-    ['SA0 fault coverage', percent(saHits.SA0, saCounts.SA0)], ['SA1 fault coverage', percent(saHits.SA1, saCounts.SA1)],
-    ['Coverage by driver type', breakdown('driver_type')], ['Coverage by level', breakdown('level', 'L')]]);
+  fields(24, [['Fault coverage (FC)', coverage.FC], ['Test coverage (TC)', coverage.TC],
+    ['ATPG effectiveness (AE)', coverage.AE], ['SA0 fault coverage', coverage.sa0_coverage],
+    ['SA1 fault coverage', coverage.sa1_coverage],
+    ['Coverage by driver type', (coverage.by_driver_type || []).map(g => `${g.driver_type}:${g.coverage}`).join(' ') || 'N/A'],
+    ['Coverage by level', (coverage.by_level || []).map(g => `L${g.level}:${g.coverage}`).join(' ') || 'N/A']]);
   lines.push('', '5. DETECTION TABLE (first detecting vector)', '   Fault id | Line       | Type | Status       | Detecting vector(s)');
-  const id = (prefix, index) => prefix + String(index + 1).padStart(3, '0');
-  rows.forEach((row, i) => {
-    const first = row.first_detecting_vector;
-    const vector = Number.isInteger(first) && first >= 1 && first <= vectors.length
-      ? id('v', first - 1) : 'Not recorded';
-    const witness = row.status === 'DETECTED' ? vector : '—';
-    lines.push(`   ${id('F', i).padEnd(8)} | ${String(row.line_id).padEnd(10)} | ${row.stuck_at.padEnd(4)} | ${row.status.padEnd(12)} | ${witness}`);
-  });
+  for (const row of rows)
+    lines.push(`   ${row.fault_id.padEnd(8)} | ${String(row.line).padEnd(10)} | ${row.type.padEnd(4)} | ${row.status.padEnd(12)} | ${row.detecting_vector ?? '—'}`);
   lines.push('', 'APPENDIX A: TEST VECTORS');
-  vectors.forEach((vector, i) => lines.push(`   ${id('v', i)} ${vector}`));
+  for (const vector of vectors) lines.push(`   ${vector.id} ${vector.bits}`);
   return lines.join('\n') + '\n';
 }
-
 function renderReportDetail() {
-  const report = state.currentReport, data=report.data, summary=data.summary||{}, faults=data.faults||{}, rows=data.fault_results||[], patterns=data.patterns_after_compaction||[];
+  const report = state.currentReport, data=report.data, summary=reportSummary(data), faults=reportMetrics(data), rows=data.detection_table||[], patterns=(data.vectors||[]).map(vector=>vector.bits);
   const reportText = documentText(report);
   $('#report-detail-view').innerHTML = `<div class="detail-head"><button class="back-button" id="back-reports" aria-label="Back to reports">←</button><div><h2>${esc(PathName(summary.circuit)||report.name)}</h2><p>${esc(report.id)} · ${esc(summary.collapse||'unknown')} collapse · seed ${esc(summary.seed??'—')}</p></div><div class="detail-actions"><button class="button button-secondary button-small" id="print-report">Print</button><button class="button button-secondary button-small" id="download-report-text">↓ TXT report</button><a class="button button-primary button-small" href="/api/download?id=${encodeURIComponent(report.id)}&format=json">↓ JSON data</a></div></div>
     <div class="report-switches" role="group" aria-label="Report views">
@@ -320,8 +308,8 @@ function renderReportDetail() {
     <section id="report-analysis" class="report-inspector" aria-label="Analysis details" hidden>
     <div class="report-kpis"><article class="panel report-kpi"><span>Test coverage</span><strong>${pct(faults.TC)}</strong><small>TC · detected / (total − undetectable)</small></article>
       <article class="panel report-kpi"><span>ATPG effectiveness</span><strong>${pct(faults.AE)}</strong><small>AE · (detected + undetectable) / total</small></article>
-      <article class="panel report-kpi"><span>Faults detected</span><strong>${fmt(faults.detected)}</strong><small>of ${fmt(faults.total)} evaluated</small></article><article class="panel report-kpi"><span>Undetectable</span><strong>${fmt(faults.undetectable)}</strong><small>Proven by the search</small></article><article class="panel report-kpi"><span>Aborted</span><strong>${fmt(faults.aborted)}</strong><small>Unresolved within the budgets</small></article><article class="panel report-kpi"><span>Pattern compaction</span><strong>${fmt(data.patterns_before_compaction)} → ${fmt(patterns.length)}</strong><small>Before → after</small></article></div>
-    <div class="detail-grid"><section class="panel detail-panel"><h3>Circuit dimensions</h3><div class="dimension-chips"><span class="dimension-chip"><b>${fmt(summary.primary_inputs)}</b><small>Primary inputs</small></span><span class="dimension-chip"><b>${fmt(summary.primary_outputs)}</b><small>Primary outputs</small></span><span class="dimension-chip"><b>${fmt(summary.gates)}</b><small>Logic gates</small></span><span class="dimension-chip"><b>${fmt(summary.nets)}</b><small>Nets</small></span><span class="dimension-chip"><b>${fmt(summary.lines)}</b><small>Lines</small></span><span class="dimension-chip"><b>${fmt(summary.random_patterns_used)}</b><small>Random patterns</small></span></div><div class="dimension-chips settings-chips"><span class="dimension-chip"><b>${fmt(summary.random_pattern_count)}</b><small>Random budget</small></span><span class="dimension-chip"><b>${fmt(summary.backtrack_limit)}</b><small>Backtracks / fault</small></span><span class="dimension-chip"><b>${esc(summary.collapse||'—')}</b><small>Collapse mode</small></span><span class="dimension-chip"><b>${esc(summary.seed??'—')}</b><small>Random seed</small></span></div></section><section class="panel detail-panel"><h3>Coverage by gate and level</h3><div class="coverage-groups">${renderGroups(data.coverage_by_driver_and_level||[])}</div></section></div>
+      <article class="panel report-kpi"><span>Faults detected</span><strong>${fmt(faults.detected)}</strong><small>of ${fmt(faults.total)} evaluated</small></article><article class="panel report-kpi"><span>Undetectable</span><strong>${fmt(faults.undetectable)}</strong><small>Proven by the search</small></article><article class="panel report-kpi"><span>Aborted</span><strong>${fmt(faults.aborted)}</strong><small>Unresolved within the budgets</small></article><article class="panel report-kpi"><span>Pattern compaction</span><strong>${fmt(data.atpg?.patterns_before_compaction)} → ${fmt(patterns.length)}</strong><small>Before → after</small></article></div>
+    <div class="detail-grid"><section class="panel detail-panel"><h3>Circuit dimensions</h3><div class="dimension-chips"><span class="dimension-chip"><b>${fmt(summary.primary_inputs)}</b><small>Primary inputs</small></span><span class="dimension-chip"><b>${fmt(summary.primary_outputs)}</b><small>Primary outputs</small></span><span class="dimension-chip"><b>${fmt(summary.gates)}</b><small>Logic gates</small></span><span class="dimension-chip"><b>${fmt(summary.nets)}</b><small>Nets</small></span><span class="dimension-chip"><b>${fmt(summary.lines)}</b><small>Lines</small></span><span class="dimension-chip"><b>${fmt(summary.random_patterns_used)}</b><small>Random patterns</small></span></div><div class="dimension-chips settings-chips"><span class="dimension-chip"><b>${fmt(summary.random_pattern_count)}</b><small>Random budget</small></span><span class="dimension-chip"><b>${fmt(summary.backtrack_limit)}</b><small>Backtracks / fault</small></span><span class="dimension-chip"><b>${esc(summary.collapse||'—')}</b><small>Collapse mode</small></span><span class="dimension-chip"><b>${esc(summary.seed??'—')}</b><small>Random seed</small></span></div></section><section class="panel detail-panel"><h3>Coverage by gate and level</h3><div class="coverage-groups">${renderGroups(data.coverage?.by_driver_and_level||[])}</div></section></div>
     <section class="panel detail-panel"><div class="detail-tabs"><button class="active" data-detail-tab="patterns">Compacted patterns <span>(${fmt(patterns.length)})</span></button><button data-detail-tab="faults">Fault results <span>(${fmt(rows.length)})</span></button></div><div id="patterns-pane">${renderPatterns(patterns)}</div><div id="faults-pane" hidden><div class="fault-toolbar"><input id="fault-search" type="search" placeholder="Search line or SA value…" value="${esc(state.faultQuery)}"><select id="fault-status"><option value="all">All statuses</option><option value="DETECTED">Detected</option><option value="UNDETECTABLE">Undetectable</option><option value="ABORTED">Aborted</option></select><span id="fault-count"></span></div><div class="table-wrap"><table class="fault-table"><thead><tr><th>LINE ID</th><th>STUCK AT</th><th>STATUS</th><th>BACKTRACKS</th></tr></thead><tbody id="fault-table-body"></tbody></table></div><div class="pager"><span id="fault-page-label"></span><button id="fault-prev" aria-label="Previous page">‹</button><button id="fault-next" aria-label="Next page">›</button></div></div></section>
     </section></div>`;
   $('.report-paper pre').textContent = reportText;
@@ -377,16 +365,16 @@ function switchDetailTab(tab) {
 }
 
 function renderFaultPage() {
-  const all=state.currentReport?.data?.fault_results||[]; const query=state.faultQuery.trim().toLowerCase();
-  const filtered=all.filter(row=>(state.faultFilter==='all'||row.status===state.faultFilter)&&(!query||String(row.line_id).includes(query)||String(row.stuck_at).toLowerCase().includes(query)));
+  const all=state.currentReport?.data?.detection_table||[]; const query=state.faultQuery.trim().toLowerCase();
+  const filtered=all.filter(row=>(state.faultFilter==='all'||row.status===state.faultFilter)&&(!query||String(row.line_id).includes(query)||String(row.type).toLowerCase().includes(query)));
   const pageSize=100,pages=Math.max(1,Math.ceil(filtered.length/pageSize));state.faultPage=Math.min(state.faultPage,pages-1);
   const slice=filtered.slice(state.faultPage*pageSize,(state.faultPage+1)*pageSize);
-  $('#fault-table-body').innerHTML=slice.length?slice.map(row=>`<tr><td>${fmt(row.line_id)}</td><td>${esc(row.stuck_at)}</td><td><span class="status-tag status-${String(row.status).toLowerCase()}">${esc(row.status)}</span></td><td>${fmt(row.backtracks)}</td></tr>`).join(''):'<tr><td colspan="4" class="no-data">No fault matches these filters.</td></tr>';
+  $('#fault-table-body').innerHTML=slice.length?slice.map(row=>`<tr><td>${fmt(row.line_id)}</td><td>${esc(row.type)}</td><td><span class="status-tag status-${String(row.status).toLowerCase()}">${esc(row.status)}</span></td><td>${fmt(row.backtracks)}</td></tr>`).join(''):'<tr><td colspan="4" class="no-data">No fault matches these filters.</td></tr>';
   $('#fault-count').textContent=`${fmt(filtered.length)} matching faults`;$('#fault-page-label').textContent=`Page ${state.faultPage+1} of ${pages}`;$('#fault-prev').disabled=state.faultPage===0;$('#fault-next').disabled=state.faultPage>=pages-1;
 }
 
 async function copyPatterns() {
-  const patterns=state.currentReport?.data?.patterns_after_compaction||[];const text=(state.showAllPatterns?patterns:patterns.slice(0,160)).join('\n');
+  const patterns=(state.currentReport?.data?.vectors||[]).map(vector=>vector.bits);const text=(state.showAllPatterns?patterns:patterns.slice(0,160)).join('\n');
   try{await navigator.clipboard.writeText(text);toast('Pattern vectors copied to the clipboard.','success');}catch{toast('Clipboard access is unavailable in this browser.','error');}
 }
 

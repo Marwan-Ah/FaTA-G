@@ -24,11 +24,11 @@ New-Item -ItemType Directory -Force build/bin | Out-Null
 | Fault model | 49 | Stem/branch sites, stuck-at pairs, structural equivalence, c17 counts |
 | Fault simulation | 158 | Fault injection, dropping, packed patterns, independent scalar oracle |
 | ATPG | 228 | Detection, redundancy/abort distinction, determinism, X-fill, compaction |
-| Report | 11 | Text/JSON values, escaping, coverage groups, accounting checks |
-| **C++ total** | **2,333** | Seven independently compiled executables |
+| Report | 33 | Text values, JSON keys required by spec 8.4, escaping, coverage groups, accounting checks |
+| **C++ total** | **2,355** | Seven independently compiled executables |
 | CLI integration | Script checks | Help, exit codes, no partial reports, c17 report, default TC and AE targets |
 
-The CLI integration checks are separate from the 2,333 C++ assertions.
+The CLI integration checks are separate from the 2,355 C++ assertions.
 
 ## Build and run individual suites
 
@@ -122,7 +122,7 @@ Expected summary: `ATPG checks passed: 228`.
 
 ### Report
 
-Checks metric formatting, JSON escaping, compacted-vector serialization, coverage grouped by driver and level, and rejection of inconsistent totals.
+Checks metric formatting, the six spec 8.4 JSON keys (`circuit`, `faults`, `atpg`, `coverage`, `detection_table`, `vectors`) and their values, absence of the old v1 keys, JSON escaping, compacted-vector serialization, coverage grouped by driver and level, and rejection of inconsistent totals.
 
 ```powershell
 g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Isrc/parser -Isrc/circuit -Isrc/sim -Isrc/faults -Isrc/faultsim -Isrc/atpg -Isrc/report `
@@ -134,7 +134,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Report test build failed.' }
 .\build\bin/report_tests.exe
 ```
 
-Expected summary: `Report checks passed: 11`.
+Expected summary: `Report checks passed: 33`.
 
 ## CLI integration checks
 
@@ -158,4 +158,4 @@ Run `py -3 tests/gui_api_tests.py` to build the local engine and test the dashbo
 
 ## Latest verified result
 
-All seven module suites passed, totaling 2,333 assertions. CLI integration passed. The integrated executable was also run across c17 and the seven included ISCAS85 circuits; detailed coverage and per-fault statuses are documented in [`reports/benchmarks/iscas85/README.md`](../reports/benchmarks/iscas85/README.md).
+All seven module suites passed, totaling 2,355 assertions. CLI integration passed. The integrated executable was also run across c17 and the seven included ISCAS85 circuits; detailed coverage and per-fault statuses are documented in [`reports/benchmarks/iscas85/README.md`](../reports/benchmarks/iscas85/README.md).
